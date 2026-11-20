@@ -61,7 +61,7 @@ class ITAdmin(ImportExportActionModelAdmin):
 # фиксация формы в админке Айти
 admin.site.register(Itbookmarks, ITAdmin)
 
-# закладки по айти классы для отображения в админке
+# закладки по хайкингу классы для отображения в админке
 
 # 1. Настройка отображения особенностей маршрута в админке
 @admin.register(RouteFeature)
@@ -100,15 +100,23 @@ class HikeAdminForm(forms.ModelForm):
 # 5. Класс подробностей хайкинг   
 class HikeAdmin(ImportExportActionModelAdmin):
     resource_class = HikeResource
-    # Добавил display_features в список отображения, чтобы видеть особенности в таблице
     list_display = ('pk', 'title', 'display_features')
-    search_fields = ['pk', 'title', 'region', 'country']
-    form = HikeAdminForm
     
-    # Подключаем выпадающие списки особенностей в самый вниз карточки
+    # Исключаем поля картинок и галочек, так как поиск по ним не имеет смысла
+    exclude_from_search = (models.ImageField, models.BooleanField)
+    
+    # Собираем все текстовые/числовые/датовые поля модели Hike + поле feature из RouteFeature
+    search_fields = [
+        field.name for field in Hike._meta.fields
+        if not isinstance(field, exclude_from_search)
+    ] + ['features__feature']
+    
+    # Удобные фильтры справа для галочек и сезонов
+    list_filter = ('reality', 'maturity', 'season', 'country')
+    
+    form = HikeAdminForm
     inlines = [RouteFeatureInline]
 
-    # Метод для красивого отображения особенностей через запятую в общем списке
     def display_features(self, obj):
         return ", ".join([f.feature for f in obj.features.all()])
     display_features.short_description = 'Особенности'
