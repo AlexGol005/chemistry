@@ -102,17 +102,10 @@ class HikeAdmin(ImportExportActionModelAdmin):
     resource_class = HikeResource
     list_display = ('pk', 'title', 'display_features')
     
-    # Исключаем поля картинок и галочек, так как поиск по ним не имеет смысла
-    exclude_from_search = (models.ImageField, models.BooleanField)
-    
-    # Собираем все текстовые/числовые/датовые поля модели Hike + поле feature из RouteFeature
     search_fields = [
-        field.name for field in Hike._meta.fields
-        if not isinstance(field, exclude_from_search)
+        f.name for f in Hike._meta.fields
+        if f.get_internal_type() not in ('FileField', 'ImageField', 'BooleanField')
     ] + ['features__feature']
-    
-    # Удобные фильтры справа для галочек и сезонов
-    list_filter = ('reality', 'maturity', 'season', 'country')
     
     form = HikeAdminForm
     inlines = [RouteFeatureInline]
@@ -120,6 +113,7 @@ class HikeAdmin(ImportExportActionModelAdmin):
     def display_features(self, obj):
         return ", ".join([f.feature for f in obj.features.all()])
     display_features.short_description = 'Особенности'
+
 
 
 # 6. Фиксация формы в админке хайкинг
