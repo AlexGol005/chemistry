@@ -12,43 +12,23 @@
 </button>
 
 
-<div class="media text-muted pt-3">
-    {% if user.profile.img %}
-        <img class="bd-placeholder-img mr-3 rounded" width="120" src="{{ user.profile.img.url }}" alt="Аватар пользователя">
-    {% else %}
-        <img class="bd-placeholder-img mr-3 rounded" width="120" src="/static/img/default-avatar.png" alt="Нет фото">
-    {% endif %}
-
-    <div class="media-body pb-3 mb-0 small lh-125 border-bottom border-gray">
-        <div class="d-block text-gray-dark"><strong>ID организации:</strong> 15{{ company.pk }}</div>
-        <div class="d-block text-gray-dark"><strong>Название организации:</strong> {{ company.name }}</div>
-        
-        <hr class="my-2">
-        
-        <h6 class="text-gray-dark font-weight-bold mb-2">Данные учетной записи</h6>
-        
-        <div class="d-block text-gray-dark"><strong>Логин:</strong> {{ user.username }}</div>
-        <div class="d-block text-gray-dark"><strong>ФИО:</strong> {{ user.profile.name }}</div>
-        <div class="d-block text-gray-dark"><strong>Должность:</strong> {{ user.profile.userposition }}</div>
-        <div class="d-block text-gray-dark"><strong>Права пользователя:</strong> {{ user_group }}</div>
-        
-        {% if user.profile.main_user %}
-            <div class="mt-2">
-                <span class="badge badge-primary">ГЛАВНЫЙ ПОЛЬЗОВАТЕЛЬ</span>
-            </div>
-        {% endif %}
-
-        <!-- Блок кнопок с открытием в новой вкладке -->
-        <div class="mt-3">
-            <a href="{% url 'edit_profile' user.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary mr-2">
-                Редактировать профиль
-            </a>
-            <a href="{% url 'company_detail' company.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
-                Карточка организации
-            </a>
-        </div>
+    <div class="media text-muted pt-3">
+        <img class="bd-placeholder-img mr-2 rounded" width=30% height=30% src="{{ user.profile.img.url }}">
+        <p class="media-body pb-3 mb-0 small lh-125 border-bottom border-gray">
+            <strong class="d-block text-gray-dark"><b>ID организации:  </b> 15{{ company.pk }}</strong>
+            <strong class="d-block text-gray-dark"><b>Название организации:  </b> {{ company.name }}</strong>
+            <strong class="d-block text-gray-dark"><b> ______________ </b> </strong>
+            <br>
+            <strong class="d-block text-gray-dark"><b>Данные учетной записи</b></strong>
+            <br>
+            <strong class="d-block text-gray-dark"><b>Логин:  </b> {{ user.username }}</strong>
+            <strong class="d-block text-gray-dark"><b>ФИО:  </b> {{ user.profile.name }}</strong>
+            <strong class="d-block text-gray-dark"><b>Должность:  </b> {{ user.profile.userposition }}</strong>
+            <strong class="d-block text-gray-dark"><b>Права пользователя:  </b> {{ user_group }}</strong>
+            {% if user.profile.main_user %}
+            <strong class="d-block text-gray-dark"><b>ГЛАВНЫЙ ПОЛЬЗОВАТЕЛЬ</strong>
+            {% endif %}
     </div>
-</div>
 
 
 
@@ -61,13 +41,14 @@
 
              <br>
 
-                <center>
-                    <a href="{% url 'companyprofile' %}" class="btn btn-primary mr-2 ml-2 mt-2 style="width:25%"> Профиль организации </a>
-                    <a href="{% url 'employees' %}" class="btn btn-primary mr-2 ml-2 mt-2 style="width: 25%"> Сотрудники </a>
+<center>
+    <a href="{% url 'companyprofile' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary mr-2 ml-2 mt-2" style="width:25%"> Профиль организации </a>
+    <a href="{% url 'employees' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary mr-2 ml-2 mt-2" style="width:25%"> Сотрудники </a>
 
-                    <a href="{% url 'rooms' %}" class="btn btn-primary mr-2 ml-2 mt-2 style="width:25%"> Помещения </a>
-                    <a href="{% url 'agreementcompanylist' %}" class="btn btn-primary mr-2 ml-2 mt-2 style="width:25%"> Договоры с поверителями </a>
-                </center>
+    <a href="{% url 'rooms' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary mr-2 ml-2 mt-2" style="width:25%"> Помещения </a>
+    <a href="{% url 'agreementcompanylist' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary mr-2 ml-2 mt-2" style="width:25%"> Договоры с поверителями </a>
+</center>
+
 
      {% endif %}
 
