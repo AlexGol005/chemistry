@@ -31,16 +31,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # EMAIL_HOST_PASSWORD = 'AK94dVRwkD7LBbhhblm9'
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.timeweb.ru'
+EMAIL_HOST = 'smtp.timeweb.ru'  # или ваш актуальный SMTP-сервер
 EMAIL_PORT = 465
-EMAIL_USE_TLS = False
 EMAIL_USE_SSL = True
+EMAIL_USE_TLS = False
+EMAIL_TIMEOUT = 10
+
+EMAIL_HOST_USER = 'info@xn--h1aal8a3c.site'
+SERVER_EMAIL = 'info@xn--h1aal8a3c.site'
+DEFAULT_FROM_EMAIL = 'info@xn--h1aal8a3c.site'
+EMAIL_HOST_PASSWORD = 'makarony11'
 
 
-EMAIL_HOST_USER = 'info@xn--h1ajim6c.site'
-SERVER_EMAIL = 'info@xn--h1ajim6c.site'
-DEFAULT_FROM_EMAIL = 'info@xn--h1ajim6c.site'
-EMAIL_HOST_PASSWORD = 'makarony11'  # Обязательно смените пароль!
 
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
