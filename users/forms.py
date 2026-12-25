@@ -179,3 +179,27 @@ class ChemProfileUdateForm(forms.ModelForm):
     class Meta:
         model = Profile
         fields = ['img']
+
+
+
+
+
+from django.contrib.auth.forms import PasswordResetForm
+
+def normalize_email_punycode(email):
+    if email and '@' in email:
+        local, domain = email.strip().rsplit('@', 1)
+        try:
+            domain = domain.encode('idna').decode('ascii').lower()
+            return f"{local}@{domain}"
+        except UnicodeError:
+            pass
+    return email
+
+
+class PunycodePasswordResetForm(PasswordResetForm):
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        return normalize_email_punycode(email)
+
+
