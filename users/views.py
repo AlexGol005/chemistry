@@ -31,7 +31,7 @@ from django.core.exceptions import PermissionDenied
 def email(subject, content, user_email):
    send_mail(subject,
       content,
-      'sandra.005@mail.ru',
+      'info@xn--h1aal8a3c.site',
      [user_email, 'sandra.005@mail.ru']
    )
 

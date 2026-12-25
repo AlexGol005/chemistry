@@ -25,7 +25,7 @@ class ContactCreate(CreateView):
 def email(subject, content):
    send_mail(subject,
       content,
-      'sandra.005@mail.ru',
+      'info@xn--h1aal8a3c.site',
       ['sandra.005@mail.ru']
    )
 
