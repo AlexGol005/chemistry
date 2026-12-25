@@ -36,10 +36,12 @@ EMAIL_PORT = 465
 EMAIL_USE_TLS = False
 EMAIL_USE_SSL = True
 
-EMAIL_HOST_USER = 'info@химия.site'
-SERVER_EMAIL = 'info@химия.site'
-DEFAULT_FROM_EMAIL = 'info@химия.site'
-EMAIL_HOST_PASSWORD = 'makarony11'
+
+EMAIL_HOST_USER = 'info@xn--h1ajim6c.site'
+SERVER_EMAIL = 'info@xn--h1ajim6c.site'
+DEFAULT_FROM_EMAIL = 'info@xn--h1ajim6c.site'
+EMAIL_HOST_PASSWORD = 'makarony11'  # Обязательно смените пароль!
+
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
