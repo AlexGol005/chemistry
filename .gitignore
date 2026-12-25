@@ -39,3 +39,9 @@ db_dump.dump
 *.log
 .idea/
 __pycache__/
+
+# Сторонняя собранная статика
+static/ajax_select/
+static/ckeditor/
+static/jsme/
+static/rest_framework/
