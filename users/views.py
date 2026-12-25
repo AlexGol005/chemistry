@@ -29,11 +29,25 @@ from django.core.exceptions import PermissionDenied
 
 # Функция отправки сообщения
 def email(subject, content, user_email):
-   send_mail(subject,
-      content,
-      'info@xn--h1aal8a3c.site',
-     [user_email, 'sandra.005@mail.ru']
-   )
+    # 1. Отправляем письмо с паролем самому пользователю
+    send_mail(
+        subject,
+        content,
+        'info@xn--h1aal8a3c.site',
+        [user_email],
+        fail_silently=False,
+    )
+
+    # 2. Отправляем вам короткое уведомление без пароля (чтобы Mail.ru не блокировал)
+    admin_subject = f'Уведомление с сайта химия.site: {subject}'
+    admin_content = f'На сайте выполнена отправка письма для пользователя: {user_email}'
+    send_mail(
+        admin_subject,
+        admin_content,
+        'info@xn--h1aal8a3c.site',
+        ['info@xn--h1aal8a3c.site', 'sandra.005@mail.ru'],
+        fail_silently=True,
+    )
 
 
 
