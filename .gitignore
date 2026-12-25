@@ -4,3 +4,11 @@ myvenv
 .db.sqlite3
 .DS_Store
 .local_settings
+media/
+
+*.png
+*.PNG
+*.jpg
+*.JPG
+*.jpeg
+*.JPEG
