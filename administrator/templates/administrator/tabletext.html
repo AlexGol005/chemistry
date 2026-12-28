@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block title %}
-   
+    {% if obj.title %}{{ obj.title }}{% else %}Электронный лабораторный журнал и учет оборудования{% endif %}
 {% endblock %}
 
 <!-- {% block keywords %}
@@ -22,34 +22,60 @@
 {% endblock %} -->
 
 {% block content %}
+<style>
+    /* Современная закругленная карточка для основного текста */
+    .modern-content-card {
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        background-color: #ffffff;
+    }
+
+    /* Адаптивные закругленные кнопки */
+    .modern-action-btn {
+        border-radius: 12px !important;
+        padding: 12px 24px !important;
+        font-weight: 500;
+        width: 80%;
+        max-width: 100%;
+        white-space: normal !important; /* Разрешает перенос длинного текста на телефонах */
+        line-height: 1.4;
+    }
+
+    /* На мобильных экранах кнопки растягиваем почти на всю ширину */
+    @media screen and (max-width: 576px) {
+        .modern-action-btn {
+            width: 100% !important;
+        }
+    }
+</style>
+
 <div class="col-8">
-        <center> 
+    <!-- Блок основного текста из админки -->
+    <div class="card modern-content-card mb-4">
+        <div class="card-body p-4 p-sm-5">
+            {{ obj.text|safe }}
+        </div>
+    </div>
 
-  <table class="table table-bordered flexy1">
-        <tr>
-            <td>{% autoescape off %}{{ obj.text }}{% endautoescape %}</td>        
-        </tr>
-    </table>
- </center>
+    <!-- Блок кнопок действий -->
+    <div class="d-flex flex-column align-items-center mb-5" style="gap: 14px;">
+        <a href="{% url 'manual' %}" class="btn btn-primary modern-action-btn">
+            Читать подробную инструкцию по работе с сайтом
+        </a>
 
+        <a href="{% url 'contacts' %}" class="btn btn-primary modern-action-btn">
+            Написать администрации сайта
+        </a>
 
-    <center>
-        <a href="{% url 'manual' %}" class="btn btn-primary  mr-2 ml-2 mt-2 " style="width: 80%"> Читать подробную инструкцию по работе с сайтом</a>
-    </center>
-   <br>
-    <center>
-        <a href="{% url 'contacts' %}" class="btn btn-primary  mr-2 ml-2 mt-2 " style="width: 80%"> Написать администрации сайта</a>
-    </center>
-   {% if not user.is_authenticated %}
-    <br>
-       <center>
-        <a href="{% url 'heademployeereg' %}" class="btn btn-success  mr-2 ml-2 mt-2 " style="width: 80%"> Попробовать бесплатно</a>
-    </center>
-    <br>
-   <center>30 дней бесплатно. Без обязательств.</center>
-   {% endif %}
-    <br>
-  
+        {% if not user.is_authenticated %}
+        <div class="w-100 d-flex flex-column align-items-center mt-2">
+            <a href="{% url 'heademployeereg' %}" class="btn btn-success modern-action-btn shadow-sm">
+                Попробовать бесплатно
+            </a>
+            <small class="text-muted mt-2">30 дней бесплатно. Без обязательств.</small>
+        </div>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}
-
