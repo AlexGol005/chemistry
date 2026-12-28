@@ -5,46 +5,86 @@
 {#название страницы#}
 {#стандартная#}
 {% block title %}
-оборудование в лаборатории
+    Оборудование в лаборатории
 {% endblock %}
 {#конец названия страницы#}
 
 {% block content %}
+<style>
+    /* Современная закругленная карточка статьи */
+    .blog-card {
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        background-color: #ffffff;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
 
-{#основная таблица#}
-{# уникальная #}
-  <div class="col-8">
-{% for obj in objects %}
-<table class="table table-bordered flexy">
-    <tbody>
+    .blog-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08) !important;
+    }
 
-    <tr>
-        <td>{{ obj.date }}<br><h4>{{ obj.title }}</h4>
-            <br> {% autoescape off %}{{ obj.text|truncatewords:20 }}{% endautoescape %}
-        <a href="{% url 'blogstr' obj.pk %}" target="blank" class="btn btn-warning  mt-3" style="width: 180px">читать далее</a>
-        </td>
-    </tr>
+    .blog-card-title a {
+        color: #212529;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
 
-    </tbody>
-</table>
- {% endfor %}
-{#конец основной таблицы#}
+    .blog-card-title a:hover {
+        color: #007bff;
+    }
 
-{#пагинация#}
-{# стандартная #}
-{% if is_paginated %}
-    {% if page_obj.has_previous %}
-       <a href="?page=1" class="btn btn-outline-primary">Начало</a>
-       <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary">Предыдущая</a>
-  {% endif %}
-    {% if page_obj.has_next %}
-       <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary">Следующая</a>
-       <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline-primary">Последняя</a>
-  {% endif %}
-  {% endif %}
-{#конец пагинации#}
+    /* Закругленные кнопки пагинации и чтения */
+    .modern-blog-btn {
+        border-radius: 10px !important;
+        padding: 8px 20px !important;
+        font-weight: 500;
+    }
+</style>
+
+{#основная лента статей#}
+<div class="col-8">
+    {% for obj in objects %}
+    <div class="card blog-card mb-4">
+        <div class="card-body p-4">
+            <small class="text-muted d-block mb-2">{{ obj.date }}</small>
+            
+            <h4 class="blog-card-title mb-3">
+                <a href="{% url 'blogstr' obj.pk %}" target="_blank" rel="noopener noreferrer">
+                    {{ obj.title }}
+                </a>
+            </h4>
+            
+            <div class="text-secondary mb-3">
+                {% autoescape off %}{{ obj.text|truncatewords:20 }}{% endautoescape %}
+            </div>
+            
+            <a href="{% url 'blogstr' obj.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-warning modern-blog-btn">
+                Читать далее
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+    {#конец основной ленты#}
+
+    {#пагинация#}
+    {# стандартная #}
+    {% if is_paginated %}
+    <div class="d-flex flex-wrap justify-content-center my-4" style="gap: 8px;">
+        {% if page_obj.has_previous %}
+            <a href="?page=1" class="btn btn-outline-primary modern-blog-btn">Начало</a>
+            <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary modern-blog-btn">Предыдущая</a>
+        {% endif %}
+        
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary modern-blog-btn">Следующая</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline-primary modern-blog-btn">Последняя</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {#конец пагинации#}
 </div>
 
-
 {% endblock %}
-{#конец блока {% block content %}"""#}
+{#конец блока {% block content %}#}
