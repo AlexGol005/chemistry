@@ -104,9 +104,8 @@
         background: #024bbf !important;
     }
 
-    /* Закругление полей и кнопки внутри Crispy Form */
+    /* Закругление стандартных полей ввода (без поломки select2) */
     .reg-lo-card .form-control,
-    .reg-lo-card select,
     .reg-lo-card input[type="text"],
     .reg-lo-card input[type="number"],
     .reg-lo-card input[type="date"],
@@ -114,6 +113,24 @@
         border-radius: 12px !important;
     }
 
+    /* Аккуратная стилизация самого поля Select2 (ModelSelect2) */
+    .reg-lo-card .select2-container {
+        width: 100% !important;
+    }
+
+    .reg-lo-card .select2-container--default .select2-selection--single {
+        border-radius: 12px !important;
+        height: 38px !important;
+        border: 1px solid #ced4da !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    .reg-lo-card .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 36px !important;
+    }
+
+    /* Кнопка отправки формы */
     .reg-lo-card form button[type="submit"],
     .reg-lo-card form input[type="submit"] {
         border-radius: 12px !important;
@@ -121,14 +138,19 @@
         font-weight: 600 !important;
     }
 
-    @media screen and (max-width: 576px) {
+    /* Адаптивность на телефоне (на узких экранах col-8 сжимается, делаем на всю ширину) */
+    @media screen and (max-width: 768px) {
+        .reg-lo-wrapper {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+        }
         .reg-lo-card {
             padding: 18px 14px !important;
         }
     }
 </style>
 
-<div class="col-8">
+<div class="col-8 reg-lo-wrapper">
     <!-- Кнопка перехода к списку добавленных приборов -->
     <div class="mb-3">
         <a href="{% url 'euipmentall' %}" class="reg-list-btn">
@@ -171,4 +193,8 @@
         </form>
     </div>
 </div>
+
+<!-- Подключаем медиафайлы виджетов формы (Select2 / Autocomplete) -->
+{{ form.media }}
 {% endblock %}
+
