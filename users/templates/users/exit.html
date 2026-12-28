@@ -1,13 +1,95 @@
 {% extends 'main/base.html' %}
+
 {% block title %}
     Вы успешно покинули аккаунт
 {% endblock %}
 
-
 {% block content %}
- <div class="col-8">
-    <h1>Вы успешно покинули аккаунт</h1>
-     <br>
-    <a href="{% url 'user' %}">Войти в личный кабинет снова</a>
- </div>
+<style>
+    /* Современная закругленная карточка выхода */
+    .logout-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 36px 24px !important;
+        margin-bottom: 30px !important;
+        text-align: center;
+    }
+
+    /* Иконка-бейдж успешного выхода */
+    .logout-icon-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        background-color: #eef9f2;
+        color: #198754;
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 16px;
+    }
+
+    /* Насыщенная закругленная кнопка повторного входа */
+    .logout-login-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 80% !important;
+        max-width: 340px !important;
+        min-height: 48px !important;
+        padding: 12px 24px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 15.5px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+    }
+
+    @media (hover: hover) {
+        .logout-login-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .logout-login-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .logout-card {
+            padding: 28px 18px !important;
+        }
+        .logout-login-btn {
+            width: 100% !important;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <div class="logout-card">
+        <div class="logout-icon-badge">✓</div>
+        
+        <h2 class="h4 font-weight-bold mb-2">Вы успешно покинули аккаунт</h2>
+        <p class="text-muted mb-4">
+            Сеанс работы завершён. Чтобы вернуться к лабораторным журналам, войдите снова.
+        </p>
+
+        <a href="{% url 'user' %}" class="logout-login-btn">
+            Войти в личный кабинет снова
+        </a>
+    </div>
+</div>
 {% endblock %}
+
