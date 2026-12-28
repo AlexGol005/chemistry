@@ -17,6 +17,8 @@ REASON_CHOICES = (
 
 from django.apps import apps  # Добавьте в самый верх файла models.py
 
+from django.apps import apps  # Убедитесь, что эта строка есть в самом верху models.py
+
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)    
     name = models.CharField('ФИО', max_length=40, null=True, blank=True)
@@ -30,11 +32,10 @@ class Profile(models.Model):
 
     def get_company_name(self):
         if not self.userid:
-            return ''
-        # Получаем модель Company из текущего приложения автоматически
+            return 'Моя организация'
         Company = apps.get_model(self._meta.app_label, 'Company')
         company = Company.objects.filter(userid=self.userid).first()
-        return company.name if company and company.name else ''
+        return company.name if company and company.name else 'Моя организация'
 
     def __str__(self):
         return f'Организация: {self.userid}; пользователь: {self.name}; логин: {self.user.username}'
@@ -50,6 +51,7 @@ class Profile(models.Model):
     class Meta:
         verbose_name = 'Профиль пользователя'
         verbose_name_plural = 'Профили пользователей'
+
 
 
 
