@@ -2,115 +2,260 @@
 {% load crispy_forms_filters %}
 {% load crispy_forms_tags %}
 
-{#название страницы#}
-{#стандартная#}
 {% block title %}
-ИО
+    ИО — Испытательное оборудование
 {% endblock %}
-{#конец названия страницы#}
 
 {% block content %}
+<style>
+    /* Современные закругленные карточки */
+    .te-list-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 22px !important;
+    }
 
-    {#заголовок с ссылкой#}
-    {#стандартная#}
+    /* Сетка кнопок переключения разделов */
+    .te-nav-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
 
-       <div class="col-12">
-            <center><h4><a href="/{{ URL }}/"> Испытательное оборудование</a></h4></center>
-            <br>
-            {#конец заголовка со ссылкой#}
+    .te-nav-btn {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 1 1 180px !important;
+        max-width: 260px !important;
+        min-height: 46px !important;
+        padding: 10px 16px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 14.5px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+        line-height: 1.25 !important;
+        text-align: center !important;
+    }
 
-           <center>
-           <a href="{% url 'euipmentall' %}" class="btn btn-primary mr-1 ml-1 mt-3" style="width: 25%">Все <br>ЛО</a>
-           <a href="{% url 'measureequipmentall' %}" class="btn btn-primary mr-1 ml-1 mt-3" style="width: 25%" >Перейти <br>к СИ</a>
-           <a href="{% url 'helpingequipmentall' %}" class="btn btn-primary mr-1 ml-1 mt-3" style="width: 25%" >Перейти <br> к ВО</a>
-                               </center>
-           <center>
-           <a href="{% url 'export_me_xls' %}" class="btn btn-primary mr-1 ml-1 mt-3" style="width: 25%">Скачать график поверки и аттестации</a>
-           </center>
-            <br>
-           
-{#форма для поиска по полям #}
-{#стандартная#}
-        <div style="text-align: center;">
-    <form action="/equipment/testingequipmentallsearres/" method="GET">
-        {% csrf_token %}
-        {% crispy form %}
-    </form>
-            </div>
-{#конец формы для поиска по#}
+    @media (hover: hover) {
+        .te-nav-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
 
-            {#основная таблица#}
-            {# уникальная #}
-            <table class="table table-bordered">
-                <thead>
-                    <tr>
-                        <th>  См </th>
-                        <th>Внут.№</th>
-                        <th> Название </th>
-                        <th> Тип/модификация</th>
-                        <th> Заводской № </th>
-                        <th> Год вып. </th>
-                        <th> Ком.№ </th>
-                        <th class="ind" > Отв-й  </th>
-                        <th> Статус</th>
-                        <th> Аттестован до  </th>
-                        <th> Аттестация план  </th>
-                        <th> Заказана аттестация или замена </th>
-                     </tr>
-    </thead>
-    <tbody>
-    {% for obj in objects %}
-    <tr>
-        <td><a href="/equipment/testequipment/{{ obj.equipment.exnumber }}/"  class="btn btn-outline-warning mt-3">СМ</a></td>
-        <td>{{ obj.equipment.exnumber|slice:":5" }}</td>
-         <td> {{ obj.charakters.name }}</td>
-         <td>{{ obj.charakters.typename|default:" " }}</td>
-        <td> {{ obj.equipment.lot }}</td>
-        <td> {{ obj.equipment.yearmanuf }}</td>
-        <td> {{ obj.equipment.roomschange_set.all.last.roomnumber.roomnumber }}</td>
-        <td> {{ obj.equipment.personchange_set.all.last.person }}</td>
-        <td> {{ obj.equipment.get_status_display }}</td>
-        <td> {{ obj.equipmentSM_att.all.last.datedead|date:"d.m.Y"  }}</td>
-            <td> {{ obj.equipmentSM_att.all.last.dateorder|date:"m.Y"  }}</td>
-                    <td>
+    .te-nav-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Кнопка скачивания графика */
+    .te-export-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 60% !important;
+        max-width: 440px !important;
+        min-height: 44px !important;
+        padding: 10px 22px !important;
+        background-color: #f4f7fb !important;
+        color: #0d6efd !important;
+        font-weight: 600 !important;
+        font-size: 14.5px !important;
+        border: 1px solid rgba(13, 110, 253, 0.2) !important;
+        border-radius: 12px !important;
+        text-decoration: none !important;
+        transition: all 0.15s ease !important;
+        white-space: normal !important;
+        text-align: center !important;
+    }
+
+    @media (hover: hover) {
+        .te-export-btn:hover {
+            background-color: #e7f0ff !important;
+            color: #024bbf !important;
+            transform: translateY(-1px) !important;
+        }
+    }
+
+    /* Закругление полей и кнопки поиска Crispy */
+    .te-search-box .form-control,
+    .te-search-box select,
+    .te-search-box input[type="text"] {
+        border-radius: 12px !important;
+    }
+
+    .te-search-box button[type="submit"],
+    .te-search-box input[type="submit"] {
+        border-radius: 12px !important;
+        padding: 9px 22px !important;
+        font-weight: 600 !important;
+    }
+
+    /* Таблица ИО */
+    .te-main-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
+
+    .te-main-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .te-main-table td {
+        vertical-align: middle !important;
+    }
+
+    /* Компактная скругленная кнопка "СМ" в строке */
+    .te-sm-btn {
+        border-radius: 10px !important;
+        padding: 5px 14px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        margin: 0 !important;
+    }
+
+    /* Кнопки пагинации */
+    .te-page-btn {
+        border-radius: 10px !important;
+        padding: 8px 18px !important;
+        font-weight: 500 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .te-list-card {
+            padding: 16px 12px !important;
+        }
+        .te-nav-btn, .te-export-btn {
+            max-width: 100% !important;
+            width: 100% !important;
+        }
+    }
+</style>
+
+<div class="col-12">
+    <!-- Карточка 1: Заголовок, навигация, выгрузка графика и поиск -->
+    <div class="te-list-card">
+        <div class="text-center border-bottom pb-3 mb-3">
+            <h4 class="font-weight-bold mb-0">
+                <a href="/{{ URL }}/" class="text-primary" style="text-decoration: none;">
+                    Испытательное оборудование
+                </a>
+            </h4>
+        </div>
+
+        <!-- Кнопки навигации -->
+        <div class="te-nav-grid">
+            <a href="{% url 'euipmentall' %}" class="te-nav-btn">Все ЛО</a>
+            <a href="{% url 'measureequipmentall' %}" class="te-nav-btn">Перейти к СИ</a>
+            <a href="{% url 'helpingequipmentall' %}" class="te-nav-btn">Перейти к ВО</a>
+        </div>
+
+        <!-- Кнопка скачивания графика -->
+        <div class="text-center mb-4">
+            <a href="{% url 'export_me_xls' %}" class="te-export-btn">
+                Скачать график поверки и аттестации
+            </a>
+        </div>
+
+        <!-- Форма поиска -->
+        <div class="te-search-box">
+            <form action="/equipment/testingequipmentallsearres/" method="GET">
+                {% csrf_token %}
+                {% crispy form %}
+            </form>
+        </div>
+    </div>
+
+    <!-- Карточка 2: Основная таблица и пагинация -->
+    <div class="te-list-card mb-5">
+        <table class="table table-bordered te-main-table">
+            <thead>
+                <tr>
+                    <th>См</th>
+                    <th>Внут. №</th>
+                    <th>Название</th>
+                    <th>Тип / модификация</th>
+                    <th>Заводской №</th>
+                    <th>Год вып.</th>
+                    <th>Ком. №</th>
+                    <th class="ind">Отв-й</th>
+                    <th>Статус</th>
+                    <th>Аттестован до</th>
+                    <th>Аттестация план</th>
+                    <th>Заказана аттестация или замена</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in objects %}
+                <tr>
+                    <td class="text-center">
+                        <a href="/equipment/testequipment/{{ obj.equipment.exnumber }}/" class="btn btn-outline-primary te-sm-btn">
+                            СМ
+                        </a>
+                    </td>
+                    <td class="text-center"><b>{{ obj.equipment.exnumber|slice:":5" }}</b></td>
+                    <td>{{ obj.charakters.name }}</td>
+                    <td>{{ obj.charakters.typename|default:" " }}</td>
+                    <td class="text-center">{{ obj.equipment.lot }}</td>
+                    <td class="text-center">{{ obj.equipment.yearmanuf }}</td>
+                    <td class="text-center">{{ obj.equipment.roomschange_set.all.last.roomnumber.roomnumber }}</td>
+                    <td>{{ obj.equipment.personchange_set.all.last.person }}</td>
+                    <td class="text-center">{{ obj.equipment.get_status_display }}</td>
+                    <td class="text-center">{{ obj.equipmentSM_att.all.last.datedead|date:"d.m.Y" }}</td>
+                    <td class="text-center">{{ obj.equipmentSM_att.all.last.dateorder|date:"m.Y" }}</td>
+                    <td class="text-center">
                         {% if obj.equipmentSM_ver.all.last.haveorder %}
-                        да
+                            <span style="background-color: #eef9f2; color: #198754; padding: 3px 10px; border-radius: 12px; font-weight: 600; font-size: 13px;">
+                                да
+                            </span>
                         {% else %}
-                        нет
+                            <span class="text-muted">нет</span>
                         {% endif %}
                     </td>
                 </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="12" class="text-center text-muted py-4">
+                        Испытательное оборудование не найдено
+                    </td>
+                </tr>
                 {% endfor %}
-                </tbody>
-            </table>
-{#конец основной таблицы#}
+            </tbody>
+        </table>
 
-{#пагинация#}
-{# стандартная #}
-{% if is_paginated %}
-    {% if page_obj.has_previous %}
-       <a href="?page=1" class="btn btn-outline-primary">Начало</a>
-       <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary">Предыдущая</a>
-  {% endif %}
-    {% if page_obj.has_next %}
-       <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary">Следующая</a>
-       <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline-primary">Последняя</a>
-  {% endif %}
-  {% endif %}
-{#конец пагинации#}
+        <!-- Пагинация -->
+        {% if is_paginated %}
+        <div class="d-flex flex-wrap justify-content-center mt-4" style="gap: 8px;">
+            {% if page_obj.has_previous %}
+                <a href="?page=1" class="btn btn-outline-primary te-page-btn">Начало</a>
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary te-page-btn">Предыдущая</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary te-page-btn">Следующая</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline-primary te-page-btn">Последняя</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
 </div>
-
-{#фильтры#}
-{# уникальные, менять url #}
-{# конец фильров #}
-
-
-{#форма для поиска по датам записей и вывод ошибки формата даты#}
-
-{#конец формы для поиска по датам записей#}
-
-</div>
-
-
 {% endblock %}
-{#конец блока {% block content %}"""#}
