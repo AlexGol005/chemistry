@@ -1,5 +1,4 @@
 {% extends 'main/base.html' %}
-
 {% load static %}
 {% load crispy_forms_tags %}
 
@@ -7,33 +6,169 @@
     Регистрация ЛО
 {% endblock %}
 
-
 {% block content %}
- <div class="col-8">
-<center><a href="{% url 'euipmentall' %}" class="btn btn-primary mt-2 ml-1 mr-1"  style="width: 70%">Список добавленных приборов (смотреть и редактировать)</a></center>
-<br>
-     <hr>
-     
-<center><h4> Регистрация ЛО* </h4></center>
-    <p><i>*Перед регистрацией проверьте, что добавлены 
-        характеристики СИ/ИО/ВО/.
-        Они потребуются на втором этапе регистрации.
-        Для определения категории оборудования читайте  <a href= "/articles/1/"  target="blank">  статью </a> или обратитесь к администрации сайта.
-    </i></p>
-<div style="text-align: center; margin-top: 20px">
-<a href="{% url 'manufacturerreg' %}"  target="blank" class="btn btn-primary ml-2 mt-2">
-Добавить производителя</a>
-<a href="{% url 'measurequipmentcharactersreg' %}"  target="blank" class="btn btn-primary ml-2 mt-2">
-Добавить Госрестр</a>
+<style>
+    /* Современная закругленная карточка */
+    .reg-lo-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 24px !important;
+    }
 
-<a href="{% url 'testingequipmentcharactersreg' %}"  target="blank" class="btn btn-primary ml-2 mt-2">
-Добавить характеристики ИО</a>
-<a href="{% url 'helpingequipmentcharactersreg' %}"  target="blank" class="btn btn-primary ml-2 mt-2">
-Добавить характеристики ВО</a>
+    /* Верхняя кнопка перехода к списку приборов */
+    .reg-list-btn {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        padding: 12px 20px !important;
+        background-color: #f4f7fb !important;
+        color: #0d6efd !important;
+        font-weight: 600 !important;
+        font-size: 15px !important;
+        border: 1px solid rgba(13, 110, 253, 0.2) !important;
+        border-radius: 14px !important;
+        text-decoration: none !important;
+        transition: all 0.15s ease !important;
+        white-space: normal !important;
+        text-align: center !important;
+    }
+
+    @media (hover: hover) {
+        .reg-list-btn:hover {
+            background-color: #e7f0ff !important;
+            color: #024bbf !important;
+            transform: translateY(-1px) !important;
+        }
+    }
+
+    /* Блок-подсказка перед регистрацией */
+    .reg-prep-box {
+        background-color: #f8f9fa;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 22px;
+    }
+
+    .reg-prep-text {
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: #495057;
+        margin-bottom: 14px;
+    }
+
+    /* Сетка 2x2 для кнопок справочников */
+    .reg-prep-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    /* Насыщенные ярко-синие закругленные кнопки */
+    .reg-lo-btn {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 1 1 210px !important;
+        min-height: 44px !important;
+        padding: 10px 14px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 13.5px !important;
+        border: none !important;
+        border-radius: 11px !important;
+        box-shadow: 0 3px 10px rgba(13, 110, 253, 0.22) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+        text-align: center !important;
+        line-height: 1.3 !important;
+    }
+
+    @media (hover: hover) {
+        .reg-lo-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 5px 14px rgba(13, 110, 253, 0.34) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .reg-lo-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Закругление полей и кнопки внутри Crispy Form */
+    .reg-lo-card .form-control,
+    .reg-lo-card select,
+    .reg-lo-card input[type="text"],
+    .reg-lo-card input[type="number"],
+    .reg-lo-card input[type="date"],
+    .reg-lo-card textarea {
+        border-radius: 12px !important;
+    }
+
+    .reg-lo-card form button[type="submit"],
+    .reg-lo-card form input[type="submit"] {
+        border-radius: 12px !important;
+        padding: 11px 28px !important;
+        font-weight: 600 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .reg-lo-card {
+            padding: 18px 14px !important;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <!-- Кнопка перехода к списку добавленных приборов -->
+    <div class="mb-3">
+        <a href="{% url 'euipmentall' %}" class="reg-list-btn">
+            Список добавленных приборов (смотреть и редактировать)
+        </a>
+    </div>
+
+    <!-- Основная карточка регистрации -->
+    <div class="reg-lo-card">
+        <h4 class="text-center font-weight-bold mb-3">Регистрация ЛО*</h4>
+
+        <!-- Подготовительный блок с подсказкой и кнопками справочников -->
+        <div class="reg-prep-box">
+            <p class="reg-prep-text">
+                <i>
+                    *Перед регистрацией проверьте, что добавлены характеристики СИ/ИО/ВО — они потребуются на втором этапе регистрации. Для определения категории оборудования читайте <a href="/articles/1/" target="_blank" rel="noopener noreferrer" class="font-weight-bold">статью</a> или обратитесь к администрации сайта.
+                </i>
+            </p>
+
+            <div class="reg-prep-grid">
+                <a href="{% url 'manufacturerreg' %}" target="_blank" rel="noopener noreferrer" class="reg-lo-btn">
+                    Добавить производителя
+                </a>
+                <a href="{% url 'measurequipmentcharactersreg' %}" target="_blank" rel="noopener noreferrer" class="reg-lo-btn">
+                    Добавить Госреестр
+                </a>
+                <a href="{% url 'testingequipmentcharactersreg' %}" target="_blank" rel="noopener noreferrer" class="reg-lo-btn">
+                    Добавить характеристики ИО
+                </a>
+                <a href="{% url 'helpingequipmentcharactersreg' %}" target="_blank" rel="noopener noreferrer" class="reg-lo-btn">
+                    Добавить характеристики ВО
+                </a>
+            </div>
+        </div>
+
+        <!-- Форма Crispy -->
+        <form method="post" enctype="multipart/form-data" class="form-register">
+            {% csrf_token %}
+            {% crispy form %}
+        </form>
+    </div>
 </div>
-<form method="post" enctype="multipart/form-data" class="form-register"> 
-    {% csrf_token %} 
-    {% crispy form %}
-</form>>
- </div>
 {% endblock %}
