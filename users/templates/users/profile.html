@@ -5,63 +5,65 @@
 {% endblock %}
 
 {% block content %}
- <div class="col-12">
-    <h2>Кабинет пользователя - управление Лабораторией</h2>
-     <button type="button" class="btn btn-primary" onclick="window.open('{% url 'manual' %}', '_blank', 'noopener,noreferrer')">
-    Пошаговая инструкция
-</button>
+<div class="col-12">
+    <h2 class="mb-3">Кабинет пользователя - управление Лабораторией</h2>
+    
+    <button type="button" class="btn btn-primary mb-3" onclick="window.open('{% url 'manual' %}', '_blank', 'noopener,noreferrer')">
+        Пошаговая инструкция
+    </button>
 
-
-    <div class="media text-muted pt-3">
-        <img class="bd-placeholder-img mr-2 rounded" width=30% height=30% src="{{ user.profile.img.url }}">
-        <p class="media-body pb-3 mb-0 small lh-125 border-bottom border-gray">
-            <strong class="d-block text-gray-dark"><b>ID организации:  </b> 15{{ company.pk }}</strong>
-            <strong class="d-block text-gray-dark"><b>Название организации:  </b> {{ company.name }}</strong>
-            <strong class="d-block text-gray-dark"><b> ______________ </b> </strong>
-            <br>
-            <strong class="d-block text-gray-dark"><b>Данные учетной записи</b></strong>
-            <br>
-            <strong class="d-block text-gray-dark"><b>Логин:  </b> {{ user.username }}</strong>
-            <strong class="d-block text-gray-dark"><b>ФИО:  </b> {{ user.profile.name }}</strong>
-            <strong class="d-block text-gray-dark"><b>Должность:  </b> {{ user.profile.userposition }}</strong>
-            <strong class="d-block text-gray-dark"><b>Права пользователя:  </b> {{ user_group }}</strong>
+    <!-- Блок профиля: на мобильных в колонку, на экранах побольше в ряд с отступом -->
+    <div class="d-flex flex-column flex-sm-row align-items-center align-items-sm-start text-muted pt-3 border-bottom border-gray pb-3">
+        <img class="rounded mb-3 mb-sm-0 mr-sm-4" 
+             style="width: 120px; height: 120px; object-fit: cover; flex-shrink: 0;" 
+             src="{{ user.profile.img.url }}" 
+             alt="Аватар">
+             
+        <div class="small lh-125 w-100 text-center text-sm-left">
+            <strong class="d-block text-gray-dark mb-1"><b>ID организации: </b> 15{{ company.pk }}</strong>
+            <strong class="d-block text-gray-dark mb-2"><b>Название организации: </b> {{ company.name }}</strong>
+            <hr class="my-2">
+            <strong class="d-block text-gray-dark mb-2"><b>Данные учетной записи</b></strong>
+            <strong class="d-block text-gray-dark mb-1"><b>Логин: </b> {{ user.username }}</strong>
+            <strong class="d-block text-gray-dark mb-1"><b>ФИО: </b> {{ user.profile.name }}</strong>
+            <strong class="d-block text-gray-dark mb-1"><b>Должность: </b> {{ user.profile.userposition }}</strong>
+            <strong class="d-block text-gray-dark mb-1"><b>Права пользователя: </b> {{ user_group }}</strong>
             {% if user.profile.main_user %}
-            <strong class="d-block text-gray-dark"><b>ГЛАВНЫЙ ПОЛЬЗОВАТЕЛЬ</strong>
+            <strong class="d-block text-gray-dark mt-1"><b>ГЛАВНЫЙ ПОЛЬЗОВАТЕЛЬ</b></strong>
             {% endif %}
+        </div>
     </div>
 
+    <!-- Адаптивные кнопки: на телефоне на всю ширину, на планшете по 2 в ряд, на ПК по 4 в ряд -->
+    {% if USER_HAVE_RIGHTS %}
+    <div class="row mt-4 justify-content-center">
+        <div class="col-12 col-sm-6 col-lg-3 mb-2">
+            <a href="{% url 'companyprofile' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">Профиль организации</a>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3 mb-2">
+            <a href="{% url 'employees' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">Сотрудники</a>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3 mb-2">
+            <a href="{% url 'rooms' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">Помещения</a>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3 mb-2">
+            <a href="{% url 'agreementcompanylist' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">Договоры с поверителями</a>
+        </div>
+    </div>
+    {% endif %}
 
+    <!-- Кнопка Оплата -->
+    <div class="row mt-2 justify-content-center">
+        <div class="col-12 col-sm-6 col-lg-3 mb-2">
+            <a href="{% url 'balancechange' %}" class="btn btn-primary btn-block">Оплата</a>
+        </div>
+    </div>
 
-
-     
-<!--       Кнопки   . USER_HAVE_RIGHTS  зят из /main/context_processors/base_context.py  и их надо регистрировать в сеттингс еще каждый он принимает request, а пользовательские теги - нет   -->
-                                                                                        
-
-            {% if USER_HAVE_RIGHTS %}  
-
-             <br>
-
-<center>
-    <a href="{% url 'companyprofile' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary mr-2 ml-2 mt-2" style="width:25%"> Профиль организации </a>
-    <a href="{% url 'employees' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary mr-2 ml-2 mt-2" style="width:25%"> Сотрудники </a>
-
-    <a href="{% url 'rooms' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary mr-2 ml-2 mt-2" style="width:25%"> Помещения </a>
-    <a href="{% url 'agreementcompanylist' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary mr-2 ml-2 mt-2" style="width:25%"> Договоры с поверителями </a>
-</center>
-
-
-     {% endif %}
-
-           <br>
-                     <center>
-                    <a href="{% url 'balancechange' %}" class="btn btn-primary mr-2 ml-2 mt-2 style="width:25%"> Оплата </a>
-                </center>
- <br>
-              <form method="post" enctype="multipart/form-data" class="form-register mt-4">
+    <!-- Форма обновления профиля -->
+    <form method="post" enctype="multipart/form-data" class="form-register mt-4 mb-5">
         {% csrf_token %}
         {{ ProfileUdateForm.as_p }}
         <button class="btn btn-outline-primary" type="submit">Обновить</button>
     </form>
-    <br>     <br>  <br>
 </div>
 {% endblock %}
