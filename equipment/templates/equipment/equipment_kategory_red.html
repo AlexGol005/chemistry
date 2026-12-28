@@ -1,30 +1,165 @@
 {% extends 'main/base.html' %}
 
 {% block title %}
-Смена категории ЛО
+    Смена категории ЛО
 {% endblock %}
 
-
 {% block content %}
-<div class="col-8"> 
-   <center><h5><a href="{% url 'euipmentall' %}">Поменять категорию оборудования </a> </h5></center>
-   <br>
-   
-       <center>
-       <form method="post" enctype="multipart/form-data" class="form-register">
-           {% csrf_token %}
-           {{ form.as_p }}
-           <button class="btn btn-outline-primary" type="submit">Отправить</button>
-       </form>
-       </center>
-       <br>
+<style>
+    /* Современные закругленные карточки */
+    .kat-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 22px !important;
+    }
 
-         <center><h5>Госреестры и характеристики ИО и ВО, а также описание мероприятий по ТО из инструкций на приборы: смотреть и добавить</h5></center>
-          <center>
-              <a href="{% url 'measurequipmentcharacterslist' %}" target="blank" class="btn btn-primary mr-2 ml-2 mt-4" style="width: 30%">Госреестры СИ</a>
-              <a href="{% url 'testingequipmentcharacterslist' %}" class="btn btn-primary mr-2 ml-2 mt-4" style="width: 30%">Характеристики ИО</a>
-              <a href="{% url 'helpingequipmentcharacterslist' %}" class="btn btn-primary  mr-2 ml-2 mt-4" style="width: 30%">Характеристики ВО</a>
-          </center>
-    <br>
+    .back-eq-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
+
+    .back-eq-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Поля ввода form.as_p */
+    .kat-card input[type="text"],
+    .kat-card input[type="number"],
+    .kat-card input[type="date"],
+    .kat-card select,
+    .kat-card textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #ced4da;
+        border-radius: 12px !important;
+        font-size: 15px;
+        box-sizing: border-box;
+    }
+
+    .kat-card input:focus,
+    .kat-card select:focus,
+    .kat-card textarea:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        outline: none;
+    }
+
+    .kat-card form p {
+        margin-bottom: 14px;
+        text-align: left;
+    }
+
+    .kat-card form label {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 5px;
+        display: block;
+    }
+
+    /* Насыщенные ярко-синие закругленные кнопки */
+    .kat-btn {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 11px 22px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 14.5px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+        text-align: center !important;
+        line-height: 1.3 !important;
+        cursor: pointer;
+    }
+
+    @media (hover: hover) {
+        .kat-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .kat-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Сетка из 3 кнопок справочников */
+    .kat-grid-3 {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .kat-grid-3 .kat-btn {
+        flex: 1 1 150px;
+    }
+
+    @media screen and (max-width: 576px) {
+        .kat-card {
+            padding: 18px 14px !important;
+        }
+        .kat-submit-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <!-- Карточка 1: Форма смены категории -->
+    <div class="kat-card">
+        <div class="text-center border-bottom pb-3 mb-4">
+            <a href="{% url 'euipmentall' %}" class="back-eq-link">
+                ← К списку всех приборов
+            </a>
+            <h4 class="font-weight-bold mb-0">
+                Поменять категорию оборудования
+            </h4>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="form-register">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="text-center mt-4">
+                <button class="kat-btn kat-submit-btn mx-auto" style="min-width: 220px;" type="submit">
+                    Отправить
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Карточка 2: Справочники характеристик -->
+    <div class="kat-card mb-5">
+        <h6 class="font-weight-bold text-center mb-0" style="line-height: 1.4;">
+            Госреестры и характеристики ИО и ВО, а также описание мероприятий по ТО из инструкций на приборы: смотреть и добавить
+        </h6>
+
+        <div class="kat-grid-3">
+            <a href="{% url 'measurequipmentcharacterslist' %}" target="_blank" rel="noopener noreferrer" class="kat-btn">
+                Госреестры СИ
+            </a>
+            <a href="{% url 'testingequipmentcharacterslist' %}" target="_blank" rel="noopener noreferrer" class="kat-btn">
+                Характеристики ИО
+            </a>
+            <a href="{% url 'helpingequipmentcharacterslist' %}" target="_blank" rel="noopener noreferrer" class="kat-btn">
+                Характеристики ВО
+            </a>
+        </div>
+    </div>
 </div>
 {% endblock %}
