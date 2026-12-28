@@ -403,24 +403,35 @@
     height: auto !important;
   }
 
-  /* 3. Умное сжатие картинок: на ПК они нормальные, на мобильном — сжимаются по ширине и высоте */
-  img,
+  /* 3. СОВРЕМЕННЫЕ АДАПТИВНЫЕ КАРТИНКИ (не вылазят, со скруглением и мягкой тенью) */
+  main img,
+  .container-fluid img,
   table img, 
   td img, 
   figure img,
   .ind1 img {
     display: block !important;
-    max-width: 100% !important;    /* Картинка никогда не станет шире экрана или ячейки */
-    max-height: 85vh !important;   /* Картинка никогда не станет выше 85% высоты экрана */
-    width: auto !important;         /* На ПК картинка сохранит свой РЕАЛЬНЫЙ размер и не растянется */
-    height: auto !important;        /* Высота подстроится пропорционально, без обрезки */
-    object-fit: contain !important; /* Гарантирует вписывание целиком с сохранением пропорций */
-    margin: 10px auto !important;   /* Центрируем и делаем небольшие отступы */
+    width: auto !important;              /* На ПК сохраняют реальный размер, если они меньше колонки */
+    max-width: 100% !important;          /* Никогда не шире своего контейнера */
+    max-height: 75vh !important;         /* Всегда помещаются в высоту экрана с запасом */
+    height: auto !important;             /* Пропорции идеальны, без сплющивания */
+    object-fit: contain !important;      /* Вписываются целиком без обрезки */
+    margin: 20px auto !important;        /* Современный «воздух» сверху и снизу + центрирование */
+    border-radius: 12px !important;      /* Модное мягкое скругление углов */
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important; /* Легкая современная тень */
+  }
+
+  /* Исключение для логотипов и мелких иконок в шапке/кнопках, чтобы не скруглялись и не получали отступы */
+  header img, nav img, .navbar img, .btn img {
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    max-height: 50px !important;
   }
 
   /* 4. Сбрасываем жесткую ширину контейнеров CKEditor */
   figure, figure.image, .image, td div, td p {
-    width: auto !important;         /* Не растягиваем на весь экран на ПК */
+    width: auto !important;
     max-width: 100% !important;
     height: auto !important;
     box-sizing: border-box !important;
@@ -436,8 +447,8 @@
   /* 6. ГЛОБАЛЬНОЕ ОГРАНИЧЕНИЕ ШИРИНЫ ВСЕГО САЙТА НА БОЛЬШИХ МОНИТОРАХ */
   @media screen and (min-width: 1200px) {
     main .container-fluid.table-list {
-      max-width: 1300px !important; /* Сайт больше не растянется на весь экран, текст станет легко читать */
-      margin-left: auto !important;  /* Центрируем весь сайт по центру экрана */
+      max-width: 1300px !important;
+      margin-left: auto !important;
       margin-right: auto !important;
     }
   }
@@ -451,20 +462,17 @@
     main .row.no-gutters > .col-4 {
       max-width: 32% !important;
       flex: 0 0 32% !important;
-      margin-left: auto !important; /* Отталкивает сайдбар вправо, создавая коридор */
+      margin-left: auto !important;
     }
   }
 
   /* 8. ИСПРАВЛЕНИЕ ДЛЯ ПЛАНШЕТОВ И МОБИЛЬНЫХ: АДАПТИВНЫЙ СБРОС КОЛОНОК */
   @media screen and (max-width: 1199px) {
-    /* Точечно скрываем мелкую внутреннюю метку формы Crispy, убирая дублирование слова Поиск */
     main .row.no-gutters > .col-4 form div.form-group label {
       display: none !important;
     }
 
-    /* --- ЭКРАНЫ ПЛАНШЕТОВ (от 768px до 1199px) --- */
     @media (min-width: 768px) {
-      /* Сохраняем аккуратный двухколоночный ряд с зазором */
       main .row.no-gutters > .col-8 {
         max-width: 63% !important;
         flex: 0 0 63% !important;
@@ -472,13 +480,11 @@
       main .row.no-gutters > .col-4 {
         max-width: 32% !important;
         flex: 0 0 32% !important;
-        margin-left: auto !important; /* Создает воздушный коридор */
+        margin-left: auto !important;
       }
     }
 
-    /* --- СМАРТФОНЫ И МОБИЛЬНЫЕ (меньше 768px) --- */
     @media (max-width: 767px) {
-      /* Сбрасываем сетку: блоки встают друг под друга на 100% ширины */
       main .row.no-gutters > .col-8,
       main .row.no-gutters > .col-4 {
         max-width: 100% !important;
@@ -487,7 +493,6 @@
         margin-right: 0 !important;
       }
       
-      /* Добавляем аккуратный отступ сверху для боковой колонки, когда она упала вниз */
       main .row.no-gutters > .col-4 {
         margin-top: 30px !important; 
       }
@@ -496,17 +501,20 @@
 
   /* 9. ЕСТЕСТВЕННОЕ СЖАТИЕ ТАБЛИЦ + ГАРАНТИРОВАННАЯ ШИРИНА ШАПКИ НА МОБИЛЬНЫХ */
   @media screen and (max-width: 767px) {
-    /* Ограничение для картинок по ширине и высоте реального экрана телефона */
-    img,
+    /* Жестко ограничиваем картинки по ширине контейнера (100%) и высоте экрана (70vh) */
+    main img,
+    .container-fluid img,
     table img,
     td img,
     figure img,
     .ind1 img {
-      max-width: calc(100vw - 30px) !important;
-      max-height: 80vh !important;
-      width: auto !important;
+      max-width: 100% !important;
+      width: 100% !important;          /* На мобильном тянутся аккуратно по ширине колонки, не вылезая за края */
+      max-height: 70vh !important;
       height: auto !important;
       object-fit: contain !important;
+      border-radius: 10px !important;
+      margin: 14px auto !important;
     }
 
     /* 1. Позволяем тексту внутри ячеек максимально ужиматься, если это возможно */
@@ -519,14 +527,14 @@
     /* 2. Важнейший фикс: сбрасываем ограничения, чтобы body растягивался строго по ширине самой широкой таблицы */
     html, body {
       width: 100% !important;
-      display: table !important; /* На уровне html/body это безопасно и заставит весь документ принять ширину самого широкого элемента */
+      display: table !important;
       overflow-x: visible !important;
     }
 
     /* 3. Фиксируем шапку и футер от обрывов: теперь они наследуют реальную ширину растянутого body */
     header, .navbar, nav, footer, .bg-body-tertiary {
       width: 100% !important;
-      min-width: 100% !important; /* Берет 100% от растянутого таблицей тела сайта */
+      min-width: 100% !important;
     }
 
     /* 4. Возвращаем логотип налево, а меню направо (внутри флекс-контейнера) */
@@ -541,5 +549,5 @@
     }
   }
 
-
 </body> <!-- ТЕГ BODY В САМОМ КОНЦЕ -->
+
