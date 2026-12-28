@@ -1,44 +1,118 @@
 {% extends 'main/base.html' %}
 {% load crispy_forms_tags %}
 {% load static %}
+
 {% block title %}
-редакция ТОиР
+    Редакция ТОиР
 {% endblock %}
 
 {% block content %}
-  <div class="col-8">
-<div style="text-align: center; margin-top: 20px">
-{% if obj.measurequipment %}
-  <a href="{% url 'measureequipment' obj.exnumber %}">
-    <h5>{{obj.exnumber|slice:":5"|default:" "}},  {{obj.measurequipment.charakters.name|default:" "}} - в график ТОиР </h5></a>
-{% elif obj.testingequipment %}
-  <a href="{% url 'testequipment' obj.exnumber %}">
-    <h5>{{obj.exnumber|slice:":5"|default:" "}},  {{obj.testingequipment.charakters.name|default:" "}} - в график ТОиР </h5></a>
-{% elif obj.helpingequipment %}
-  <a href="{% url 'helpequipment' obj.exnumber %}">
-    <h5>{{obj.exnumber|slice:":5"|default:" "}},  {{obj.helpingequipment.charakters.name|default:" "}} - в график ТОиР </h5></a>
-  {% else%}
-  в график ТОиР
-{% endif %}  
-</div>
+<style>
+    /* Современная закругленная карточка */
+    .toir-edit-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 26px 24px !important;
+        margin-bottom: 30px !important;
+    }
 
+    /* Секции добавления и удаления */
+    .toir-action-box {
+        border-radius: 14px;
+        padding: 20px 18px;
+        margin-bottom: 18px;
+    }
 
+    .toir-box-add {
+        background-color: #f4f7fb;
+        border: 1px solid rgba(13, 110, 253, 0.15);
+    }
 
-    <div style="text-align: center; margin-top: 25px">
-        <form action="{% url 'addserviceitem' obj.pk  %}" method="GET">
-            {% csrf_token %}
-            {% crispy addform %}
-        </form>
+    .toir-box-del {
+        background-color: #fff5f5;
+        border: 1px solid rgba(220, 53, 69, 0.18);
+        margin-bottom: 0;
+    }
+
+    .toir-box-title {
+        font-weight: 700;
+        font-size: 15.5px;
+        margin-bottom: 14px;
+        text-align: center;
+    }
+
+    /* Закругление полей и кнопок Crispy Form */
+    .toir-edit-card .form-control,
+    .toir-edit-card select,
+    .toir-edit-card input[type="text"],
+    .toir-edit-card input[type="number"],
+    .toir-edit-card input[type="date"] {
+        border-radius: 12px !important;
+    }
+
+    .toir-edit-card form button[type="submit"],
+    .toir-edit-card form input[type="submit"] {
+        border-radius: 12px !important;
+        padding: 10px 26px !important;
+        font-weight: 600 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .toir-edit-card {
+            padding: 18px 14px !important;
+        }
+        .toir-action-box {
+            padding: 16px 12px;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <div class="toir-edit-card">
+        <!-- Шапка со ссылкой на карточку прибора -->
+        <div class="text-center border-bottom pb-3 mb-4">
+            <h5 class="font-weight-bold mb-0" style="line-height: 1.4;">
+                {% if obj.measurequipment %}
+                    <a href="{% url 'measureequipment' obj.exnumber %}" class="text-primary" style="text-decoration: none;">
+                        {{ obj.exnumber|slice:":5"|default:" " }}, {{ obj.measurequipment.charakters.name|default:" " }} — в график ТОиР
+                    </a>
+                {% elif obj.testingequipment %}
+                    <a href="{% url 'testequipment' obj.exnumber %}" class="text-primary" style="text-decoration: none;">
+                        {{ obj.exnumber|slice:":5"|default:" " }}, {{ obj.testingequipment.charakters.name|default:" " }} — в график ТОиР
+                    </a>
+                {% elif obj.helpingequipment %}
+                    <a href="{% url 'helpequipment' obj.exnumber %}" class="text-primary" style="text-decoration: none;">
+                        {{ obj.exnumber|slice:":5"|default:" " }}, {{ obj.helpingequipment.charakters.name|default:" " }} — в график ТОиР
+                    </a>
+                {% else %}
+                    В график ТОиР
+                {% endif %}
+            </h5>
+        </div>
+
+        <!-- Блок 1: Добавление в график ТОиР -->
+        <div class="toir-action-box toir-box-add">
+            <div class="toir-box-title text-primary">
+                Добавить прибор в график ТОиР
+            </div>
+            <form action="{% url 'addserviceitem' obj.pk %}" method="GET" class="mb-0">
+                {% csrf_token %}
+                {% crispy addform %}
+            </form>
+        </div>
+
+        <!-- Блок 2: Удаление из графика ТОиР -->
+        <div class="toir-action-box toir-box-del">
+            <div class="toir-box-title text-danger">
+                Удалить прибор из графика ТОиР
+            </div>
+            <form action="{% url 'delserviceitem' obj.pk %}" method="GET" class="mb-0">
+                {% csrf_token %}
+                {% crispy delform %}
+            </form>
+        </div>
     </div>
-
-    <div style="text-align: center; margin-top: 25px">
-        <form action="{% url 'delserviceitem' obj.pk %}" method="GET">
-            {% csrf_token %}
-            {% crispy delform %}
-        </form>
-    </div> 
-
-
-    
 </div>
 {% endblock %}
