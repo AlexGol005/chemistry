@@ -1,63 +1,239 @@
 {% extends 'main/base.html' %}
 
 {% block title %}
-{{ title }}
+    {{ title }}
 {% endblock %}
 
-
 {% block content %}
+<style>
+    /* Современная закругленная карточка */
+    .emp-form-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 28px 24px !important;
+        margin-bottom: 22px !important;
+    }
+
+    /* Информационные плашки-подсказки */
+    .info-notice-box {
+        background-color: #eef4ff;
+        color: #024bbf;
+        border: 1px solid rgba(13, 110, 253, 0.15);
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 14px;
+        line-height: 1.45;
+        margin-bottom: 12px;
+        text-align: center;
+    }
+
+    .info-notice-warn {
+        background-color: #fff8eb;
+        color: #855800;
+        border: 1px solid rgba(255, 193, 7, 0.3);
+    }
+
+    /* Ссылка возврата к списку сотрудников */
+    .back-emp-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
+
+    .back-emp-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Стилизация и скругление полей ввода form.as_p и form1.as_p */
+    .emp-form-card input[type="text"],
+    .emp-form-card input[type="number"],
+    .emp-form-card input[type="email"],
+    .emp-form-card input[type="password"],
+    .emp-form-card input[type="tel"],
+    .emp-form-card select,
+    .emp-form-card textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #ced4da;
+        border-radius: 12px !important;
+        font-size: 15px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        box-sizing: border-box;
+    }
+
+    .emp-form-card input:focus,
+    .emp-form-card select:focus,
+    .emp-form-card textarea:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        outline: none;
+    }
+
+    .emp-form-card p {
+        margin-bottom: 16px;
+        text-align: left;
+    }
+
+    .emp-form-card label {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .emp-form-card .helptext {
+        font-size: 12.5px;
+        color: #6c757d;
+        display: block;
+        margin-top: 4px;
+        line-height: 1.4;
+    }
+
+    .emp-form-card ul.errorlist {
+        list-style: none;
+        padding: 8px 12px;
+        margin-bottom: 10px;
+        background-color: #fff5f5;
+        color: #dc3545;
+        border-radius: 10px;
+        font-size: 13.5px;
+    }
+
+    /* Насыщенные закругленные кнопки */
+    .emp-btn-primary {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 15.5px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 12px 32px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        cursor: pointer;
+        white-space: normal !important;
+    }
+
+    @media (hover: hover) {
+        .emp-btn-primary:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .emp-btn-primary:active {
+        transform: translateY(1px) !important;
+    }
+
+    /* Сетка кнопок прав и активности */
+    .emp-admin-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .emp-admin-actions form {
+        flex: 1 1 220px;
+        margin: 0;
+    }
+
+    .emp-admin-actions button {
+        width: 100%;
+    }
+
+    @media screen and (max-width: 576px) {
+        .emp-form-card {
+            padding: 20px 16px !important;
+        }
+        .emp-btn-primary {
+            width: 100%;
+        }
+    }
+</style>
+
 <div class="col-8">
-  
-     
-   {% if user.is_authenticated %}
-        {% if e.pk %}
- <center> <a href="{% url 'employees' %}" > <h4>Редактирование профиля сотрудника</h4> </a>     </center>
-          
-          <br>    
-        {% else %}
-    <center>      <a href="{% url 'employees' %}" > <h4>Создание профиля сотрудника</h4> </a>   </center>
-   <br>
-   <center> Пароль будет сгенерирован автоматически и выслан на указанный в форме email</center>
-        <br>
-  {% endif %}
-{% elif not user.is_authenticated %}
-      <center>      <a href="{% url 'employees' %}" > <h4>Создание профиля нового пользователя и профиля его организации </h4> </a>   </center>
-   <br>
-   <center> Пароль будет сгенерирован автоматически и выслан на указанный в форме email</center>
-   <br>
-     <center> Если Ваша организация уже была зарегистрирована, то обратитесь к руководителю/менеджеру/продвинутому пользователю для создания учетной записи </center>
-        <br>
+    <!-- Карточка 1: Основная форма -->
+    <div class="emp-form-card">
+        <div class="text-center border-bottom pb-3 mb-4">
+            {% if user.is_authenticated %}
+                <a href="{% url 'employees' %}" class="back-emp-link">
+                    ← К списку сотрудников
+                </a>
+                {% if e.pk %}
+                    <h4 class="font-weight-bold mb-1">Редактирование профиля сотрудника</h4>
+                {% else %}
+                    <h4 class="font-weight-bold mb-1">Создание профиля сотрудника</h4>
+                {% endif %}
+            {% else %}
+                <h4 class="font-weight-bold mb-1">
+                    Создание профиля нового пользователя и профиля его организации
+                </h4>
+            {% endif %}
+
+            {% if dop.exnumber %}
+                <span class="badge badge-light text-muted px-3 py-1 mt-1" style="border-radius: 10px; font-size: 14px;">
+                    {{ dop.exnumber|slice:":5" }}
+                </span>
+            {% endif %}
+        </div>
+
+        <!-- Подсказки для создания профиля -->
+        {% if user.is_authenticated and not e.pk %}
+            <div class="info-notice-box">
+                Пароль будет сгенерирован автоматически и выслан на указанный в форме email.
+            </div>
+        {% elif not user.is_authenticated %}
+            <div class="info-notice-box">
+                Пароль будет сгенерирован автоматически и выслан на указанный в форме email.
+            </div>
+            <div class="info-notice-box info-notice-warn mb-4">
+                Если Ваша организация уже была зарегистрирована, обратитесь к руководителю, менеджеру или продвинутому пользователю для создания учетной записи.
+            </div>
         {% endif %}
 
-  
-      <center><h4>{{ dop.exnumber |slice:":5"}}</h4>
-        
-      <br>
-      <form method="post" enctype="multipart/form-data" class="form-register">
-          {% csrf_token %}
-          {{ form.as_p }}
-          {{ form1.as_p }}
-          <button class="btn btn-outline-warning" type="submit">Записать</button>
-      </form>
-      <br>
-      </center>
+        <!-- Форма -->
+        <form method="post" enctype="multipart/form-data" class="form-register">
+            {% csrf_token %}
+            {{ form.as_p }}
+            {{ form1.as_p }}
 
-  {% if USER_HAVE_RIGHTS %}
-  {% if e.pk %}
-  <center>
-    <form action="{% url 'groupchange' e.pk %}" method="post">
-       {% csrf_token %}
-     <button type="submit" name="{{a}}"  class="btn btn-primary mr-1 ml-1 mt-2"> назначить в {{e1}} </button>
-    </form>
-    
-      <form action="{% url 'useractivity' e.pk %}" method="post">
-       {% csrf_token %}
-     <button type="submit" name="{{activity}}"  class="btn btn-primary mr-1 ml-1 mt-2"> {{activity}} </button>
-    </form>
-       
-</center> 
-  <br><br>
-  {% endif %}
-  {% endif %}
+            <div class="text-center mt-4">
+                <button class="emp-btn-primary" type="submit">Записать</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Карточка 2: Управление группой и активностью сотрудника -->
+    {% if USER_HAVE_RIGHTS and e.pk %}
+    <div class="emp-form-card mb-5">
+        <h5 class="font-weight-bold text-center mb-3">Управление правами и статусом сотрудника</h5>
+        <div class="emp-admin-actions">
+            <form action="{% url 'groupchange' e.pk %}" method="post">
+                {% csrf_token %}
+                <button type="submit" name="{{ a }}" class="emp-btn-primary">
+                    Назначить в {{ e1 }}
+                </button>
+            </form>
+
+            <form action="{% url 'useractivity' e.pk %}" method="post">
+                {% csrf_token %}
+                <button type="submit" name="{{ activity }}" class="emp-btn-primary">
+                    {{ activity }}
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}
