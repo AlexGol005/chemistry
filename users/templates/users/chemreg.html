@@ -1,32 +1,138 @@
 {% extends 'main/base.html' %}
 
 {% block title %}
-{{ title }}
+    {{ title }}
 {% endblock %}
 
-
 {% block content %}
+<style>
+    /* Современная закругленная карточка для регистрации */
+    .reg-modern-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 28px 24px;
+        margin-bottom: 30px;
+    }
+
+    /* Стилизация и скругление полей ввода form.as_p и form1.as_p */
+    .reg-modern-card input[type="text"],
+    .reg-modern-card input[type="number"],
+    .reg-modern-card input[type="email"],
+    .reg-modern-card input[type="password"],
+    .reg-modern-card input[type="tel"],
+    .reg-modern-card select,
+    .reg-modern-card textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #ced4da;
+        border-radius: 12px !important;
+        font-size: 15px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        box-sizing: border-box;
+    }
+
+    .reg-modern-card input:focus,
+    .reg-modern-card select:focus,
+    .reg-modern-card textarea:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        outline: none;
+    }
+
+    .reg-modern-card p {
+        margin-bottom: 16px;
+        text-align: left;
+    }
+
+    .reg-modern-card label {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    /* Подсказки Django (helptext) */
+    .reg-modern-card .helptext {
+        font-size: 12.5px;
+        color: #6c757d;
+        display: block;
+        margin-top: 4px;
+        line-height: 1.4;
+    }
+
+    /* Ошибки валидации формы */
+    .reg-modern-card ul.errorlist {
+        list-style: none;
+        padding: 8px 12px;
+        margin-bottom: 10px;
+        background-color: #fff5f5;
+        color: #dc3545;
+        border-radius: 10px;
+        font-size: 13.5px;
+    }
+
+    /* Современная кнопка отправки */
+    .reg-submit-btn {
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 16px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 12px 36px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        cursor: pointer;
+    }
+
+    @media (hover: hover) {
+        .reg-submit-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+        }
+    }
+
+    .reg-submit-btn:active {
+        transform: translateY(1px) !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .reg-modern-card {
+            padding: 20px 16px;
+        }
+        .reg-submit-btn {
+            width: 100%;
+        }
+    }
+</style>
+
 <div class="col-8">
-  
-     
+    <div class="reg-modern-card">
+        <!-- Шапка формы -->
+        <div class="text-center border-bottom pb-3 mb-4">
+            <h4 class="font-weight-bold mb-1">
+                Создание профиля нового пользователя — Изучение Химии
+            </h4>
+            {% if dop.exnumber %}
+                <span class="badge badge-light text-muted px-3 py-1 mt-1" style="border-radius: 10px; font-size: 14px;">
+                    {{ dop.exnumber|slice:":5" }}
+                </span>
+            {% endif %}
+        </div>
 
+        <!-- Форма регистрации -->
+        <form method="post" enctype="multipart/form-data" class="form-register">
+            {% csrf_token %}
+            {{ form.as_p }}
+            {{ form1.as_p }}
 
-      <center>       <h4>Создание профиля нового пользователя - Изучение Химии </h4>    </center>
-
-
-  
-      <center><h4>{{ dop.exnumber |slice:":5"}}</h4>
-        
-      <br>
-      <form method="post" enctype="multipart/form-data" class="form-register">
-          {% csrf_token %}
-          {{ form.as_p }}
-          {{ form1.as_p }}
-          <button class="btn btn-outline-warning" type="submit">Записать</button>
-      </form>
-      <br>
-      </center>
-
-
+            <div class="text-center mt-4">
+                <button class="reg-submit-btn" type="submit">Записать</button>
+            </div>
+        </form>
+    </div>
 </div>
 {% endblock %}
