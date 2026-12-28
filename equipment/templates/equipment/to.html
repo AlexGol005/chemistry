@@ -1,32 +1,113 @@
 {% extends 'main/base.html' %}
 
 {% block title %}
-ТО
+    ТО — Описание мероприятий
 {% endblock %}
 
-
 {% block content %}
+<style>
+    /* Современная закругленная карточка */
+    .to-desc-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 30px !important;
+    }
+
+    /* Аккуратная таблица описания ТО */
+    .to-desc-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
+
+    .to-desc-table th {
+        background-color: #f8f9fa;
+        color: #1a202c;
+        font-weight: 700;
+        width: 18%;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .to-desc-table td {
+        vertical-align: middle !important;
+        text-align: left;
+        line-height: 1.5;
+    }
+
+    .to-period-col {
+        width: 24%;
+        text-align: center !important;
+    }
+
+    .to-period-badge {
+        display: inline-block;
+        background-color: #eef4ff;
+        color: #024bbf;
+        border: 1px solid rgba(13, 110, 253, 0.14);
+        border-radius: 10px;
+        padding: 4px 10px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    @media screen and (max-width: 576px) {
+        .to-desc-card {
+            padding: 16px 12px !important;
+        }
+    }
+</style>
+
 <div class="col-8">
-      {% if obj.charakters.measurequipment_set %}
-      <center><h5>Описание ТО для {{ obj.charakters.measurequipment_set.last.equipment.kategory}}:  {{ obj.charakters.name }}  {{ obj.charakters.typename }}</h5></center>
-      {% elif obj.charakters.testingequipment_set %}
-      <center><h5>Описание ТО для {{ obj.charakters.testingequipment_set.last.equipment.kategory}}:  {{ obj.charakters.name }}   {{ obj.charakters.typename }}</h5></center>
-      {% elif obj.charakters.helpingequipment_set %}
-      <center><h5>Описание ТО для {{ obj.charakters.helpingequipment_set.last.equipment.kategory}}:  {{ obj.charakters.name }}   {{ obj.charakters.typename }}</h5></center>
-      {% endif %}
-      
-  
+    <div class="to-desc-card">
+        <!-- Заголовок оборудования -->
+        <div class="text-center border-bottom pb-3 mb-4">
+            <h4 class="font-weight-bold mb-0" style="line-height: 1.4;">
+                {% if obj.charakters.measurequipment_set.exists %}
+                    Описание ТО для {{ obj.charakters.measurequipment_set.last.equipment.kategory }}: {{ obj.charakters.name }} {{ obj.charakters.typename }}
+                {% elif obj.charakters.testingequipment_set.exists %}
+                    Описание ТО для {{ obj.charakters.testingequipment_set.last.equipment.kategory }}: {{ obj.charakters.name }} {{ obj.charakters.typename }}
+                {% elif obj.charakters.helpingequipment_set.exists %}
+                    Описание ТО для {{ obj.charakters.helpingequipment_set.last.equipment.kategory }}: {{ obj.charakters.name }} {{ obj.charakters.typename }}
+                {% else %}
+                    Описание ТО: {{ obj.charakters.name }} {{ obj.charakters.typename }}
+                {% endif %}
+            </h4>
+        </div>
 
-<div style="text-align: center; margin-top: 25px">
-    <table class="table table-bordered flexy">
-            <tr><th>ТО-0</th><td>ежедневное</td><td>{{ obj.descriptiont0 }}</td></tr>
-            <tr><th>ТО-1</th><td>ежемесячное</td><td>{{ obj.descriptiont1 }}</td></tr>
-            <tr><th>ТО-2</th><td>ежеквартальное</td><td>{{ obj.descriptiont2 }}</td></tr>
-            <tr><th>ТО-3</th><td>по графику</td><td>для СИ/ИО - поверка/аттестация</td></tr> 
-            <tr><th>Примечание </th><td>по документации к ТО</td><td>{{ obj.comment }}</td></tr>
-    </table>
-</div>
-
-  
+        <!-- Таблица регламента ТО -->
+        <table class="table table-bordered flexy to-desc-table">
+            <tbody>
+                <tr>
+                    <th>ТО-0</th>
+                    <td class="to-period-col"><span class="to-period-badge">ежедневное</span></td>
+                    <td>{{ obj.descriptiont0|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>ТО-1</th>
+                    <td class="to-period-col"><span class="to-period-badge">ежемесячное</span></td>
+                    <td>{{ obj.descriptiont1|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>ТО-2</th>
+                    <td class="to-period-col"><span class="to-period-badge">ежеквартальное</span></td>
+                    <td>{{ obj.descriptiont2|default:"—" }}</td>
+                </tr>
+                <tr>
+                    <th>ТО-3</th>
+                    <td class="to-period-col"><span class="to-period-badge">по графику</span></td>
+                    <td>для СИ/ИО — поверка/аттестация</td>
+                </tr>
+                <tr>
+                    <th>Примечание</th>
+                    <td class="to-period-col"><span class="text-muted small font-weight-bold">по документации к ТО</span></td>
+                    <td>{{ obj.comment|default:"—" }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}
