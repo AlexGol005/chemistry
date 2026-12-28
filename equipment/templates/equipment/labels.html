@@ -1,21 +1,61 @@
 {% extends 'main/base.html' %}
 {% load crispy_forms_tags %}
 {% load static %}
+
 {% block title %}
-Метрологическое обеспечение
+    Метрологическое обеспечение — Распечатка этикеток
 {% endblock %}
 
-
 {% block content %}
-<div class="col-8"> 
-<div style="text-align: left;"><h5>Распечатка этикеток на приборы (введите внутренний номер (номера)) </h5></div>
-<br>
-<center>
- <form action="{% url 'export_verificlabel_xls' %}" method="GET">
-        {% csrf_token %}
-        {% crispy form %}
-    </form>
+<style>
+    /* Современная закругленная карточка */
+    .labels-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 26px 24px !important;
+        margin-bottom: 30px !important;
+    }
 
-</center>
+    /* Закругление полей и кнопки внутри Crispy Form */
+    .labels-card .form-control,
+    .labels-card select,
+    .labels-card input[type="text"],
+    .labels-card input[type="number"],
+    .labels-card textarea {
+        border-radius: 12px !important;
+    }
+
+    .labels-card form button[type="submit"],
+    .labels-card form input[type="submit"] {
+        border-radius: 12px !important;
+        padding: 11px 28px !important;
+        font-weight: 600 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .labels-card {
+            padding: 18px 14px !important;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <div class="labels-card">
+        <div class="border-bottom pb-3 mb-4">
+            <h5 class="font-weight-bold mb-1">
+                Распечатка этикеток на приборы
+            </h5>
+            <small class="text-muted">
+                Введите внутренний номер или несколько номеров для формирования этикеток
+            </small>
+        </div>
+
+        <form action="{% url 'export_verificlabel_xls' %}" method="GET" class="mb-0">
+            {% csrf_token %}
+            {% crispy form %}
+        </form>
+    </div>
 </div>
 {% endblock %}
