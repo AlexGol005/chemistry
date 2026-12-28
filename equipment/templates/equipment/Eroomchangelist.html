@@ -4,50 +4,110 @@
 {% load crispy_forms_tags %}
 
 {% block title %}
-смена ответственных за оборудование
+    История изменения расположения прибора
 {% endblock %}
 
-
 {% block content %}
-<div class="col-8"> 
+<style>
+    /* Современная закругленная карточка */
+    .room-hist-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 30px !important;
+    }
 
+    /* Аккуратная таблица истории */
+    .room-hist-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
 
- {% if eq.measurequipment %}
-<center><h4><a href={% url 'measureequipment'  eq.exnumber %}> История изменения расположения прибора {{eq.exnumber|slice:":5"}}</a></h4></center>
- {% elif eq.testingequipment %}
- <center><h4><a href={% url 'testequipment'  eq.exnumber %}> История изменения расположения прибора {{eq.exnumber|slice:":5"}}</a></h4></center>
-  {% elif eq.helpingequipment %}
- <center><h4><a href={% url 'helpequipment'  eq.exnumber %}> История изменения расположения прибора {{eq.exnumber|slice:":5"}}</a></h4></center>
- {% endif %}
-<br>
- 
- <center>
-        <table class="table table-bordered">
+    .room-hist-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .room-hist-table td {
+        vertical-align: middle !important;
+    }
+
+    /* Компактная скругленная кнопка удаления */
+    .room-del-btn {
+        border-radius: 10px !important;
+        padding: 5px 14px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        margin: 0 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .room-hist-card {
+            padding: 18px 14px !important;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <div class="room-hist-card">
+        <!-- Заголовок со ссылкой на карточку прибора -->
+        <div class="text-center border-bottom pb-3 mb-4">
+            <h4 class="font-weight-bold mb-0">
+                {% if eq.measurequipment %}
+                    <a href="{% url 'measureequipment' eq.exnumber %}" class="text-primary" style="text-decoration: none;">
+                        История изменения расположения прибора {{ eq.exnumber|slice:":5" }}
+                    </a>
+                {% elif eq.testingequipment %}
+                    <a href="{% url 'testequipment' eq.exnumber %}" class="text-primary" style="text-decoration: none;">
+                        История изменения расположения прибора {{ eq.exnumber|slice:":5" }}
+                    </a>
+                {% elif eq.helpingequipment %}
+                    <a href="{% url 'helpequipment' eq.exnumber %}" class="text-primary" style="text-decoration: none;">
+                        История изменения расположения прибора {{ eq.exnumber|slice:":5" }}
+                    </a>
+                {% endif %}
+            </h4>
+        </div>
+
+        <!-- Таблица истории -->
+        <table class="table table-bordered room-hist-table">
             <thead>
                 <tr>
-                    <th>Дата </th>
+                    <th style="width: 22%;">Дата</th>
                     <th>Утверждено расположение в помещении</th>
-                 {% if USER_HAVE_RIGHTS %}
-                 <th>удалить</th>
-                 {% endif %}
+                    {% if USER_HAVE_RIGHTS %}
+                        <th style="width: 18%;">Удалить</th>
+                    {% endif %}
                 </tr>
             </thead>
-          
             <tbody>
-              {% for obj in objects %}
-            <tr>
-                    <td> {{ obj.date|date:'d.m.y' }}</td>
-                    <td> {{ obj.roomnumber}}</td>
-                   {% if USER_HAVE_RIGHTS %}
-                 <td> <a href="{% url 'roomchangedelete' obj.pk %}"  class="btn btn-outline-primary mt-3">удал</a></td>
-             {% endif %}
-            </tr>
-  
-  {% endfor %}
+                {% for obj in objects %}
+                <tr>
+                    <td class="text-center">{{ obj.date|date:'d.m.y' }}</td>
+                    <td><b>{{ obj.roomnumber }}</b></td>
+                    {% if USER_HAVE_RIGHTS %}
+                        <td class="text-center">
+                            <a href="{% url 'roomchangedelete' obj.pk %}" class="btn btn-outline-danger room-del-btn">
+                                удал
+                            </a>
+                        </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if USER_HAVE_RIGHTS %}3{% else %}2{% endif %}" class="text-center text-muted py-3">
+                        Записей об изменении расположения пока нет
+                    </td>
+                </tr>
+                {% endfor %}
             </tbody>
         </table>
- </center>
-
-  
+    </div>
 </div>
 {% endblock %}
