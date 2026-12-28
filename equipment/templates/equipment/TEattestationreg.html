@@ -5,30 +5,98 @@
     Аттестация испытательного оборудования
 {% endblock %}
 
-
-
 {% block content %}
+<style>
+    /* Современная закругленная карточка */
+    .att-reg-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 26px 24px !important;
+        margin-bottom: 30px !important;
+    }
+
+    /* Кнопка перехода к справочнику поверителей */
+    .verif-link-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 80% !important;
+        max-width: 440px !important;
+        min-height: 44px !important;
+        padding: 10px 20px !important;
+        background-color: #f4f7fb !important;
+        color: #0d6efd !important;
+        font-weight: 600 !important;
+        font-size: 14.5px !important;
+        border: 1px solid rgba(13, 110, 253, 0.2) !important;
+        border-radius: 12px !important;
+        text-decoration: none !important;
+        transition: all 0.15s ease !important;
+        white-space: normal !important;
+        text-align: center !important;
+    }
+
+    @media (hover: hover) {
+        .verif-link-btn:hover {
+            background-color: #e7f0ff !important;
+            color: #024bbf !important;
+            transform: translateY(-1px) !important;
+        }
+    }
+
+    /* Закругление полей и кнопки внутри Crispy Form */
+    .att-reg-card .form-control,
+    .att-reg-card select,
+    .att-reg-card input[type="text"],
+    .att-reg-card input[type="number"],
+    .att-reg-card input[type="date"],
+    .att-reg-card textarea {
+        border-radius: 12px !important;
+    }
+
+    .att-reg-card form button[type="submit"],
+    .att-reg-card form input[type="submit"] {
+        border-radius: 12px !important;
+        padding: 11px 28px !important;
+        font-weight: 600 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .att-reg-card {
+            padding: 18px 14px !important;
+        }
+        .verif-link-btn {
+            width: 100% !important;
+        }
+    }
+</style>
+
 <div class="col-8">
-        <center><h5><a href="/equipment/testequipment/{{ title.exnumber }}/">
-            {{ title.exnumber|slice:":5" }}, {{title.testingequipment.charakters.name}}, зав. № {{title.lot}}
-         </a> </h5></center>
-    
-        <center>
-            <a href="{% url 'verificatorsreg' %}" class="btn btn-primary mr-2 mt-3" style="width: 500px" target="blank">
-            смотреть и добавить поверителей</a>
-        </center>
-        <br>
- 
-        <center><h5> Внести/отредактировать сведения об аттестации </h5></center>
-        <center>
+    <div class="att-reg-card">
+        <!-- Шапка прибора и ссылка на поверителей -->
+        <div class="text-center border-bottom pb-3 mb-4">
+            <h5 class="font-weight-bold mb-3">
+                <a href="/equipment/testequipment/{{ title.exnumber }}/" class="text-primary" style="text-decoration: none;">
+                    {{ title.exnumber|slice:":5" }}, {{ title.testingequipment.charakters.name }}, зав. № {{ title.lot }}
+                </a>
+            </h5>
 
+            <a href="{% url 'verificatorsreg' %}" class="verif-link-btn" target="_blank" rel="noopener noreferrer">
+                Смотреть и добавить поверителей
+            </a>
+        </div>
 
-    
-    <form method="post" enctype="multipart/form-data" class="form-register">
-        <form method="post" class="form-register">
-        {% csrf_token %}
-        {% crispy form %}
-    </form>
-    </form>
+        <!-- Заголовок и форма -->
+        <h5 class="font-weight-bold text-center mb-4">
+            Внести / отредактировать сведения об аттестации
+        </h5>
+
+        <form method="post" enctype="multipart/form-data" class="form-register">
+            {% csrf_token %}
+            {% crispy form %}
+        </form>
+    </div>
 </div>
 {% endblock %}
