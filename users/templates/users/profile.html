@@ -6,17 +6,68 @@
 
 {% block content %}
 <style>
-    /* Локальный стиль только для аватарки в кабинете, чтобы глобальный CSS не прижимал её к тексту на ПК */
-    .profile-avatar {
-        width: 120px !important;
-        height: 120px !important;
-        object-fit: cover !important;
-        flex-shrink: 0 !important;
-        margin: 0 auto 15px auto !important; /* На мобильном по центру и отступ снизу */
+    /* Изолированные стили только для личного кабинета */
+    .lk-profile-box {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        gap: 24px !important; /* Жесткий зазор между аватаркой и текстом на ПК */
+        padding: 20px 0 !important;
+        border-bottom: 1px solid #dee2e6 !important;
     }
-    @media (min-width: 576px) {
-        .profile-avatar {
-            margin: 0 25px 0 0 !important; /* На ПК и планшете жесткий отступ 25px справа от аватарки до текста */
+
+    .lk-avatar {
+        width: 130px !important;
+        height: 130px !important;
+        min-width: 130px !important;
+        object-fit: cover !important;
+        border-radius: 10px !important;
+        margin: 0 !important;
+        display: block !important;
+    }
+
+    .lk-info {
+        flex: 1 !important;
+        text-align: left !important;
+        font-size: 14px !important;
+        line-height: 1.5 !important;
+        color: #495057 !important;
+    }
+
+    .lk-info p {
+        margin: 0 0 6px 0 !important;
+    }
+
+    /* Сетка для кнопок */
+    .lk-buttons-grid {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 12px !important;
+        margin-top: 25px !important;
+    }
+
+    .lk-btn {
+        width: 260px !important;
+        max-width: 100% !important;
+        text-align: center !important;
+        white-space: normal !important;
+        margin: 0 !important;
+    }
+
+    /* Адаптив для телефонов (меньше 600px) */
+    @media screen and (max-width: 600px) {
+        .lk-profile-box {
+            flex-direction: column !important;
+            align-items: center !important;
+            gap: 15px !important;
+        }
+        .lk-info {
+            width: 100% !important;
+            text-align: left !important;
+        }
+        .lk-btn {
+            width: 100% !important;
         }
     }
 </style>
@@ -24,54 +75,42 @@
 <div class="col-12">
     <h2 class="mb-3">Кабинет пользователя - управление Лабораторией</h2>
     
-    <button type="button" class="btn btn-primary mb-3" onclick="window.open('{% url 'manual' %}', '_blank', 'noopener,noreferrer')">
+    <button type="button" class="btn btn-primary mb-2" onclick="window.open('{% url 'manual' %}', '_blank', 'noopener,noreferrer')">
         Пошаговая инструкция
     </button>
 
-    <!-- Блок профиля -->
-    <div class="d-flex flex-column flex-sm-row align-items-center align-items-sm-start text-muted pt-3 border-bottom border-gray pb-3">
-        <img class="rounded profile-avatar" 
-             src="{{ user.profile.img.url }}" 
-             alt="Аватар">
+    <!-- Блок профиля с аватаркой -->
+    <div class="lk-profile-box">
+        <img class="lk-avatar" src="{{ user.profile.img.url }}" alt="Аватар">
              
-        <div class="small lh-125 w-100 text-center text-sm-left">
-            <strong class="d-block text-gray-dark mb-1"><b>ID организации: </b> 15{{ company.pk }}</strong>
-            <strong class="d-block text-gray-dark mb-2"><b>Название организации: </b> {{ company.name }}</strong>
-            <hr class="my-2">
-            <strong class="d-block text-gray-dark mb-2"><b>Данные учетной записи</b></strong>
-            <strong class="d-block text-gray-dark mb-1"><b>Логин: </b> {{ user.username }}</strong>
-            <strong class="d-block text-gray-dark mb-1"><b>ФИО: </b> {{ user.profile.name }}</strong>
-            <strong class="d-block text-gray-dark mb-1"><b>Должность: </b> {{ user.profile.userposition }}</strong>
-            <strong class="d-block text-gray-dark mb-1"><b>Права пользователя: </b> {{ user_group }}</strong>
+        <div class="lk-info">
+            <p><b>ID организации:</b> 15{{ company.pk }}</p>
+            <p><b>Название организации:</b> {{ company.name }}</p>
+            <hr style="margin: 10px 0;">
+            <p><b>Данные учетной записи</b></p>
+            <p><b>Логин:</b> {{ user.username }}</p>
+            <p><b>ФИО:</b> {{ user.profile.name }}</p>
+            <p><b>Должность:</b> {{ user.profile.userposition }}</p>
+            <p><b>Права пользователя:</b> {{ user_group }}</p>
             {% if user.profile.main_user %}
-            <strong class="d-block text-gray-dark mt-1"><b>ГЛАВНЫЙ ПОЛЬЗОВАТЕЛЬ</b></strong>
+            <p style="color: #000; margin-top: 8px;"><b>ГЛАВНЫЙ ПОЛЬЗОВАТЕЛЬ</b></p>
             {% endif %}
         </div>
     </div>
 
-    <!-- Адаптивные кнопки -->
+    <!-- Кнопки управления -->
     {% if USER_HAVE_RIGHTS %}
-    <div class="row mt-4 justify-content-center">
-        <div class="col-12 col-sm-6 col-lg-3 mb-2">
-            <a href="{% url 'companyprofile' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">Профиль организации</a>
-        </div>
-        <div class="col-12 col-sm-6 col-lg-3 mb-2">
-            <a href="{% url 'employees' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">Сотрудники</a>
-        </div>
-        <div class="col-12 col-sm-6 col-lg-3 mb-2">
-            <a href="{% url 'rooms' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">Помещения</a>
-        </div>
-        <div class="col-12 col-sm-6 col-lg-3 mb-2">
-            <a href="{% url 'agreementcompanylist' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">Договоры с поверителями</a>
-        </div>
+    <div class="lk-buttons-grid">
+        <a href="{% url 'companyprofile' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary lk-btn">Профиль организации</a>
+        <a href="{% url 'employees' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary lk-btn">Сотрудники</a>
+        <a href="{% url 'rooms' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary lk-btn">Помещения</a>
+        <a href="{% url 'agreementcompanylist' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary lk-btn">Договоры с поверителями</a>
     </div>
     {% endif %}
 
     <!-- Кнопка Оплата -->
-    <div class="row mt-2 justify-content-center">
-        <div class="col-12 col-sm-6 col-lg-3 mb-2">
-            <a href="{% url 'balancechange' %}" class="btn btn-primary btn-block">Оплата</a>
-        </div>
+    <div class="lk-buttons-grid" style="margin-top: 12px !important;">
+        <a href="{% url 'balancechange' %}" class="btn btn-primary lk-btn">Оплата</a>
     </div>
 
     <!-- Форма обновления профиля -->
