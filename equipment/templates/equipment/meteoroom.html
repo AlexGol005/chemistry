@@ -2,102 +2,278 @@
 {% load crispy_forms_filters %}
 {% load crispy_forms_tags %}
 
-{#название страницы#}
-{#стандартная#}
 {% block title %}
-    Микроклимат
+    Микроклимат — Помещение {{ title }}
 {% endblock %}
-{#конец названия страницы#}
 
 {% block content %}
-<div class="col-8"> 
-   
-         <center><h4><a href="/equipment/meteo/">Микроклимат в помещении {{ title }}</a> </h4></center>
-        <br>
-        
-        <center>
-            {% if USER %}
-                <a href="{% url 'meteoreg' %}" class="btn btn-primary  mt-3" style="width: 80%">Добавить запись о микроклимате</a>
-            {% endif %}
-        </center>
-        <br>
+<style>
+    /* Современные закругленные карточки */
+    .mroom-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 22px !important;
+    }
 
-        <center><h5>Найти условия микроклимата на дату:</h5></center>
-               
-        <center>
-            <form action="{% url 'meteoroomser' titlepk %}" target="blank" method="GET">
-                {% csrf_token %}
-                {% crispy form %}
-            </form>
-        </center>
-        <br>
+    .back-meteo-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
 
-        <center><h5>Сформировать журнал за год:</h5></center>
-        <center>
-              <form action="{% url 'export_meteo_xls' titlepk %}" target="blank" method="GET">
-                  {% csrf_token %}
-                  {% crispy form1 %}
-              </form>
-        </center>
-        <br>
+    .back-meteo-link:hover {
+        text-decoration: underline;
+    }
 
-        <center><h5>Средства измерения</h5></center>
-        <center>
-              <table class="table table-bordered">
-                  <td> {{ me }}</td>                  
-              </table>
-        </center>
-        <br>
+    /* Насыщенная синяя кнопка добавления записи */
+    .mroom-add-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 80% !important;
+        max-width: 440px !important;
+        min-height: 46px !important;
+        padding: 11px 24px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 15px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+        text-align: center !important;
+    }
 
-        <center><h5>Ответственный</h5></center>
-        <center>
-              <table class="table table-bordered">
-                  <td> {{ rp }}</td>                  
-              </table>
-        </center>
-        <br>
+    @media (hover: hover) {
+        .mroom-add-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
 
-    
-        {#основная таблица#}
-        <center>
-        <table class="table table-bordered">
+    .mroom-add-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Сетка для двух форм (Поиск по дате + Журнал за год) */
+    .mroom-forms-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-top: 18px;
+    }
+
+    .mroom-form-box {
+        flex: 1 1 220px;
+        background-color: #f8f9fa;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 14px;
+        padding: 16px;
+    }
+
+    .mroom-form-box h6 {
+        font-weight: 700;
+        color: #1a202c;
+        font-size: 14.5px;
+        margin-bottom: 12px;
+        text-align: center;
+    }
+
+    /* Закругление полей и кнопок Crispy Form */
+    .mroom-form-box .form-control,
+    .mroom-form-box select,
+    .mroom-form-box input[type="text"],
+    .mroom-form-box input[type="date"],
+    .mroom-form-box input[type="number"] {
+        border-radius: 12px !important;
+    }
+
+    .mroom-form-box button[type="submit"],
+    .mroom-form-box input[type="submit"] {
+        border-radius: 12px !important;
+        padding: 9px 20px !important;
+        font-weight: 600 !important;
+        width: 100%;
+    }
+
+    /* Инфо-плашки СИ и Ответственного */
+    .mroom-info-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .mroom-info-pill {
+        flex: 1 1 220px;
+        background-color: #f4f7fb;
+        border: 1px solid rgba(13, 110, 253, 0.14);
+        border-radius: 14px;
+        padding: 12px 16px;
+        text-align: center;
+    }
+
+    .mroom-info-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #024bbf;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .mroom-info-value {
+        font-size: 14.5px;
+        color: #212529;
+        font-weight: 500;
+    }
+
+    /* Таблица показаний микроклимата */
+    .mroom-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
+
+    .mroom-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .mroom-table td {
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    /* Кнопки пагинации */
+    .mroom-page-btn {
+        border-radius: 10px !important;
+        padding: 8px 18px !important;
+        font-weight: 500 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .mroom-card {
+            padding: 18px 14px !important;
+        }
+        .mroom-add-btn {
+            width: 100% !important;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <!-- Карточка 1: Заголовок, добавление записи, поиск и выгрузка за год -->
+    <div class="mroom-card">
+        <div class="text-center border-bottom pb-3 mb-3">
+            <a href="/equipment/meteo/" class="back-meteo-link">
+                ← К списку помещений
+            </a>
+            <h4 class="font-weight-bold mb-0">
+                Микроклимат в помещении {{ title }}
+            </h4>
+        </div>
+
+        {% if USER %}
+        <div class="text-center my-3">
+            <a href="{% url 'meteoreg' %}" class="mroom-add-btn">
+                Добавить запись о микроклимате
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Две формы рядом: Поиск на дату и Журнал за год -->
+        <div class="mroom-forms-grid">
+            <div class="mroom-form-box">
+                <h6>Найти условия микроклимата на дату</h6>
+                <form action="{% url 'meteoroomser' titlepk %}" target="_blank" method="GET" class="mb-0">
+                    {% csrf_token %}
+                    {% crispy form %}
+                </form>
+            </div>
+
+            <div class="mroom-form-box">
+                <h6>Сформировать журнал за год</h6>
+                <form action="{% url 'export_meteo_xls' titlepk %}" target="_blank" method="GET" class="mb-0">
+                    {% csrf_token %}
+                    {% crispy form1 %}
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка 2: СИ, ответственный и таблица журнала -->
+    <div class="mroom-card mb-5">
+        <!-- Плашки СИ и Ответственного -->
+        <div class="mroom-info-grid">
+            <div class="mroom-info-pill">
+                <span class="mroom-info-label">Средства измерения</span>
+                <span class="mroom-info-value">{{ me|default:"Не указаны" }}</span>
+            </div>
+
+            <div class="mroom-info-pill">
+                <span class="mroom-info-label">Ответственный</span>
+                <span class="mroom-info-value">{{ rp|default:"Не указан" }}</span>
+            </div>
+        </div>
+
+        <!-- Основная таблица -->
+        <table class="table table-bordered mroom-table">
             <thead>
                 <tr>
                     <th>Дата</th>
-                    <th> Температура (°C) </th>
-                    <th> Относительная <br>влажность (%) </th>
-                    <th> Давление (кПа) </th>
-                 </tr>
+                    <th>Температура (°C)</th>
+                    <th>Относительная<br>влажность (%)</th>
+                    <th>Давление (кПа)</th>
+                </tr>
             </thead>
             <tbody>
-            {% for obj in objects %}
+                {% for obj in objects %}
                 <tr>
-                    <td>{{ obj.date|date:'d.m.Y' }}</td>
-                    <td> {{ obj.temperature }}</td>
-                    <td> {{ obj.humidity }}</td>
-                    <td> {{ obj.pressure }}</td>
+                    <td><b>{{ obj.date|date:'d.m.Y' }}</b></td>
+                    <td>{{ obj.temperature }}</td>
+                    <td>{{ obj.humidity }}</td>
+                    <td>{{ obj.pressure }}</td>
                 </tr>
-            {% endfor %}
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">
+                        Записи о микроклимате в этом помещении пока отсутствуют
+                    </td>
+                </tr>
+                {% endfor %}
             </tbody>
         </table>
-        </center>
-        {#конец основной таблицы#}
 
-            
-        {#пагинация#}
-        {# стандартная #}
+        <!-- Пагинация -->
         {% if is_paginated %}
+        <div class="d-flex flex-wrap justify-content-center mt-4" style="gap: 8px;">
             {% if page_obj.has_previous %}
-               <a href="?page=1" class="btn btn-outline-primary">Начало</a>
-               <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary">Предыдущая</a>
-          {% endif %}
+                <a href="?page=1" class="btn btn-outline-primary mroom-page-btn">Начало</a>
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary mroom-page-btn">Предыдущая</a>
+            {% endif %}
             {% if page_obj.has_next %}
-               <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary">Следующая</a>
-               <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline-primary">Последняя</a>
-          {% endif %}
-          {% endif %}
-        {#конец пагинации#}
-    
+                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary mroom-page-btn">Следующая</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline-primary mroom-page-btn">Последняя</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}
-
