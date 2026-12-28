@@ -12,5 +12,24 @@
         {{ form.as_p }}
         <button class="btn btn-outline-warning" type="submit">Отправить</button>
     </form>
+
+
+ <br>
+        <center>
+            <h1>Контакты сайта для лабораторий</h1>
+            <table class="table table-bordered flexy">
+                <tr> <td>
+                    <h3><span style="font-size: 16px;"><strong>По всем вопросам пишите в мессенджеры или звоните администрации сайта:</strong></span></h3>
+                    <span style="font-size:20px;"><strong>89500484071<br />
+                    sandra.005@mail.ru</strong></span><br />          
+                    <center>
+                        <a href="{% url 'contact_page' %}" class="btn btn-primary  mt-3" style="width: 250px">Задать вопрос администрации сайта</a>
+                    </center>
+               </td> </tr>
+            </table>       
+        </center>
+</div>
  </div>
+{% endblock %}
+
 {% endblock %}
