@@ -1,41 +1,171 @@
 {% extends 'main/base.html' %}
 {% load static %}
+
 {% block title %}
    Управление оборудованием
 {% endblock %}
 
-{% block content %} 
-  <div class="col-8">
-    <center><h3>Управление оборудованием лаборатории</h3></center>
-    <center><a href="{% url 'bulkdownload' %}" class="btn btn-primary mr-2 ml-2 mt-3" style="width: 70%">Массовая загрузка EXEL</a></center>
-    <center><a href="{% url 'equipmentreg' %}" class="btn btn-primary mr-2 ml-2 mt-5" style="width: 70%">Добавить новое ЛО</a></center>
-    <center><a href="{% url 'service' %}" class="btn btn-primary mr-2 ml-2 mt-5" style="width: 70%">Техническое обслуживание ЛО (ТОиР)</a></center>
-    <center><a href="{% url 'metro' %}" class="btn btn-primary mr-2 ml-2 mt-5"style="width: 70%" >Управление поверкой и аттестацией</a></center>
-    <center><a href="{% url 'reports' %}" class="btn btn-primary mr-2 ml-2 mt-5"style="width: 70%" >Графики, планы, годовые отчеты, отчеты по формам аккредитующих органов</a></center>
+{% block content %}
+<style>
+    /* Современные закругленные карточки секций */
+    .eq-manage-card {
+        background-color: #ffffff;
+        border-radius: 16px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+        padding: 18px 20px;
+        margin-bottom: 16px;
+        text-align: center;
+    }
 
+    .eq-manage-card h6 {
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 14px;
+        font-size: 15px;
+        line-height: 1.35;
+    }
 
+    /* Насыщенные ярко-синие закругленные кнопки */
+    .eq-btn {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 14px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 11px 16px !important;
+        min-height: 46px !important;
+        box-shadow: 0 3px 10px rgba(13, 110, 253, 0.22) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        white-space: normal !important;
+        line-height: 1.3 !important;
+        text-decoration: none !important;
+        text-align: center !important;
+    }
 
+    @media (hover: hover) {
+        .eq-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 5px 15px rgba(13, 110, 253, 0.34) !important;
+            color: #ffffff !important;
+        }
+    }
 
-    <hr>
-    <center><h5>Госреестры и характеристики ИО и ВО, а также описание мероприятий по ТО из инструкций на приборы: смотреть и добавить</h5></center>
-    <center>
-        <a href="{% url 'measurequipmentcharacterslist' %}" target="blank" class="btn btn-primary mr-2 ml-2 mt-4" style="width: 70%">Госреестры СИ</a>
-        <a href="{% url 'testingequipmentcharacterslist' %}" class="btn btn-primary mr-2 ml-2 mt-4" style="width: 70%">Характеристики ИО</a>
-        <a href="{% url 'helpingequipmentcharacterslist' %}" class="btn btn-primary  mr-2 ml-2 mt-4" style="width: 70%">Характеристики ВО</a>
-    </center>
-    <br>
-       <hr>
-    <center><h5>Производители: смотреть и добавить</h5></center>
-    <center>
-        <a href="{% url 'manufacturerlist' %}" target="blank" class="btn btn-primary mr-2 ml-2 mt-4" style="width: 70%">Производители ЛО</a>
-    </center>
-<br>
-     <hr>
-     <center><h5>Поверители: смотреть и добавить</h5></center>
-         <center>
-      <a href="{% url 'verificatorsreg' %}" target="blank" class="btn btn-primary mr-2 ml-2 mt-4" style="width: 70%">Поверители ЛО</a>
-    </center>
-    <br>
+    .eq-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
 
-  </div>
+    /* Сетка 2 кнопки в ряд */
+    .eq-grid-2 {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .eq-grid-2 .eq-btn {
+        flex: 1 1 220px;
+    }
+
+    /* Сетка 3 кнопки в ряд (СИ / ИО / ВО) */
+    .eq-grid-3 {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .eq-grid-3 .eq-btn {
+        flex: 1 1 140px;
+    }
+
+    /* Два нижних блока рядом в одну строку */
+    .eq-bottom-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+
+    .eq-bottom-row .eq-manage-card {
+        flex: 1 1 220px;
+        margin-bottom: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    @media screen and (max-width: 576px) {
+        .eq-manage-card {
+            padding: 15px 14px;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <h3 class="text-center font-weight-bold mb-3" style="font-size: 1.35rem;">
+        Управление оборудованием лаборатории
+    </h3>
+
+    <!-- Блок 1: Основные операции -->
+    <div class="eq-manage-card">
+        <div class="eq-grid-2 mb-2">
+            <a href="{% url 'bulkdownload' %}" class="eq-btn">
+                Массовая загрузка EXCEL
+            </a>
+            <a href="{% url 'equipmentreg' %}" class="eq-btn">
+                Добавить новое ЛО
+            </a>
+            <a href="{% url 'service' %}" class="eq-btn">
+                Техническое обслуживание ЛО (ТОиР)
+            </a>
+            <a href="{% url 'metro' %}" class="eq-btn">
+                Управление поверкой и аттестацией
+            </a>
+        </div>
+
+        <a href="{% url 'reports' %}" class="eq-btn w-100 mt-2">
+            Графики, планы, годовые отчеты, отчеты по формам аккредитующих органов
+        </a>
+    </div>
+
+    <!-- Блок 2: Справочники характеристик -->
+    <div class="eq-manage-card">
+        <h6>
+            Госреестры и характеристики ИО и ВО, а также описание мероприятий по ТО из инструкций на приборы: смотреть и добавить
+        </h6>
+        <div class="eq-grid-3">
+            <a href="{% url 'measurequipmentcharacterslist' %}" target="_blank" rel="noopener noreferrer" class="eq-btn">
+                Госреестры СИ
+            </a>
+            <a href="{% url 'testingequipmentcharacterslist' %}" target="_blank" rel="noopener noreferrer" class="eq-btn">
+                Характеристики ИО
+            </a>
+            <a href="{% url 'helpingequipmentcharacterslist' %}" target="_blank" rel="noopener noreferrer" class="eq-btn">
+                Характеристики ВО
+            </a>
+        </div>
+    </div>
+
+    <!-- Блок 3: Производители и Поверители в один ряд -->
+    <div class="eq-bottom-row">
+        <div class="eq-manage-card">
+            <h6>Производители: смотреть и добавить</h6>
+            <a href="{% url 'manufacturerlist' %}" target="_blank" rel="noopener noreferrer" class="eq-btn w-100">
+                Производители ЛО
+            </a>
+        </div>
+
+        <div class="eq-manage-card">
+            <h6>Поверители: смотреть и добавить</h6>
+            <a href="{% url 'verificatorsreg' %}" target="_blank" rel="noopener noreferrer" class="eq-btn w-100">
+                Поверители ЛО
+            </a>
+        </div>
+    </div>
+</div>
 {% endblock %}
