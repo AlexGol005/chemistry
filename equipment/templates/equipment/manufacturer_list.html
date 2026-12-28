@@ -2,100 +2,213 @@
 {% load crispy_forms_filters %}
 {% load crispy_forms_tags %}
 
-{#название страницы#}
-{#стандартная#}
 {% block title %}
-    Производители лабораторного оборудования 
+    Производители лабораторного оборудования
 {% endblock %}
-{#конец названия страницы#}
 
 {% block content %}
-<div class="col-12">
+<style>
+    /* Современные закругленные карточки */
+    .manuf-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 22px !important;
+    }
 
-      {#заголовок#}
-          <a href="{% url 'manufacturerlist' %}">
-          <center><h4> Производители лабораторного оборудования</h4></center>
-          </a>
-          <br>
-      {#конец заголовка #}
+    /* Закругление полей и кнопки поиска Crispy */
+    .manuf-search-box .form-control,
+    .manuf-search-box select,
+    .manuf-search-box input[type="text"] {
+        border-radius: 12px !important;
+    }
 
+    .manuf-search-box button[type="submit"],
+    .manuf-search-box input[type="submit"] {
+        border-radius: 12px !important;
+        padding: 9px 22px !important;
+        font-weight: 600 !important;
+    }
 
-    <center><h6>Найти производителя по названию организации</h6></center>
-    <form action="/equipment/manufacturersearres/" method="GET">
-        {% csrf_token %}
-        {% crispy serform %}
-    </form>
-    <center>
-    <br>
+    /* Насыщенная закругленная кнопка добавления */
+    .manuf-add-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 75% !important;
+        max-width: 440px !important;
+        min-height: 46px !important;
+        padding: 11px 24px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 15px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+        text-align: center !important;
+    }
 
+    @media (hover: hover) {
+        .manuf-add-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
 
-    
-      {% if USER_HAVE_RIGHTS %} 
-          <br>
-          <center>
-              <a href="{% url 'manufacturerreg' %}"  target="blank" class="btn btn-ptimary" style="width: 70%">
-                  Добавить производителя
-              </a>
-          </center>
-      <br>
-{% endif %}
-    
-     {#форма для поиска по полям #}
-     {#   #   <br><br>#}
-          {# <div style="text-align: center; margin-top: 25px">#}
-             {#  <form action="/equipment/reestrsearres/" method="GET">#}
-               {#    {% csrf_token %}#}
-                {#   {% crispy form %}#}
-             {#  </form>#}
-         {#  </div>#}
-      {#конец формы для поиска#}
-      
-      {#основная таблица#}
-      <div style="text-align: center; margin-top: 25px">
-          <table class="table table-bordered">
-                  <tr>
-                      <th>Название</th>
-                      <th> Адрес </th>
-                      <th> Телефон </th>
-                      <th> Телефон техподдержки </th>
-                      {% if USER_HAVE_RIGHTS  %}
-                          <th>Ред.</th>
-                          <th>Удалить</th>
-                      {% endif %}                      
-                   </tr>
-              {% for obj in objects %}
-                  <tr>
-                      <td>{{ obj.companyName  }}</td>
-                      <td>{{ obj.companyAdress }}</td>
-                      <td>{{ obj.telnumber }}</td>
-                      <td>{{ obj.telnumberhelp }}</td>
-                        {% if USER_HAVE_RIGHTS  %}  
+    .manuf-add-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Таблица производителей */
+    .manuf-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
+
+    .manuf-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .manuf-table td {
+        vertical-align: middle !important;
+    }
+
+    /* Компактные скругленные кнопки в ячейках */
+    .manuf-cell-btn {
+        border-radius: 10px !important;
+        padding: 5px 12px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        margin: 0 !important;
+    }
+
+    /* Кнопки пагинации */
+    .manuf-page-btn {
+        border-radius: 10px !important;
+        padding: 8px 18px !important;
+        font-weight: 500 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .manuf-card {
+            padding: 16px 12px !important;
+        }
+        .manuf-add-btn {
+            width: 100% !important;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <!-- Карточка 1: Заголовок, поиск и кнопка добавления -->
+    <div class="manuf-card">
+        <div class="text-center border-bottom pb-3 mb-3">
+            <h4 class="font-weight-bold mb-0">
+                <a href="{% url 'manufacturerlist' %}" class="text-primary" style="text-decoration: none;">
+                    Производители лабораторного оборудования
+                </a>
+            </h4>
+        </div>
+
+        <!-- Форма поиска -->
+        <div class="manuf-search-box mb-3">
+            <h6 class="font-weight-bold text-center text-muted mb-3">
+                Найти производителя по названию организации
+            </h6>
+            <form action="/equipment/manufacturersearres/" method="GET">
+                {% csrf_token %}
+                {% crispy serform %}
+            </form>
+        </div>
+
+        <!-- Кнопка добавления производителя -->
+        {% if USER_HAVE_RIGHTS %}
+        <div class="text-center pt-2">
+            <a href="{% url 'manufacturerreg' %}" target="_blank" rel="noopener noreferrer" class="manuf-add-btn">
+                Добавить производителя
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Карточка 2: Основная таблица и пагинация -->
+    <div class="manuf-card mb-5">
+        <table class="table table-bordered manuf-table">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Адрес</th>
+                    <th>Телефон</th>
+                    <th>Телефон техподдержки</th>
+                    {% if USER_HAVE_RIGHTS %}
+                        <th>Ред.</th>
+                        <th>Удалить</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in objects %}
+                <tr>
+                    <td><b>{{ obj.companyName }}</b></td>
+                    <td>{{ obj.companyAdress }}</td>
+                    <td class="text-center">{{ obj.telnumber }}</td>
+                    <td class="text-center">{{ obj.telnumberhelp }}</td>
+
+                    {% if USER_HAVE_RIGHTS %}
                         {% if POINTER == obj.pointer %}
-                        <td> <a href="{% url 'manufupdate' obj.pk %}"  class="btn btn-outline-primary mt-3">ред</a></td> 
-                        <td> <a href="{% url 'manufacturerdelete' obj.pk %}"  class="btn btn-outline-primary mt-3">удал</a></td> 
+                            <td class="text-center">
+                                <a href="{% url 'manufupdate' obj.pk %}" class="btn btn-outline-primary manuf-cell-btn">
+                                    ред
+                                </a>
+                            </td>
+                            <td class="text-center">
+                                <a href="{% url 'manufacturerdelete' obj.pk %}" class="btn btn-outline-danger manuf-cell-btn">
+                                    удал
+                                </a>
+                            </td>
                         {% else %}
-                         <th> </th>
-                        <th> </th>
+                            <td></td>
+                            <td></td>
                         {% endif %}
-                        {% endif %}
-                  </tr>
-              {% endfor %}
-          </table>
-      </div>
-      {#конец основной таблицы#}
-      
-      {#пагинация#}
-      {# стандартная #}
-      {% if is_paginated %}
-          {% if page_obj.has_previous %}
-             <a href="?page=1" class="btn btn-outline-primary">Начало</a>
-             <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary">Предыдущая</a>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if USER_HAVE_RIGHTS %}6{% else %}4{% endif %}" class="text-center text-muted py-4">
+                        Производители не найдены
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Пагинация -->
+        {% if is_paginated %}
+        <div class="d-flex flex-wrap justify-content-center mt-4" style="gap: 8px;">
+            {% if page_obj.has_previous %}
+                <a href="?page=1" class="btn btn-outline-primary manuf-page-btn">Начало</a>
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary manuf-page-btn">Предыдущая</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary manuf-page-btn">Следующая</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline-primary manuf-page-btn">Последняя</a>
+            {% endif %}
+        </div>
         {% endif %}
-          {% if page_obj.has_next %}
-             <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary">Следующая</a>
-             <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline-primary">Последняя</a>
-        {% endif %}
-        {% endif %}
-      {#конец пагинации#}
+    </div>
 </div>
 {% endblock %}
