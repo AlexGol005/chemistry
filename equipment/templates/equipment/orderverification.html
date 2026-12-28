@@ -3,191 +3,295 @@
 {% load crispy_forms_tags %}
 
 {% block title %}
-   Заказ поверки
+    Заказ поверки
 {% endblock %}
 
-
 {% block content %}
-<div class="col-12">
-  
+<style>
+    /* Современные закругленные карточки */
+    .order-ver-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 22px !important;
+    }
 
-<center><h5></h>Сформировать заявку на поверку/аттестацию и отметить в базе данных что прибор в поверке/аттестации</h5></center>
-   <br>
+    /* Поля ввода form.as_p и crispy */
+    .order-ver-card input[type="text"],
+    .order-ver-card input[type="number"],
+    .order-ver-card input[type="date"],
+    .order-ver-card select,
+    .order-ver-card textarea,
+    .order-ver-card .form-control {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #ced4da;
+        border-radius: 12px !important;
+        font-size: 14.5px;
+        box-sizing: border-box;
+    }
 
+    .order-ver-card form p {
+        margin-bottom: 14px;
+        text-align: left;
+    }
 
-      <form method="post" enctype="multipart/form-data" class="form-register">
-          {% csrf_token %}
-          {{ form.as_p }}
-          <button class="btn btn-outline-primary" type="submit">Выбрать</button>
-      </form>
+    .order-ver-card form label {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 5px;
+        display: block;
+    }
 
-      <br>
-      </center>    
-   
-   
-   
-   <br>
-{% if str == '0' %}    
- <center><div class="btn-group">
-  <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-    Все приборы
-  </button>
-  <ul class="dropdown-menu">
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=0 %}">Все приборы</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=1 %}">Приборы, не поверенные/не аттестованные на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=2 %}">Приборы, требующие поверки/аттестации на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=3 %}">Приборы, требующие заказа замены (вместо поверки/аттестации) на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=4 %}">Приборы, для которых заказана поверка/аттестация, но результаты еще не указаны в системе</a></li>
-  </ul>
-</div> </center>
+    /* Блок фильтрации по списку */
+    .order-filter-box {
+        background-color: #f8f9fa;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 14px;
+        padding: 16px;
+        margin-top: 20px;
+        text-align: center;
+    }
 
-{% elif str == '1' %}    
- <center><div class="btn-group">
-  <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-    Приборы, не поверенные/не аттестованные на дату:
-  </button>
-  <ul class="dropdown-menu">
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=0 %}">все приборы</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=1 %}">Приборы, не поверенные/не аттестованные на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=2 %}">Приборы, требующие поверки/аттестации на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=3 %}">Приборы, требующие заказа замены (вместо поверки/аттестации) на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=4 %}">Приборы, для которых заказана поверка/аттестация, но результаты еще не указаны в системе</a></li>
-  </ul>
-</div> 
-    <br>
-             <form action="{% url 'orderverification' str=1 %}" target="blank" method="GET">
-                {% csrf_token %}
-                {% crispy dateform %}
-            </form>
- 
- </center>
-   
+    /* Адаптивная кнопка выпадающего списка */
+    .order-dropdown-btn {
+        border-radius: 12px !important;
+        padding: 10px 18px !important;
+        font-weight: 600 !important;
+        font-size: 14px !important;
+        white-space: normal !important;
+        max-width: 100% !important;
+        line-height: 1.3 !important;
+    }
 
-{% elif str == '2' %}    
- <center><div class="btn-group">
-  <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-    Приборы, требующие поверки/аттестации на дату:
-  </button>
-  <ul class="dropdown-menu">
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=0 %}">все приборы</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=1 %}">Приборы, не поверенные/не аттестованные на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=2 %}">Приборы, требующие поверки/аттестации на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=3 %}">Приборы, требующие заказа замены (вместо поверки/аттестации) на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=4 %}">Приборы, для которых заказана поверка/аттестация, но результаты еще не указаны в системе</a></li>
-  </ul>
-</div> 
-     <br>
-             <form action="{% url 'orderverification' str=2 %}" target="blank" method="GET">
-                {% csrf_token %}
-                {% crispy dateform %}
-            </form>
- </center>
+    .order-ver-card .dropdown-menu {
+        border-radius: 14px !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+        border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        padding: 6px !important;
+        max-width: 92vw !important;
+    }
 
+    .order-ver-card .dropdown-item {
+        border-radius: 10px !important;
+        padding: 8px 14px !important;
+        font-size: 14px !important;
+        white-space: normal !important;
+    }
 
-{% elif str == '3' %}    
- <center><div class="btn-group">
-  <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-    Приборы, требующие заказа замены (вместо поверки/аттестации) на дату:
-  </button>
-  <ul class="dropdown-menu">
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=0 %}">все приборы</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=1 %}">Приборы, не поверенные/не аттестованные на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=2 %}">Приборы, требующие поверки/аттестации на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=3 %}">Приборы, требующие заказа замены (вместо поверки/аттестации) на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=4 %}">Приборы, для которых заказана поверка/аттестация, но результаты еще не указаны в системе</a></li>
-  </ul>
-</div> 
-     <br>
-             <form action="{% url 'orderverification' str=3 %}" target="blank" method="GET">
-                {% csrf_token %}
-                {% crispy dateform %}
-            </form>
- 
- </center>
+    /* Насыщенные ярко-синие закругленные кнопки */
+    .order-btn-primary {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 11px 22px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 14.5px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        white-space: normal !important;
+        line-height: 1.3 !important;
+        cursor: pointer;
+    }
 
+    @media (hover: hover) {
+        .order-btn-primary:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
 
-{% elif str == '4' %}    
- <center><div class="btn-group">
-  <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-    Приборы, для которых заказана поверка/аттестация, но результаты еще не указаны в системе
-  </button>
-  <ul class="dropdown-menu">
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=0 %}">все приборы</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=1 %}">Приборы, не поверенные/не аттестованные на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=2 %}">Приборы, требующие поверки/аттестации на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=3 %}">Приборы, требующие заказа замены (вместо поверки/аттестации) на дату:</a></li>
-    <li><a class="dropdown-item" href="{% url 'orderverification' str=4 %}">Приборы, для которых заказана поверка/аттестация, но результаты еще не указаны в системе</a></li>
-  </ul>
-</div> </center>
+    .order-btn-primary:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
 
+    /* Таблица приборов */
+    .order-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
 
+    .order-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        vertical-align: middle !important;
+        text-align: center;
+    }
 
+    .order-table td {
+        vertical-align: middle !important;
+        text-align: center;
+    }
 
-   
-{% endif %}      
-      <br>
+    .order-table input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
 
+    .order-mini-btn {
+        border-radius: 10px !important;
+        padding: 5px 12px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        margin: 0 !important;
+    }
 
+    /* Сетка нижних кнопок отправки заявки */
+    .order-bottom-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 20px;
+    }
 
-   
-<center>
-<form action="{% url 'orderverificationchange' str=0 %}" method="post">
-   {% csrf_token %}
-   <table class="table table-bordered flex">
-             <tr>
-          <th> выберите</th>
-        <th>Внутренний номер</th>
-                <th>Название</th>
-                <th>Категория</th>
-                <th>Последняя организация-поверитель</th>
-                <th>Место последней поверки</th>
-          <th>Поверка/Аттестация</th>
-                
-       </tr>
-    {% for obj in list %}
-       <tr>
-          <td> <input type="checkbox" value="{{obj.id}}" name="my_object"></td>
-          
-            {% if obj.measurequipment %}
-            <td> <a href="{% url 'measureequipment' obj.exnumber %}"  class="btn btn-outline-primary">{{obj.exnumber| slice:":5"}}</a></td> 
-          <td> {{obj.measurequipment.charakters.name}}</td>
-            {% elif obj.testingequipment  %}
-            <td> <a href="{% url 'testequipment' obj.exnumber %}"  class="btn btn-outline-primary">{{obj.exnumber| slice:":5"}}</a></td> 
-          <td> {{obj.testingequipment.charakters.name}}</td>
-            {% else %}
-                    
+    .order-bottom-actions .order-btn-primary {
+        flex: 1 1 240px;
+    }
+
+    @media screen and (max-width: 576px) {
+        .order-ver-card {
+            padding: 16px 12px !important;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <!-- Карточка 1: Параметры заявки и фильтр списка приборов -->
+    <div class="order-ver-card">
+        <div class="text-center border-bottom pb-3 mb-4">
+            <h5 class="font-weight-bold mb-0" style="line-height: 1.4;">
+                Сформировать заявку на поверку / аттестацию и отметить в базе данных, что прибор в поверке / аттестации
+            </h5>
+        </div>
+
+        <!-- Форма выбора параметров заявки -->
+        <form method="post" enctype="multipart/form-data" class="form-register">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="text-center mt-3">
+                <button class="order-btn-primary" style="min-width: 200px;" type="submit">Выбрать</button>
+            </div>
+        </form>
+
+        <!-- Фильтр приборов -->
+        <div class="order-filter-box">
+            <div class="btn-group">
+                <button type="button" class="btn btn-primary dropdown-toggle order-dropdown-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                    {% if str == '0' %}
+                        Все приборы
+                    {% elif str == '1' %}
+                        Приборы, не поверенные / не аттестованные на дату:
+                    {% elif str == '2' %}
+                        Приборы, требующие поверки / аттестации на дату:
+                    {% elif str == '3' %}
+                        Приборы, требующие заказа замены (вместо поверки / аттестации) на дату:
+                    {% elif str == '4' %}
+                        Приборы, для которых заказана поверка / аттестация, но результаты еще не указаны в системе
+                    {% endif %}
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'orderverification' str=0 %}">Все приборы</a></li>
+                    <li><a class="dropdown-item" href="{% url 'orderverification' str=1 %}">Приборы, не поверенные / не аттестованные на дату:</a></li>
+                    <li><a class="dropdown-item" href="{% url 'orderverification' str=2 %}">Приборы, требующие поверки / аттестации на дату:</a></li>
+                    <li><a class="dropdown-item" href="{% url 'orderverification' str=3 %}">Приборы, требующие заказа замены (вместо поверки / аттестации) на дату:</a></li>
+                    <li><a class="dropdown-item" href="{% url 'orderverification' str=4 %}">Приборы, для которых заказана поверка / аттестация, но результаты еще не указаны в системе</a></li>
+                </ul>
+            </div>
+
+            {% if str == '1' or str == '2' or str == '3' %}
+            <div class="mt-3 pt-3 border-top">
+                <form action="{% url 'orderverification' str=str %}" target="_blank" method="GET" class="mb-0">
+                    {% csrf_token %}
+                    {% crispy dateform %}
+                </form>
+            </div>
             {% endif %}
+        </div>
+    </div>
 
-          <td> {{obj.kategory}}</td> 
-          
-            {% if obj.measurequipment %}
-          <td>{{obj.measurequipment.newverificator|default_if_none:" "}}</td> 
-            <td>{{obj.measurequipment.newplace|default_if_none:" "}}</td> 
-          <td> {{ obj.measurequipment.newhaveorder|yesno:"Заказана,Не заказана" }}</td>
-          
-            {% elif obj.testingequipment %}
-          <td>{{obj.testingequipment.newverificator|default_if_none:" "}}</td>
-            <td>{{obj.testingequipment.newplace|default_if_none:" "}}</td>
-          <td> {{ obj.testingequipment.newhaveorder|yesno:"Заказана,Не заказана" }}</td>
-          {% else %}
+    <!-- Карточка 2: Таблица выбора приборов и кнопки формирования Excel -->
+    <div class="order-ver-card mb-5">
+        <form action="{% url 'orderverificationchange' str=0 %}" method="post" class="mb-0">
+            {% csrf_token %}
+            <table class="table table-bordered flex order-table">
+                <thead>
+                    <tr>
+                        <th>Выберите</th>
+                        <th>Внутренний номер</th>
+                        <th>Название</th>
+                        <th>Категория</th>
+                        <th>Последняя организация-поверитель</th>
+                        <th>Место последней поверки</th>
+                        <th>Поверка / Аттестация</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for obj in list %}
+                    <tr>
+                        <td>
+                            <input type="checkbox" value="{{ obj.id }}" name="my_object">
+                        </td>
 
-           {% endif %}
+                        {% if obj.measurequipment %}
+                            <td>
+                                <a href="{% url 'measureequipment' obj.exnumber %}" class="btn btn-outline-primary order-mini-btn">
+                                    {{ obj.exnumber|slice:":5" }}
+                                </a>
+                            </td>
+                            <td class="text-left">{{ obj.measurequipment.charakters.name }}</td>
+                        {% elif obj.testingequipment %}
+                            <td>
+                                <a href="{% url 'testequipment' obj.exnumber %}" class="btn btn-outline-primary order-mini-btn">
+                                    {{ obj.exnumber|slice:":5" }}
+                                </a>
+                            </td>
+                            <td class="text-left">{{ obj.testingequipment.charakters.name }}</td>
+                        {% else %}
+                            <td>{{ obj.exnumber|slice:":5" }}</td>
+                            <td></td>
+                        {% endif %}
 
-       </tr>
+                        <td>{{ obj.kategory }}</td>
 
-    {% endfor %}
-      </table>
-   <button type="submit" name="true"  class="btn btn-primary mr-1 ml-1 mt-2"> Добавить в список "поверка/аттестация заказана" <br> и сформировать exel заявку</button>
-   <button type="submit"  name="false" class="btn btn-primary mr-1 ml-1 mt-2">Добавить в список "поверка/аттестация не заказана"</button>
-  
-</form>
-</center>
+                        {% if obj.measurequipment %}
+                            <td>{{ obj.measurequipment.newverificator|default_if_none:" " }}</td>
+{{ obj.measurequipment.newplace|default_if_none:" " }}
+{% if obj.measurequipment.newhaveorder %}
+{% else %}
+{% endif %}
+{% elif obj.testingequipment %}
+{{ obj.testingequipment.newverificator|default_if_none:" " }}
+{{ obj.testingequipment.newplace|default_if_none:" " }}
+{% if obj.testingequipment.newhaveorder %}
+{% else %}
+{% endif %}
+{% else %}
+{% endif %}
+
+{% empty %}
+Приборы по выбранному фильтру не найдены
+{% endfor %}
+
+Добавить в список «поверка/аттестация заказана» и сформировать Excel заявку
+
+
+Добавить в список «поверка/аттестация не заказана»
 
 
 
 
-  
-<!--   конец тестового кода -->
-  
-</div>
+
 {% endblock %}
