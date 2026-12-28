@@ -6,121 +6,196 @@
 {% endblock %}
 
 {% block content %}
-<!-- Изолированные жесткие стили для Superbase -->
 <style>
-    /* Контейнер центрального блока */
-    .superbase-container {
+    /* Главный контейнер-карточка */
+    .superbase-wrapper {
         width: 100%;
-        max-width: 600px;
-        margin: 2rem auto;
+        max-width: 560px;
+        margin: 2.5rem auto;
         padding: 0 15px;
-        text-align: center;
         box-sizing: border-box;
     }
 
-    /* Уникальный класс для кнопок и ссылок-кнопок */
-    .superbase-btn {
+    .superbase-card {
+        background: #ffffff;
+        border-radius: 24px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        box-shadow: 0 12px 36px rgba(13, 110, 253, 0.07), 0 2px 8px rgba(0, 0, 0, 0.03);
+        padding: 2.2rem 1.8rem;
+        text-align: center;
+    }
+
+    /* Заголовок и подзаголовок */
+    .superbase-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.35;
+        color: #1a202c;
+        margin-bottom: 0.75rem;
+    }
+
+    .superbase-subtitle {
+        font-size: 0.95rem;
+        color: #6c757d;
+        line-height: 1.5;
+        margin-bottom: 1.8rem;
+    }
+
+    /* Базовый стиль современных закругленных кнопок */
+    .sb-btn {
         display: block !important;
         width: 100% !important;
-        max-width: 400px !important;
-        margin: 14px auto !important; /* Кнопки никогда не слипнутся */
-        padding: 14px 20px !important;
-        
-        /* Гарантированный ярко-синий градиент */
-        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
-        color: #ffffff !important;
-        
-        font-size: 16px !important;
+        max-width: 380px !important;
+        margin: 12px auto !important;
+        padding: 13px 22px !important;
+        font-size: 15.5px !important;
         font-weight: 600 !important;
         text-decoration: none !important;
-        border: none !important;
-        border-radius: 8px !important;
-        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
-        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease !important;
+        border-radius: 14px !important;
+        transition: all 0.2s ease !important;
         cursor: pointer !important;
         box-sizing: border-box;
         text-align: center;
     }
 
-    /* Эффект оживания при наведении (для ПК) */
+    /* 1. Главная акцентная кнопка (Регистрация / Профиль / Химия) */
+    .sb-btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        box-shadow: 0 6px 16px rgba(13, 110, 253, 0.25) !important;
+    }
+
     @media (hover: hover) {
-        .superbase-btn:hover {
-            background: linear-gradient(135deg, #3085ff 0%, #0d6efd 100%) !important;
+        .sb-btn-primary:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
             transform: translateY(-2px) !important;
-            box-shadow: 0 6px 18px rgba(13, 110, 253, 0.4) !important;
+            box-shadow: 0 8px 22px rgba(13, 110, 253, 0.35) !important;
             color: #ffffff !important;
         }
     }
 
-    /* Эффект живого нажатия (для мобильных тапов и кликов) */
-    .superbase-btn:active {
-        transform: translateY(2px) !important;
-        box-shadow: 0 2px 6px rgba(13, 110, 253, 0.2) !important;
-        background: #024bbf !important;
+    /* 2. Второстепенная современная кнопка (Войти, Вопрос, О сайте) */
+    .sb-btn-secondary {
+        background: #f4f7fb !important;
+        color: #0d6efd !important;
+        border: 1px solid rgba(13, 110, 253, 0.15) !important;
+        box-shadow: none !important;
     }
 
-    /* Стили для SEO заголовка */
-    .superbase-title {
-        font-size: 1.45rem;
-        font-weight: 700;
-        line-height: 1.4;
-        color: #212529;
-        margin-bottom: 2rem;
+    @media (hover: hover) {
+        .sb-btn-secondary:hover {
+            background: #e7f0ff !important;
+            border-color: rgba(13, 110, 253, 0.3) !important;
+            transform: translateY(-1px) !important;
+            color: #024bbf !important;
+        }
+    }
+
+    /* 3. Деликатная кнопка выхода */
+    .sb-btn-exit {
+        background: #fff5f5 !important;
+        color: #dc3545 !important;
+        border: 1px solid rgba(220, 53, 69, 0.15) !important;
+        font-size: 14.5px !important;
+        padding: 10px 20px !important;
+    }
+
+    @media (hover: hover) {
+        .sb-btn-exit:hover {
+            background: #ffe3e6 !important;
+            color: #b02a37 !important;
+        }
+    }
+
+    .sb-btn:active {
+        transform: translateY(1px) !important;
+    }
+
+    /* Разделитель между блоками кнопок */
+    .sb-divider {
+        height: 1px;
+        background: #edf2f7;
+        max-width: 380px;
+        margin: 18px auto;
+        border: none;
     }
 
     /* Адаптивное изображение */
     .superbase-img {
         width: 100%;
-        max-width: 400px;
+        max-width: 440px;
         height: auto;
-        border-radius: 8px;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-        margin: 2rem auto 0 auto;
+        border-radius: 16px !important;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
+        margin: 2rem auto 0 auto !important;
         display: block;
+    }
+
+    @media screen and (max-width: 480px) {
+        .superbase-card {
+            padding: 1.6rem 1.2rem;
+            border-radius: 20px !important;
+        }
+        .superbase-title {
+            font-size: 1.3rem;
+        }
     }
 </style>
 
-<div class="superbase-container">
+<div class="superbase-wrapper">
+    <div class="superbase-card">
 
-    {% if content_type == "nonchem" %}
-        <!-- SEO Заголовок H1 -->
-        <h1 class="superbase-title">
-            Автоматизация учета лабораторного оборудования и микроклимата для вашей лаборатории
-        </h1>
+        {% if content_type == "nonchem" %}
+            <!-- SEO Заголовок H1 -->
+            <h1 class="superbase-title">
+                Автоматизация учета лабораторного оборудования и микроклимата
+            </h1>
+            <p class="superbase-subtitle">
+                Электронные лабораторные журналы, контроль поверки СИ и аттестации ИО в одном месте
+            </p>
 
-        <!-- Блок авторизации и профиля -->
-        {% if not user.is_authenticated %}
-            <!-- Ссылки для гостей (обычные GET-запросы — проверено, работают корректно) -->
-            <a href="{% url 'heademployeereg' %}" class="superbase-btn">Регистрация</a>
-            <a href="{% url 'user' %}" class="superbase-btn">Войти</a>
-        {% else %}
-            <!-- Ссылка на профиль (GET-запрос) -->
-            <a href="{% url 'profile' %}" class="superbase-btn">ID {{ request.user.username }}</a>
-            
-            <!-- Безопасный выход через POST-форму для Django -->
-            <form action="{% url 'exit' %}" method="post" style="display: block; margin: 0; padding: 0;">
-                {% csrf_token %}
-                <button type="submit" class="superbase-btn" style="opacity: 0.9;">Выйти</button>
-            </form>
+            <!-- Блок авторизации и профиля -->
+            {% if not user.is_authenticated %}
+                <a href="{% url 'heademployeereg' %}" class="sb-btn sb-btn-primary">Регистрация</a>
+                <a href="{% url 'user' %}" class="sb-btn sb-btn-secondary">Войти в кабинет</a>
+            {% else %}
+                <a href="{% url 'profile' %}" class="sb-btn sb-btn-primary">
+                    Личный кабинет · {{ request.user.username }}
+                </a>
+                
+                <form action="{% url 'exit' %}" method="post" style="display: block; margin: 0; padding: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="sb-btn sb-btn-exit">Выйти</button>
+                </form>
+            {% endif %}
+
+            <hr class="sb-divider">
+
+            <!-- Главная навигация -->
+            <a href="{% url 'about' %}" class="sb-btn sb-btn-secondary">Что это за сайт?</a>
+            <a href="{% url 'contact_page' %}" class="sb-btn sb-btn-secondary">Задать вопрос администрации сайта</a>
+
+            <!-- Оптимизированное изображение -->
+            <img src="{% static 'main/img/2.jpg' %}" 
+                 alt="Интерфейс системы автоматизации учета лабораторного оборудования" 
+                 class="superbase-img" 
+                 loading="lazy">
+
+        {% elif content_type == "chem" %}
+
+            <!-- Раздел Химии -->
+            <h1 class="superbase-title">Изучение химии в лаборатории</h1>
+            <p class="superbase-subtitle">
+                Справочные материалы, методики и инструменты для химического анализа
+            </p>
+            <a href="{% url 'chem' %}" class="sb-btn sb-btn-primary" style="font-size: 17px !important;">
+                Перейти к изучению химии
+            </a>
+
         {% endif %}
 
-        <!-- Главная навигация (GET-запросы) -->
-        <a href="{% url 'contact_page' %}" class="superbase-btn">Задать вопрос администрации сайта</a>
-        <a href="{% url 'about' %}" class="superbase-btn">Что это за сайт?</a>
-
-        <!-- Оптимизированное изображение -->
-        <img src="{% static 'main/img/2.jpg' %}" 
-             alt="Интерфейс системы автоматизации учета лабораторного оборудования" 
-             class="superbase-img" 
-             loading="lazy">
-
-    {% elif content_type == "chem" %}
-
-        <!-- Раздел Химии -->
-        <h1 class="superbase-title">Изучение химии в лаборатории</h1>
-        <a href="{% url 'chem' %}" class="superbase-btn" style="font-size: 18px !important;">Перейти к изучению химии</a>
-
-    {% endif %}
-
+    </div>
 </div>
 {% endblock %}
