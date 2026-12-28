@@ -5,6 +5,22 @@
 {% endblock %}
 
 {% block content %}
+<style>
+    /* Локальный стиль только для аватарки в кабинете, чтобы глобальный CSS не прижимал её к тексту на ПК */
+    .profile-avatar {
+        width: 120px !important;
+        height: 120px !important;
+        object-fit: cover !important;
+        flex-shrink: 0 !important;
+        margin: 0 auto 15px auto !important; /* На мобильном по центру и отступ снизу */
+    }
+    @media (min-width: 576px) {
+        .profile-avatar {
+            margin: 0 25px 0 0 !important; /* На ПК и планшете жесткий отступ 25px справа от аватарки до текста */
+        }
+    }
+</style>
+
 <div class="col-12">
     <h2 class="mb-3">Кабинет пользователя - управление Лабораторией</h2>
     
@@ -12,10 +28,9 @@
         Пошаговая инструкция
     </button>
 
-    <!-- Блок профиля: на мобильных в колонку, на экранах побольше в ряд с отступом -->
+    <!-- Блок профиля -->
     <div class="d-flex flex-column flex-sm-row align-items-center align-items-sm-start text-muted pt-3 border-bottom border-gray pb-3">
-        <img class="rounded mb-3 mb-sm-0 mr-sm-4" 
-             style="width: 120px; height: 120px; object-fit: cover; flex-shrink: 0;" 
+        <img class="rounded profile-avatar" 
              src="{{ user.profile.img.url }}" 
              alt="Аватар">
              
@@ -34,7 +49,7 @@
         </div>
     </div>
 
-    <!-- Адаптивные кнопки: на телефоне на всю ширину, на планшете по 2 в ряд, на ПК по 4 в ряд -->
+    <!-- Адаптивные кнопки -->
     {% if USER_HAVE_RIGHTS %}
     <div class="row mt-4 justify-content-center">
         <div class="col-12 col-sm-6 col-lg-3 mb-2">
