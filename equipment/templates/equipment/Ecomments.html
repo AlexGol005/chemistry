@@ -1,83 +1,232 @@
 {% extends 'main/superbase.html' %}
 
 {% block title %}
-Записи о приборе
+    Записи о приборе
 {% endblock %}
 
-
 {% block content %}
+<style>
+    /* Современные закругленные карточки */
+    .note-page-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 20px !important;
+    }
 
+    /* Насыщенная закругленная синяя кнопка */
+    .note-btn-primary {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 11px 26px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 15px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        cursor: pointer;
+    }
+
+    @media (hover: hover) {
+        .note-btn-primary:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .note-btn-primary:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Поля формы */
+    .note-page-card input[type="text"],
+    .note-page-card input[type="number"],
+    .note-page-card input[type="date"],
+    .note-page-card select,
+    .note-page-card textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #ced4da;
+        border-radius: 12px !important;
+        font-size: 15px;
+        box-sizing: border-box;
+    }
+
+    .note-page-card input:focus,
+    .note-page-card select:focus,
+    .note-page-card textarea:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        outline: none;
+    }
+
+    .note-page-card form p {
+        margin-bottom: 14px;
+        text-align: left;
+    }
+
+    .note-page-card form label {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 5px;
+        display: block;
+    }
+
+    /* Карточка отдельной записи о приборе */
+    .note-item-card {
+        background-color: #ffffff;
+        border-radius: 16px !important;
+        border: 1px solid rgba(0, 0, 0, 0.07) !important;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
+        padding: 20px !important;
+        margin-bottom: 16px !important;
+    }
+
+    .note-item-text {
+        font-size: 15.5px;
+        line-height: 1.55;
+        color: #212529;
+        margin-bottom: 14px;
+        white-space: pre-line;
+    }
+
+    .note-item-img {
+        max-width: 100% !important;
+        max-height: 450px !important;
+        width: auto !important;
+        height: auto !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08) !important;
+        margin: 10px auto 16px auto !important;
+        display: block !important;
+    }
+
+    .note-meta-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding-top: 12px;
+        border-top: 1px solid #edf2f7;
+        font-size: 13.5px;
+    }
+
+    .note-type-badge {
+        background-color: #eef4ff;
+        color: #024bbf;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 20px;
+    }
+
+    .note-del-btn {
+        border-radius: 10px !important;
+        padding: 5px 14px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .note-page-card, .note-item-card {
+            padding: 16px 14px !important;
+        }
+        .note-btn-primary {
+            width: 100%;
+        }
+    }
+</style>
 
 <div class="col-12">
+    <!-- Шапка прибора и кнопка печати карточки -->
+    <div class="note-page-card text-center">
+        {% if title.kategory == 'СИ' %}
+            <h4 class="font-weight-bold mb-3">
+                Записи о: 
+                <a href="/equipment/measureequipment/{{ title.exnumber }}/" class="text-primary" style="text-decoration: none;">
+                    {{ title.exnumber|slice:":5" }}, {{ title.measurequipment.charakters.name }}, зав. № {{ title.lot }}
+                </a>
+            </h4>
+            <a href="{% url 'export_mecard_xls' title.measurequipment.pk %}" class="note-btn-primary">
+                Распечатать карточку на прибор
+            </a>
 
-
-
-    
-    {% if title.kategory == 'СИ' %}
-    <center><h4>Записи о: <a href="/equipment/measureequipment/{{ title.exnumber }}/">
-    {{ title.exnumber |slice:":5"  }}, {{title.measurequipment.charakters.name}}, зав. № {{title.lot}}  </a> </h4> </center>
-    <br><br>
-    {% elif title.kategory == 'ИО' %}
-    <center><h4>Записи о: <a href="/equipment/testequipment/{{ title.exnumber }}/">
-    {{ title.exnumber |slice:":5"  }}, {{title.testingequipment.charakters.name}}, зав. № {{title.lot}}  </a> </h4></center>
-    <br><br>
-    {% elif title.kategory == 'ВО' %}
-    <center><h4>Записи о: <a href="/equipment/helpequipment/{{ title.exnumber }}/">
-    {{ title.exnumber |slice:":5"  }}, {{title.helpingequipment.charakters.name}}, зав. № {{title.lot}}  </a> </h4></center>
-    <br><br>
-    {% endif %}
-
-
-    {# распечатка карточки #}
-    <center>
-    {% if title.kategory == 'СИ' %}
-    
-        <a href="{% url 'export_mecard_xls' title.measurequipment.pk %}"  class="btn btn-primary  mt-2 mr-2 ml-2">
-        Распечатать карточку на прибор</a>
         {% elif title.kategory == 'ИО' %}
-         <a href="{% url 'export_tecard_xls' title.testingequipment.pk %}"  class="btn btn-primary  mt-2 mr-2 ml-2">
-             Распечатать карточку на прибор</a>
-<br>
-    </center>
-     {% endif %}
+            <h4 class="font-weight-bold mb-3">
+                Записи о: 
+                <a href="/equipment/testequipment/{{ title.exnumber }}/" class="text-primary" style="text-decoration: none;">
+                    {{ title.exnumber|slice:":5" }}, {{ title.testingequipment.charakters.name }}, зав. № {{ title.lot }}
+                </a>
+            </h4>
+            <a href="{% url 'export_tecard_xls' title.testingequipment.pk %}" class="note-btn-primary">
+                Распечатать карточку на прибор
+            </a>
 
-    
-
-    
-    <center>
-    <form method="post" enctype="multipart/form-data" class="form-register">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button class="btn btn-outline-primary" type="submit">Отправить</button>
-    </form>
-    <br>
-    </center>
-
-    <center>
-    {% for obj in note %}
-        <div class="alert alert-light">
-            <p>{{ obj.note }}</p>
-            {% if obj.img %}
-            <a href="{{ obj.img.url }}" target="blank">
-            <img width=90% src="{{ obj.img.url }}"></a>
-            {% else %}
-            {% endif %}
-            
-            <br>
-            <hr>
-        
-            <p><b>Тип записи: {{ obj.type }}</b></p>
-            <p><b>Автор записи: {{ obj.created_by.profile.name|default_if_none:"" }}</b></p>
-            <span class="text-muted"> {{ obj.date|date:"j F Y" }}</span>
-             <br>
-            <a href="{% url 'ecommentdelete' obj.pk %}" class="btn btn-outline-primary mt-3"> удалить</a>
-        </div>
-        <br>
-   
-        
-    {% endfor %}
- </center>
+        {% elif title.kategory == 'ВО' %}
+            <h4 class="font-weight-bold mb-0">
+                Записи о: 
+                <a href="/equipment/helpequipment/{{ title.exnumber }}/" class="text-primary" style="text-decoration: none;">
+                    {{ title.exnumber|slice:":5" }}, {{ title.helpingequipment.charakters.name }}, зав. № {{ title.lot }}
+                </a>
+            </h4>
+        {% endif %}
     </div>
-{% endblock %}    
 
+    <!-- Форма добавления новой записи -->
+    <div class="note-page-card">
+        <h5 class="font-weight-bold mb-3">Добавить запись о приборе</h5>
+        <form method="post" enctype="multipart/form-data" class="form-register">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="text-center mt-3">
+                <button class="note-btn-primary" type="submit">Отправить</button>
+            </div>
+        </form>
+    </div>
 
+    <!-- Список добавленных записей -->
+    <div class="mb-5">
+        {% for obj in note %}
+            <div class="note-item-card">
+                {% if obj.note %}
+                    <div class="note-item-text">{{ obj.note }}</div>
+                {% endif %}
+
+                {% if obj.img %}
+                    <a href="{{ obj.img.url }}" target="_blank" rel="noopener noreferrer">
+                        <img src="{{ obj.img.url }}" alt="Фото к записи" class="note-item-img">
+                    </a>
+                {% endif %}
+
+                <div class="note-meta-bar">
+                    <div class="d-flex flex-wrap align-items-center" style="gap: 10px;">
+                        <span class="note-type-badge">{{ obj.type }}</span>
+                        <span class="text-dark font-weight-bold">
+                            {{ obj.created_by.profile.name|default_if_none:"" }}
+                        </span>
+                        <span class="text-muted">• {{ obj.date|date:"j F Y" }}</span>
+                    </div>
+
+                    <a href="{% url 'ecommentdelete' obj.pk %}" class="btn btn-outline-danger note-del-btn">
+                        Удалить
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="text-center text-muted py-4">
+                Записей об этом приборе пока нет
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
