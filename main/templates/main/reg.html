@@ -1,24 +1,119 @@
 {% extends 'main/base.html' %}
 
 {% block title %}
-{{ title }}
+    {{ title }}
 {% endblock %}
 
-
 {% block content %}
-<div style="text-align: center;"><h4>
-    {% if dop.exnumber %}
-<a href="/equipment/measureequipment/{{ dop.exnumber }}/">
-    {% endif %}
-{{ title }}</a></h4></div>
+<style>
+    /* Современная закругленная карточка для формы */
+    .form-modern-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 28px 24px;
+        margin-bottom: 30px;
+    }
 
-    <div style="text-align: center;"><h4>{{ dop }}</h4></div>
-    <br><br>
-    <form method="post" enctype="multipart/form-data" class="form-register">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button class="btn btn-outline-warning" type="submit">Записать</button>
-    </form>
-    <br>
+    /* Закругление стандартных полей ввода form.as_p */
+    .form-modern-card input[type="text"],
+    .form-modern-card input[type="number"],
+    .form-modern-card input[type="date"],
+    .form-modern-card input[type="email"],
+    .form-modern-card input[type="password"],
+    .form-modern-card select,
+    .form-modern-card textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #ced4da;
+        border-radius: 12px !important;
+        font-size: 15px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        box-sizing: border-box;
+    }
 
+    .form-modern-card input:focus,
+    .form-modern-card select:focus,
+    .form-modern-card textarea:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        outline: none;
+    }
+
+    .form-modern-card p {
+        margin-bottom: 16px;
+    }
+
+    .form-modern-card label {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    /* Кнопка сохранения */
+    .form-submit-btn {
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 16px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 12px 32px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        cursor: pointer;
+    }
+
+    @media (hover: hover) {
+        .form-submit-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+        }
+    }
+
+    @media screen and (max-width: 576px) {
+        .form-modern-card {
+            padding: 20px 16px;
+        }
+        .form-submit-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <div class="form-modern-card">
+        <!-- Шапка формы -->
+        <div class="text-center border-bottom pb-3 mb-4">
+            <h4 class="font-weight-bold mb-2">
+                {% if dop.exnumber %}
+                    <a href="/equipment/measureequipment/{{ dop.exnumber }}/" class="text-primary" style="text-decoration: none;">
+                        {{ title }}
+                    </a>
+                {% else %}
+                    {{ title }}
+                {% endif %}
+            </h4>
+
+            {% if dop %}
+                <div class="text-muted" style="font-size: 16px;">
+                    {{ dop }}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Форма -->
+        <form method="post" enctype="multipart/form-data" class="form-register">
+            {% csrf_token %}
+            {{ form.as_p }}
+            
+            <div class="text-center mt-4">
+                <button class="form-submit-btn" type="submit">Записать</button>
+            </div>
+        </form>
+    </div>
+</div>
 {% endblock %}
