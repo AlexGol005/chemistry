@@ -5,65 +5,199 @@
     Документы и принадлежности
 {% endblock %}
 
-
 {% block content %}
-<div class="col-8"> 
-         {% if title.kategory == 'СИ' %}
-            <center><h4>Документы и принадлежности: <a href="/equipment/measureequipment/{{title.exnumber}}/">
-            {{ title.exnumber|slice:":5"}}, {{title.measurequipment.charakters.name}}, зав. № {{title.lot}}  </a> </h4></center>
-            <br><br>
-         {% elif title.kategory == 'ИО' %}
-            <center><h4>Документы и принадлежности: <a href="/equipment/testequipment/{{title.exnumber}}/">
-            {{ title.exnumber|slice:":5" }}, {{title.testingequipment.charakters.name}}, зав. № {{title.lot}}  </a> </h4></center>
-            <br><br>
-         {% elif title.kategory == 'ВО' %}
-            <center><h4>Документы и принадлежности: <a href="/equipment/helpequipment/{{title.exnumber}}/">
-            {{ title.exnumber|slice:":5" }}, {{title.helpingequipment.charakters.name}}, зав. № {{title.lot}}  </a> </h4></center>
-            <br><br>
-         {% endif %}
-         {#таблица #}
-        <br>
-        <center>
-        <table class="table table-bordered">
-        <thead>
-        <tr>
-        <th>Название</th>
-        <th> Происхождение </th>
-        <th> Дата появления</th>
-            {% if USER_HAVE_RIGHTS %} 
-            <th> Удалить </th>
+<style>
+    /* Современные закругленные карточки */
+    .docs-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 22px !important;
+    }
+
+    /* Аккуратная таблица документов */
+    .docs-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
+
+    .docs-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .docs-table td {
+        vertical-align: middle !important;
+    }
+
+    /* Компактная скругленная кнопка удаления в таблице */
+    .docs-del-btn {
+        border-radius: 10px !important;
+        padding: 5px 14px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        margin: 0 !important;
+    }
+
+    /* Поля ввода формы */
+    .docs-card input[type="text"],
+    .docs-card input[type="number"],
+    .docs-card input[type="date"],
+    .docs-card select,
+    .docs-card textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #ced4da;
+        border-radius: 12px !important;
+        font-size: 15px;
+        box-sizing: border-box;
+    }
+
+    .docs-card input:focus,
+    .docs-card select:focus,
+    .docs-card textarea:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        outline: none;
+    }
+
+    .docs-card form p {
+        margin-bottom: 14px;
+        text-align: left;
+    }
+
+    .docs-card form label {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 5px;
+        display: block;
+    }
+
+    /* Насыщенная синяя кнопка отправки */
+    .docs-submit-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 11px 32px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 15.5px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        cursor: pointer;
+    }
+
+    @media (hover: hover) {
+        .docs-submit-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .docs-submit-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .docs-card {
+            padding: 18px 14px !important;
+        }
+        .docs-submit-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <!-- Карточка 1: Заголовок прибора и таблица документов -->
+    <div class="docs-card">
+        <div class="text-center border-bottom pb-3 mb-4">
+            {% if title.kategory == 'СИ' %}
+                <h4 class="font-weight-bold mb-0">
+                    Документы и принадлежности: 
+                    <a href="/equipment/measureequipment/{{ title.exnumber }}/" class="text-primary" style="text-decoration: none;">
+                        {{ title.exnumber|slice:":5" }}, {{ title.measurequipment.charakters.name }}, зав. № {{ title.lot }}
+                    </a>
+                </h4>
+            {% elif title.kategory == 'ИО' %}
+                <h4 class="font-weight-bold mb-0">
+                    Документы и принадлежности: 
+                    <a href="/equipment/testequipment/{{ title.exnumber }}/" class="text-primary" style="text-decoration: none;">
+                        {{ title.exnumber|slice:":5" }}, {{ title.testingequipment.charakters.name }}, зав. № {{ title.lot }}
+                    </a>
+                </h4>
+            {% elif title.kategory == 'ВО' %}
+                <h4 class="font-weight-bold mb-0">
+                    Документы и принадлежности: 
+                    <a href="/equipment/helpequipment/{{ title.exnumber }}/" class="text-primary" style="text-decoration: none;">
+                        {{ title.exnumber|slice:":5" }}, {{ title.helpingequipment.charakters.name }}, зав. № {{ title.lot }}
+                    </a>
+                </h4>
             {% endif %}
-        </tr>
-        </thead>
-        <tbody>
-        {% for obj in objects %}
-        <tr>
-        <td> {{ obj.docs }}</td>
-        <td > {{ obj.source }}</td>
-        <td > {{ obj.date}}</td>
-            {% if USER_HAVE_RIGHTS %} 
-        <td> <a href="{% url 'documentsdelete' obj.pk %}"  class="btn btn-outline-primary mt-3">удал</a></td> 
-             {% endif %}
-        </tr>
-        {% endfor %}
-        </tbody>
+        </div>
+
+        <!-- Таблица -->
+        <table class="table table-bordered docs-table">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Происхождение</th>
+                    <th>Дата появления</th>
+                    {% if USER_HAVE_RIGHTS %}
+                        <th>Удалить</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in objects %}
+                <tr>
+                    <td>{{ obj.docs }}</td>
+                    <td>{{ obj.source }}</td>
+                    <td class="text-center">{{ obj.date }}</td>
+                    {% if USER_HAVE_RIGHTS %}
+                        <td class="text-center">
+                            <a href="{% url 'documentsdelete' obj.pk %}" class="btn btn-outline-danger docs-del-btn">
+                                удал
+                            </a>
+                        </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if USER_HAVE_RIGHTS %}4{% else %}3{% endif %}" class="text-center text-muted py-3">
+                        Документы и принадлежности пока не добавлены
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
         </table>
-        {# конец таблицы #}
-         </center>
-        </center> 
-    {% if USER_HAVE_RIGHTS %} 
-        {#форма для внесения документа#}
-          <br><br>
-        <center>
-        <h5>Добавить</h5>
+    </div>
+
+    <!-- Карточка 2: Форма добавления документа -->
+    {% if USER_HAVE_RIGHTS %}
+    <div class="docs-card mb-5">
+        <h5 class="font-weight-bold text-center mb-3">Добавить документ или принадлежность</h5>
         <form method="post" enctype="multipart/form-data" class="form-register">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button class="btn btn-outline-warning" type="submit">Записать</button>
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="text-center mt-4">
+                <button class="docs-submit-btn" type="submit">Записать</button>
+            </div>
         </form>
-        {#конец формы#}
-         </center>
-     {% endif %}
-        <br>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}
+
