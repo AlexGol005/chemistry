@@ -1,49 +1,119 @@
 {% extends 'main/base.html' %}
 {% load static %}
+
 {% block title %}
-СИ/ИО/ВО
+    Характеристики СИ / ИО / ВО
 {% endblock %}
 
-
 {% block content %}
+<style>
+    /* Современная закругленная карточка */
+    .char-view-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 30px !important;
+    }
+
+    .back-char-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
+
+    .back-char-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Аккуратная таблица характеристик */
+    .char-view-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
+
+    .char-view-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        width: 46%;
+        vertical-align: middle !important;
+        text-align: left;
+    }
+
+    .char-view-table td {
+        color: #212529;
+        vertical-align: middle !important;
+        text-align: left;
+    }
+
+    @media screen and (max-width: 576px) {
+        .char-view-card {
+            padding: 16px 12px !important;
+        }
+    }
+</style>
+
 <div class="col-8">
-      {% if modelname == 1 %}
-      <center><a href={% url 'measurequipmentcharacterslist' %}><h5> Характеристики {{ obj.measurequipment_set.last.equipment.kategory}}:  {{ obj.name }}  {{ obj.typename }}</a></h5></center>
-      {% elif modelname == 2 %}
-      <center><a href={% url 'testingequipmentcharacterslist' %}><h5> Характеристики {{ obj.testingequipment_set.last.equipment.kategory}}:  {{ obj.name }}  {{ obj.typename }}</a></h5></center>
-      {% elif modelname == 3 %}
-      <center><a href={% url 'helpingequipmentcharacterslist' %}><h5> Характеристики {{ obj.helpingequipment_set.last.equipment.kategory}}:  {{ obj.name }}  {{ obj.typename }}</a></h5></center>
-      {%else %}
-      {{modelname}}
-      {% endif %}
-      
-  
+    <div class="char-view-card">
+        <!-- Заголовок и ссылка возврата в справочник -->
+        <div class="text-center border-bottom pb-3 mb-4">
+            {% if modelname == 1 %}
+                <a href="{% url 'measurequipmentcharacterslist' %}" class="back-char-link">
+                    ← К списку госреестров СИ
+                </a>
+                <h4 class="font-weight-bold mb-0">
+                    Характеристики {{ obj.measurequipment_set.last.equipment.kategory }}: {{ obj.name }} {{ obj.typename }}
+                </h4>
+            {% elif modelname == 2 %}
+                <a href="{% url 'testingequipmentcharacterslist' %}" class="back-char-link">
+                    ← К списку характеристик ИО
+                </a>
+                <h4 class="font-weight-bold mb-0">
+                    Характеристики {{ obj.testingequipment_set.last.equipment.kategory }}: {{ obj.name }} {{ obj.typename }}
+                </h4>
+            {% elif modelname == 3 %}
+                <a href="{% url 'helpingequipmentcharacterslist' %}" class="back-char-link">
+                    ← К списку характеристик ВО
+                </a>
+                <h4 class="font-weight-bold mb-0">
+                    Характеристики {{ obj.helpingequipment_set.last.equipment.kategory }}: {{ obj.name }} {{ obj.typename }}
+                </h4>
+            {% else %}
+                <h4 class="font-weight-bold mb-0">{{ modelname }}</h4>
+            {% endif %}
+        </div>
 
-<div style="text-align: center; margin-top: 25px">
-    <table class="table table-bordered flexy">
-            <tr><th>Название прибора</th><td>{{ obj.name|default_if_none:'' }}</td></tr>
-            <tr><th>Тип/модификация </th><td>{{ obj.typename|default_if_none:'' }}</td></tr>
-            <tr><th>Номер в Госреестре</th><td>{{ obj.reestr|default_if_none:'' }}</td></tr>
-            <tr><th>МежМетрологический интервал, месяцев</th><td>{{ obj.calinterval|default_if_none:'' }}</td></tr>
-            <tr><th>Диапазон измерений </th><td>{{ obj.typename|default_if_none:'' }}</td></tr>
-            <tr><th>Класс точности /(разряд/), погрешность и /(или/) неопределённость /(класс, разряд/)</th><td>{{ obj.name }}</td></tr>
-            <tr><th>Работает от сети</th><td>{{ obj.power|yesno:"да,нет"  }}</td></tr>
-            <tr><th>напряжение</th><td>{{ obj.voltage|default_if_none:'' }}</td></tr>
-            <tr><th>частота</th><td>{{ obj.frequency|default_if_none:'' }}</td></tr> 
-            <tr><th>температура </th><td>{{ obj.temperature|default_if_none:'' }}</td></tr>
-            <tr><th>влажность</th><td>{{ obj.humidicity|default_if_none:'' }}</td></tr>
-            <tr><th>давление</th><td>{{ obj.pressure|default_if_none:'' }}</td></tr> 
-            <tr><th>описание мероприятий по установке </th><td>{{ obj.setplace|default_if_none:'' }}</td></tr>
-            <tr><th>установка</th><td>{{ obj.needsetplace|yesno:"не требуется,требуется" }}</td></tr>
-            <tr><th>где в паспорте комплектация</th><td>{{ obj.complectlist|default_if_none:'' }}</td></tr> 
-            <tr><th>тестирование возможно? да/нет </th><td>{{ obj.expresstest|yesno:"да,нет" }}</td></tr>
-            <tr><th>Информация о прослеживаемости (к какому эталону прослеживаются измерения на СИ)</th><td>{{ obj.traceability |default_if_none:''}}</td></tr>
-            <tr><th>примечание</th><td>{{ obj.aim|default_if_none:'' }}</td></tr> 
-            <tr><th>виды измерений, тип (группа) средств измерений по МИ 2314 </th><td>{{ obj.cod|default_if_none:'' }}</td></tr>
-            <tr><th>Наименование испытуемых групп объектов</th><td>{{ obj.aim2|default_if_none:'' }}</td></tr>
-    </table>
-</div>
-
-  
+        <!-- Таблица характеристик -->
+        <table class="table table-bordered flexy char-view-table">
+            <tbody>
+                <tr><th>Название прибора</th><td><b>{{ obj.name|default_if_none:'' }}</b></td></tr>
+                <tr><th>Тип / модификация</th><td>{{ obj.typename|default_if_none:'' }}</td></tr>
+                <tr><th>Номер в Госреестре</th><td>{{ obj.reestr|default_if_none:'' }}</td></tr>
+                <tr><th>Межметрологический интервал, месяцев</th><td>{{ obj.calinterval|default_if_none:'' }}</td></tr>
+                <tr><th>Диапазон измерений</th><td>{{ obj.typename|default_if_none:'' }}</td></tr>
+                <tr><th>Класс точности (разряд), погрешность и (или) неопределённость (класс, разряд)</th><td>{{ obj.name }}</td></tr>
+                <tr><th>Работает от сети</th><td>{{ obj.power|yesno:"да,нет" }}</td></tr>
+                <tr><th>Напряжение</th><td>{{ obj.voltage|default_if_none:'' }}</td></tr>
+                <tr><th>Частота</th><td>{{ obj.frequency|default_if_none:'' }}</td></tr>
+                <tr><th>Температура</th><td>{{ obj.temperature|default_if_none:'' }}</td></tr>
+                <tr><th>Влажность</th><td>{{ obj.humidicity|default_if_none:'' }}</td></tr>
+                <tr><th>Давление</th><td>{{ obj.pressure|default_if_none:'' }}</td></tr>
+                <tr><th>Описание мероприятий по установке</th><td>{{ obj.setplace|default_if_none:'' }}</td></tr>
+                <tr><th>Установка</th><td>{{ obj.needsetplace|yesno:"не требуется,требуется" }}</td></tr>
+                <tr><th>Где в паспорте комплектация</th><td>{{ obj.complectlist|default_if_none:'' }}</td></tr>
+                <tr><th>Тестирование возможно? (да/нет)</th><td>{{ obj.expresstest|yesno:"да,нет" }}</td></tr>
+                <tr><th>Информация о прослеживаемости (к какому эталону прослеживаются измерения на СИ)</th><td>{{ obj.traceability|default_if_none:'' }}</td></tr>
+                <tr><th>Примечание</th><td>{{ obj.aim|default_if_none:'' }}</td></tr>
+                <tr><th>Виды измерений, тип (группа) средств измерений по МИ 2314</th><td>{{ obj.cod|default_if_none:'' }}</td></tr>
+                <tr><th>Наименование испытуемых групп объектов</th><td>{{ obj.aim2|default_if_none:'' }}</td></tr>
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}
