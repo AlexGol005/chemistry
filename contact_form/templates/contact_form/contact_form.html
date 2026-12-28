@@ -6,28 +6,63 @@
 {% endblock %}
 
 {% block content %}
+<style>
+    /* Современные закругленные карточки и элементы */
+    .modern-card {
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        overflow: hidden;
+    }
+
+    .contact-pill {
+        background-color: #f8f9fa;
+        border-radius: 14px !important;
+        padding: 12px 18px;
+        border: 1px solid rgba(0, 0, 0, 0.04);
+        transition: background-color 0.2s ease;
+    }
+
+    .contact-pill:hover {
+        background-color: #eef2f7;
+    }
+
+    .modern-btn {
+        border-radius: 12px !important;
+        padding: 10px 26px !important;
+        font-weight: 500;
+    }
+
+    /* Скругляем поля формы внутри карточки */
+    .modern-card input,
+    .modern-card textarea,
+    .modern-card select {
+        border-radius: 10px !important;
+    }
+</style>
+
 <div class="col-8">
     <h1 class="mb-4">Контакты и обратная связь</h1>
 
     <!-- Блок 1: Прямые контакты -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-            <h5 class="card-title mb-3">Свяжитесь с администрацией сайта напрямую</h5>
-            <p class="text-muted mb-3">
+    <div class="card modern-card mb-4">
+        <div class="card-body p-4">
+            <h5 class="card-title mb-2">Свяжитесь с администрацией сайта напрямую</h5>
+            <p class="text-muted mb-4">
                 По всем вопросам работы сервиса, а также для отправки списков оборудования на загрузку пишите в мессенджеры, на почту или звоните:
             </p>
             
-            <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center" style="gap: 20px;">
-                <div>
-                    <small class="text-muted d-block">Телефон / мессенджеры:</small>
-                    <a href="tel:+79500484071" class="font-weight-bold text-dark" style="font-size: 18px; text-decoration: none;">
+            <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center" style="gap: 15px;">
+                <div class="contact-pill">
+                    <small class="text-muted d-block mb-1">Телефон / мессенджеры:</small>
+                    <a href="tel:+79500484071" class="font-weight-bold text-dark" style="font-size: 17px; text-decoration: none;">
                         +7 (950) 048-40-71
                     </a>
                 </div>
                 
-                <div>
-                    <small class="text-muted d-block">Электронная почта:</small>
-                    <a href="mailto:sandra.005@mail.ru" class="font-weight-bold text-primary" style="font-size: 18px; text-decoration: none;">
+                <div class="contact-pill">
+                    <small class="text-muted d-block mb-1">Электронная почта:</small>
+                    <a href="mailto:sandra.005@mail.ru" class="font-weight-bold text-primary" style="font-size: 17px; text-decoration: none;">
                         sandra.005@mail.ru
                     </a>
                 </div>
@@ -36,14 +71,14 @@
     </div>
 
     <!-- Блок 2: Форма обратной связи -->
-    <div class="card shadow-sm mb-5">
-        <div class="card-body">
+    <div class="card modern-card mb-5">
+        <div class="card-body p-4">
             <h5 class="card-title mb-3">Или задайте вопрос через форму на сайте</h5>
             
             <form method="post" class="form-register">
                 {% csrf_token %}
                 {{ form.as_p }}
-                <button class="btn btn-primary mt-2 px-4" type="submit">Отправить сообщение</button>
+                <button class="btn btn-primary modern-btn mt-2" type="submit">Отправить сообщение</button>
             </form>
         </div>
     </div>
