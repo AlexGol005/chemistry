@@ -5,38 +5,72 @@
 {#название страницы#}
 {#стандартная#}
 {% block title %}
-{{ obj.metatitle |default_if_none:"статья про лабораторное оборудование"  }}
+    {{ obj.metatitle|default_if_none:"Статья про лабораторное оборудование" }}
 {% endblock %}
+
 {% block keywords %}
     <meta name="keywords" lang="ru" content="{{ obj.keywords }}">
 {% endblock %}
+
 {% block description %}
-<meta name="description" content="{{ obj.description }}">
+    <meta name="description" content="{{ obj.description }}">
 {% endblock %}
 {#конец названия страницы#}
 
 {% block content %}
+<style>
+    /* Современная закругленная карточка статьи */
+    .article-card {
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        background-color: #ffffff;
+    }
 
-{#основная таблица#}
-{# уникальная #}
-  <div class="col-8">
-    
-<table class="table table-bordered flexy1">
-    <tbody>
+    .article-content {
+        line-height: 1.65;
+        font-size: 16px;
+        color: #2c3e50;
+    }
 
-    <tr>
-        <td>{{ obj.date }}<br><h4>{{ obj.title }}</h4>
-            <br> {% autoescape off %}{{ obj.text }}{% endautoescape %}
-        </td>
-    </tr>
+    /* Закругленная адаптивная кнопка */
+    .modern-article-btn {
+        border-radius: 12px !important;
+        padding: 12px 28px !important;
+        font-weight: 500;
+        width: 320px;
+        max-width: 100%;
+        white-space: normal !important;
+    }
 
-    </tbody>
-</table>
-{#конец основной таблицы#}
-    <div style="text-align: center;">
+    @media screen and (max-width: 576px) {
+        .modern-article-btn {
+            width: 100% !important;
+        }
+    }
+</style>
 
-    <a href="{% url 'contact_page' %}" class="btn btn-warning  mr-2 ml-2 mt-3 " style="width: 300px">Задать вопрос администрации сайта</a>
-</div>
+{#основная карточка статьи#}
+<div class="col-8">
+    <div class="card article-card mb-4">
+        <div class="card-body p-4 p-sm-5">
+            <small class="text-muted d-block mb-2">{{ obj.date }}</small>
+            
+            <h1 class="h3 font-weight-bold mb-4">{{ obj.title }}</h1>
+            
+            <div class="article-content">
+                {% autoescape off %}{{ obj.text }}{% endautoescape %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Кнопка действия -->
+    <div class="text-center mb-5">
+        <a href="{% url 'contact_page' %}" class="btn btn-warning modern-article-btn shadow-sm">
+            Задать вопрос администрации сайта
+        </a>
+    </div>
+
 <!--{#форма для комментария#}-->
 <!--<div style="text-align: center;"><h5></h5></div>-->
 
@@ -66,6 +100,5 @@
 <!--    </form>-->
 <!--</div>-->
 <!--{#конец форма для комментария#}-->
-  </div>
+</div>
 {% endblock %}
-
