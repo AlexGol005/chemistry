@@ -1,93 +1,205 @@
 {% extends 'main/base.html' %}
 {% load crispy_forms_tags %}
 {% load static %}
+
 {% block title %}
     Метрологическое обеспечение ЛО
 {% endblock %}
 
-
 {% block content %}
-<div class="col-8">  
-        <br>
-        <center>
-            <a href="{% url 'orderverification' str=0 %}" class="btn btn-primary mt-2 ml-1 mr-1"  style="width: 50%">Заказать поверку/аттестацию</a>
-        </center>
-        <br>
-        <hr>
+<style>
+    /* Современные закругленные карточки */
+    .metro-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 22px !important;
+    }
 
-        <center>
-            <a href="{% url 'verificationdocs' %}" class="btn btn-primary mt-2 ml-1 mr-1"  style="width: 50%">Выгрузить документы после поверки и аттестации</a>
-        </center>
-        <br>
-        <hr>
+    /* Сетка верхних кнопок быстрых действий */
+    .metro-actions-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
 
-            <center>
-            <a href="{% url 'verificationlabels' %}" class="btn btn-primary mt-2 ml-1 mr-1"  style="width: 50%">Распечать этикетки на СИ и ИО</a>
-        </center>
-        <br>
-        <hr>
-        
+    .metro-action-btn {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 1 1 200px !important;
+        min-height: 48px !important;
+        padding: 11px 18px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 14.5px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+        text-align: center !important;
+        line-height: 1.3 !important;
+    }
 
-        <div style="text-align: center; margin-top: 20px"><h5>Список СИ и ИО которое пора поверять/аттестовывать на указанную дату - выгрузить в exel</h5></div>        
-        <div style="text-align: center; margin-top: 10px "width: 100%"> 
-            <form action="{% url 'export_mustver_xls' %}" target="blank" method="GET">
-                {% csrf_token %}
-                {% crispy form %}
-            </form>
-        </div>  
-        <hr>
+    @media (hover: hover) {
+        .metro-action-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
 
+    .metro-action-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
 
-    
-        <div style="text-align: center; margin-top: 20px"><h5>Список СИ требующих поверки к указанной дате (по дате заказа поверки)</h5></div>        
-        <div style="text-align: center; margin-top: 10px "width: 100%">      
-             <form action="{% url 'mustver' %}" target="blank" method="GET">
-                {% csrf_token %}
-                {% crispy form %}
-            </form>
-        </div> 
-        <hr>
+    /* Внутренние плашки для форм выборок */
+    .metro-query-box {
+        background-color: #f8f9fa;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+    }
 
+    .metro-query-box:last-child {
+        margin-bottom: 0;
+    }
 
-        <div style="text-align: center; margin-top: 20px"><h5>Список ИО требующего аттестации к указанной дате (по дате заказа аттестации)</h5></div>        
-        <div style="text-align: center; margin-top: 10px "width: 100%"> 
-            <form action="{% url 'mustatt' %}" target="blank" method="GET">
+    .metro-query-excel {
+        background-color: #f4f7fb;
+        border: 1px solid rgba(13, 110, 253, 0.16);
+    }
+
+    .metro-query-title {
+        font-weight: 700;
+        color: #1a202c;
+        font-size: 15px;
+        margin-bottom: 12px;
+        text-align: center;
+        line-height: 1.35;
+    }
+
+    /* Закругление полей и кнопок Crispy Form */
+    .metro-card .form-control,
+    .metro-card select,
+    .metro-card input[type="text"],
+    .metro-card input[type="date"],
+    .metro-card input[type="number"] {
+        border-radius: 12px !important;
+    }
+
+    .metro-card form button[type="submit"],
+    .metro-card form input[type="submit"] {
+        border-radius: 12px !important;
+        padding: 9px 24px !important;
+        font-weight: 600 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .metro-card {
+            padding: 18px 14px !important;
+        }
+        .metro-query-box {
+            padding: 14px 12px;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <!-- Карточка 1: Заголовок и быстрые действия -->
+    <div class="metro-card">
+        <div class="text-center border-bottom pb-3 mb-4">
+            <h4 class="font-weight-bold mb-0">Метрологическое обеспечение ЛО</h4>
+        </div>
+
+        <div class="metro-actions-grid">
+            <a href="{% url 'orderverification' str=0 %}" class="metro-action-btn">
+                Заказать поверку / аттестацию
+            </a>
+            <a href="{% url 'verificationdocs' %}" class="metro-action-btn">
+                Выгрузить документы после поверки и аттестации
+            </a>
+            <a href="{% url 'verificationlabels' %}" class="metro-action-btn">
+                Распечатать этикетки на СИ и ИО
+            </a>
+        </div>
+    </div>
+
+    <!-- Карточка 2: Выгрузка сводного списка в Excel -->
+    <div class="metro-card">
+        <div class="metro-query-box metro-query-excel">
+            <div class="metro-query-title text-primary">
+                Список СИ и ИО, которое пора поверять / аттестовывать на указанную дату — выгрузить в Excel
+            </div>
+            <form action="{% url 'export_mustver_xls' %}" target="_blank" method="GET" class="mb-0">
                 {% csrf_token %}
                 {% crispy form %}
             </form>
         </div>
-        <hr>
+    </div>
 
+    <!-- Карточка 3: Списки и выборки к указанной дате -->
+    <div class="metro-card mb-5">
+        <h5 class="font-weight-bold text-center mb-3">Сформировать списки к указанной дате</h5>
 
-        <div style="text-align: center; margin-top: 20px"><h5>Список СИ не поверенного к указанной дате (по дате окончания поверки)</h5></div>        
-        <div style="text-align: center; margin-top: 10px "width: 100%"> 
-            <form action="{% url 'notver' %}" target="blank" method="GET">
+        <div class="metro-query-box">
+            <div class="metro-query-title">
+                Список СИ, требующих поверки к указанной дате (по дате заказа поверки)
+            </div>
+            <form action="{% url 'mustver' %}" target="_blank" method="GET" class="mb-0">
                 {% csrf_token %}
                 {% crispy form %}
             </form>
-        </div> 
-        <hr>
+        </div>
 
-
-        <div style="text-align: center; margin-top: 20px"><h5>Список ИО не аттестованного к указанной дате (по дате окончания аттестации)</h5></div>        
-        <div style="text-align: center; margin-top: 10px "width: 100%"> 
-            <form action="{% url 'notatt' %}" target="blank" method="GET">
+        <div class="metro-query-box">
+            <div class="metro-query-title">
+                Список ИО, требующего аттестации к указанной дате (по дате заказа аттестации)
+            </div>
+            <form action="{% url 'mustatt' %}" target="_blank" method="GET" class="mb-0">
                 {% csrf_token %}
                 {% crispy form %}
             </form>
-        </div>  
-        <hr>
+        </div>
 
-
-        <div style="text-align: center; margin-top: 20px"><h5>Список СИ которое пора заказывать на указанную дату (если поверка не выгодна и заказываем замену)</h5></div>        
-        <div style="text-align: center; margin-top: 10px "width: 100%"> 
-            <form action="{% url 'mustorder' %}" target="blank" method="GET">
+        <div class="metro-query-box">
+            <div class="metro-query-title">
+                Список СИ, не поверенного к указанной дате (по дате окончания поверки)
+            </div>
+            <form action="{% url 'notver' %}" target="_blank" method="GET" class="mb-0">
                 {% csrf_token %}
                 {% crispy form %}
             </form>
-        </div>  
-        <hr>
+        </div>
 
+        <div class="metro-query-box">
+            <div class="metro-query-title">
+                Список ИО, не аттестованного к указанной дате (по дате окончания аттестации)
+            </div>
+            <form action="{% url 'notatt' %}" target="_blank" method="GET" class="mb-0">
+                {% csrf_token %}
+                {% crispy form %}
+            </form>
+        </div>
 
+        <div class="metro-query-box">
+            <div class="metro-query-title">
+                Список СИ, которое пора заказывать на указанную дату (если поверка не выгодна и заказываем замену)
+            </div>
+            <form action="{% url 'mustorder' %}" target="_blank" method="GET" class="mb-0">
+                {% csrf_token %}
+                {% crispy form %}
+            </form>
+        </div>
+    </div>
 </div>
 {% endblock %}
