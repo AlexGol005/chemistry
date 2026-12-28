@@ -1,44 +1,184 @@
 {% extends 'main/base.html' %}
+
 {% block title %}
     Баланс компании
 {% endblock %}
 
 {% block content %}
-  <div class="col-8">
-      <a href= "{% url 'profile' %}" >
-     <center><h5>Баланс компании {{ company.name }}</h5></center> 
-     <br></a>
-      
-<center><h6>Текущий баланс: {{company.balance}} рублей</h6></center> 
-<center><h6>Ежемесячный платеж: {{pay}} рублей</h6></center> 
-<center><h6>Следующая дата списания ежемесячного платежа: {{company.payement_date|date:"d.m.y"}}</h6> </center> 
- <br>    
-                <center>
-                    <a href="{% url 'contacts' %}" class="btn btn-primary mr-2 ml-2 mt-2 style="width:40%"> Выставить счёт на оплату </a>
-                    <a href="{% url 'contacts' %}" class="btn btn-primary mr-2 ml-2 mt-2 style="width: 40%"> Оплатить банковской картой </a>
+<style>
+    /* Современная закругленная карточка */
+    .balance-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 22px !important;
+    }
 
+    /* Плашки с ключевыми цифрами */
+    .balance-stats-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
 
-                </center>
-      
-  <br>    
-     <table class="table table-bordered flexy">
-       <tr>
-           <th> Дата </th>
-           <th>Сумма</th>
-           <th> Основание </th>
-           <th>Документ</th>
-       </tr>
+    .balance-stat-box {
+        flex: 1 1 170px;
+        background-color: #f8f9fa;
+        border-radius: 14px !important;
+        padding: 14px 16px;
+        border: 1px solid rgba(0, 0, 0, 0.04);
+        text-align: center;
+    }
 
-         
-       {% for obj in balancechange %}
-        <tr>  
-            <td>{{ obj.created_at|default_if_none:'' }}</td>
-            <td>{{ obj.amount|default_if_none:'' }}</td> 
-            <td>{{ obj.reason|default_if_none:'' }}</td> 
-            <td>{{ obj.document|default_if_none:'' }}</td> 
-        </tr>
-       {% endfor %}
-     </table>
-<br>
+    .balance-stat-label {
+        font-size: 12.5px;
+        color: #6c757d;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .balance-stat-value {
+        font-size: 17px;
+        font-weight: 700;
+        color: #1a202c;
+    }
+
+    /* Сетка и стиль закругленных кнопок */
+    .balance-btn-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .balance-btn {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 1 1 220px !important;
+        max-width: 100% !important;
+        min-height: 46px !important;
+        padding: 11px 20px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 14.5px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+        text-align: center !important;
+    }
+
+    @media (hover: hover) {
+        .balance-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .balance-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Ссылка возврата в профиль */
+    .back-profile-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 12px;
+    }
+
+    .back-profile-link:hover {
+        text-decoration: underline;
+    }
+
+    @media screen and (max-width: 576px) {
+        .balance-card {
+            padding: 18px 14px !important;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <!-- Карточка 1: Сводка по балансу и кнопки оплаты -->
+    <div class="balance-card">
+        <div class="text-center mb-3">
+            <a href="{% url 'profile' %}" class="back-profile-link">
+                ← Вернуться в кабинет пользователя
+            </a>
+            <h4 class="font-weight-bold mb-0">
+                Баланс компании «{{ company.name }}»
+            </h4>
+        </div>
+
+        <!-- Три наглядные плашки -->
+        <div class="balance-stats-grid mt-4">
+            <div class="balance-stat-box" style="background-color: #eef4ff; border-color: rgba(13, 110, 253, 0.15);">
+                <span class="balance-stat-label">Текущий баланс</span>
+                <span class="balance-stat-value text-primary">{{ company.balance }} ₽</span>
+            </div>
+
+            <div class="balance-stat-box">
+                <span class="balance-stat-label">Ежемесячный платёж</span>
+                <span class="balance-stat-value">{{ pay }} ₽</span>
+            </div>
+
+            <div class="balance-stat-box">
+                <span class="balance-stat-label">Следующее списание</span>
+                <span class="balance-stat-value">{{ company.payement_date|date:"d.m.y" }}</span>
+            </div>
+        </div>
+
+        <!-- Кнопки оплаты -->
+        <div class="balance-btn-grid">
+            <a href="{% url 'contacts' %}" class="balance-btn">
+                Выставить счёт на оплату
+            </a>
+            <a href="{% url 'contacts' %}" class="balance-btn">
+                Оплатить банковской картой
+            </a>
+        </div>
+    </div>
+
+    <!-- Карточка 2: Таблица истории операций -->
+    <div class="balance-card mb-5">
+        <h5 class="font-weight-bold mb-3">История операций по счёту</h5>
+        
+        <table class="table table-bordered flexy mb-0">
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Сумма</th>
+                    <th>Основание</th>
+                    <th>Документ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in balancechange %}
+                <tr>  
+                    <td>{{ obj.created_at|default_if_none:'' }}</td>
+                    <td>{{ obj.amount|default_if_none:'' }}</td> 
+                    <td>{{ obj.reason|default_if_none:'' }}</td> 
+                    <td>{{ obj.document|default_if_none:'' }}</td> 
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-3">Операций по счёту пока нет</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}
