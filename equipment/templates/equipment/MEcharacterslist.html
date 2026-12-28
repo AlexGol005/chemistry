@@ -2,126 +2,253 @@
 {% load crispy_forms_filters %}
 {% load crispy_forms_tags %}
 
-{#название страницы#}
-{#стандартная#}
 {% block title %}
     Госреестры СИ
 {% endblock %}
-{#конец названия страницы#}
 
 {% block content %}
-<div class="col-12">  
-{#заголовок#}
-    <a href="{% url 'managerequipment' %}">
-    <div style="text-align: center;"><h4> {{ title }}</h4></div>
-    </a>
-    <br>
-{#конец заголовка #}
+<style>
+    /* Современные закругленные карточки */
+    .reestr-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 22px !important;
+    }
 
-    <br>
-    <div style="text-align: center;">
-        <a href="{% url 'measurequipmentcharactersreg' %}"  target="blank" class="btn btn-primary" style="width: 70%">
-            Добавить госреестр, тип, модификацию
-        </a>
+    .back-manage-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
+
+    .back-manage-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Насыщенная закругленная кнопка добавления */
+    .reestr-add-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 70% !important;
+        max-width: 460px !important;
+        min-height: 46px !important;
+        padding: 11px 24px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 15px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+        text-align: center !important;
+    }
+
+    @media (hover: hover) {
+        .reestr-add-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .reestr-add-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Закругление полей и кнопки поиска Crispy */
+    .reestr-search-box .form-control,
+    .reestr-search-box select,
+    .reestr-search-box input[type="text"] {
+        border-radius: 12px !important;
+    }
+
+    .reestr-search-box button[type="submit"],
+    .reestr-search-box input[type="submit"] {
+        border-radius: 12px !important;
+        padding: 9px 22px !important;
+        font-weight: 600 !important;
+    }
+
+    /* Таблица госреестров */
+    .reestr-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
+
+    .reestr-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .reestr-table td {
+        vertical-align: middle !important;
+    }
+
+    /* Компактные скругленные кнопки внутри ячеек */
+    .reestr-cell-btn {
+        border-radius: 10px !important;
+        padding: 5px 14px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        margin: 0 !important;
+        white-space: normal !important;
+        line-height: 1.25 !important;
+    }
+
+    /* Кнопки пагинации */
+    .reestr-page-btn {
+        border-radius: 10px !important;
+        padding: 8px 18px !important;
+        font-weight: 500 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .reestr-card {
+            padding: 16px 12px !important;
+        }
+        .reestr-add-btn {
+            width: 100% !important;
+        }
+    }
+</style>
+
+<div class="col-12">
+    <!-- Карточка 1: Заголовок, кнопка добавления и поиск -->
+    <div class="reestr-card">
+        <div class="text-center border-bottom pb-3 mb-3">
+            <a href="{% url 'managerequipment' %}" class="back-manage-link">
+                ← Управление оборудованием
+            </a>
+            <h4 class="font-weight-bold mb-0">{{ title }}</h4>
+        </div>
+
+        <!-- Кнопка добавления -->
+        <div class="text-center my-3">
+            <a href="{% url 'measurequipmentcharactersreg' %}" target="_blank" rel="noopener noreferrer" class="reestr-add-btn">
+                Добавить госреестр, тип, модификацию
+            </a>
+        </div>
+
+        <!-- Форма поиска -->
+        <div class="reestr-search-box mt-3">
+            <form action="/equipment/reestrsearres/" method="GET">
+                {% csrf_token %}
+                {% crispy form %}
+            </form>
+        </div>
     </div>
-    <br>
 
-    
-{#форма для поиска по полям #}
-    <br><br>
-    <div style="text-align: center; margin-top: 25px">
-        <form action="/equipment/reestrsearres/" method="GET">
-            {% csrf_token %}
-            {% crispy form %}
-        </form>
+    <!-- Карточка 2: Основная таблица и пагинация -->
+    <div class="reestr-card mb-5">
+        <table class="table table-bordered reestr-table">
+            <thead>
+                <tr>
+                    <th>Номер в Госреестре</th>
+                    <th>Название</th>
+                    <th>Тип / модификация</th>
+                    <th>Межпов.<br>интервал,<br>мес.</th>
+                    <th>Диапазон измерений</th>
+                    <th>По МИ 2314</th>
+                    {% if USER_HAVE_RIGHTS %}
+                        <th>Ред.</th>
+                        <th>Удалить</th>
+                    {% else %}
+                        <th>Просмотр</th>
+                    {% endif %}
+                    <th>Описание ТО по технической документации</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in objects %}
+                <tr>
+                    <td class="text-center"><b>{{ obj.reestr|default_if_none:"" }}</b></td>
+                    <td>{{ obj.name|default_if_none:"" }}</td>
+                    <td>{{ obj.typename|default_if_none:"" }}</td>
+                    <td class="text-center">{{ obj.calinterval|default_if_none:"" }}</td>
+                    <td class="text-center">{{ obj.measurydiapason|default_if_none:"" }}</td>
+                    <td class="text-center">{{ obj.cod|default_if_none:" " }}</td>
+
+                    {% if USER_HAVE_RIGHTS %}
+                        <!-- Редактирование -->
+                        <td class="text-center">
+                            <a href="{% url 'measurequipmentcharactersupdate' obj.pk %}" class="btn btn-outline-primary reestr-cell-btn">
+                                ред
+                            </a>
+                        </td>
+
+                        <!-- Удаление -->
+                        <td class="text-center">
+                            {% if POINTER == obj.pointer %}
+                                <a href="{% url 'mecharaktersdelete' obj.pk %}" class="btn btn-outline-danger reestr-cell-btn">
+                                    удал
+                                </a>
+                            {% endif %}
+                        </td>
+                    {% else %}
+                        <!-- Просмотр для обычных пользователей -->
+                        <td class="text-center">
+                            <a href="{% url 'mecharaktersstr' obj.pk %}" class="btn btn-outline-info reestr-cell-btn">
+                                см
+                            </a>
+                        </td>
+                    {% endif %}
+
+                    <!-- Описание ТО -->
+                    <td class="text-center">
+                        {% if obj.serviceequipmentme and USER_HAVE_RIGHTS %}
+                            <a href="{% url 'toreg' obj.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary reestr-cell-btn">
+                                ред. ТО
+                            </a>
+                        {% elif obj.serviceequipmentme and not USER_HAVE_RIGHTS %}
+                            <a href="{% url 'tome' obj.serviceequipmentme.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-info reestr-cell-btn">
+                                см. ТО
+                            </a>
+                        {% elif not obj.serviceequipmentme and USER_HAVE_RIGHTS %}
+                            <a href="{% url 'toreg' obj.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success reestr-cell-btn">
+                                доб. ТО
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if USER_HAVE_RIGHTS %}9{% else %}8{% endif %}" class="text-center text-muted py-4">
+                        Записи в госреестре не найдены
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Пагинация -->
+        {% if is_paginated %}
+        <div class="d-flex flex-wrap justify-content-center mt-4" style="gap: 8px;">
+            {% if page_obj.has_previous %}
+                <a href="?page=1" class="btn btn-outline-primary reestr-page-btn">Начало</a>
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary reestr-page-btn">Предыдущая</a>
+            {% endif %}
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary reestr-page-btn">Следующая</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline-primary reestr-page-btn">Последняя</a>
+            {% endif %}
+        </div>
+        {% endif %}
     </div>
-{#конец формы для поиска#}
-
-{#основная таблица#}
-<div style="text-align: center; margin-top: 25px">
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>Номер в Госреестре</th>
-                <th>Название</th>
-                <th> Тип/модификация </th>
-                <th> Межпов. <br> интервал, <br>мес. </th>
-                <th> Диапазон измерений </th>
-                <th> По Ми 2314 </th>
-                {% if USER_HAVE_RIGHTS  %}
-                <th>Ред.</th>
-                <th>удалить</th>
-                {% endif %}
-                <th> Описание ТО по технической документации </th>
-             </tr>
-        </thead>
-        <tbody>
-        {% for obj in objects %}
-        <tr>
-            <td>{{ obj.reestr|default_if_none:"" }}</td>
-            <td>{{ obj.name|default_if_none:"" }}</td>
-            <td>{{ obj.typename|default_if_none:"" }}</td>
-            <td> {{ obj.calinterval|default_if_none:"" }}</td>
-            <td> {{ obj.measurydiapason|default_if_none:"" }}</td>
-            <td> {{ obj.cod|default_if_none:' ' }}</td>
-
-{#     редактирование #}           
-            {% if USER_HAVE_RIGHTS  %}  
-            {#      пока убираем ограничение, будет бардак-добавим       {% if POINTER == obj.pointer %} #}
-                <td> <a href="{% url 'measurequipmentcharactersupdate' obj.pk %}"  class="btn btn-outline-primary mt-3">ред</a></td> 
-           
-              {#   {% elif POINTER != obj.pointer %}#}
-                {% elif not USER_HAVE_RIGHTS  %}  
-             <td> <a href="{% url 'mecharaktersstr' obj.pk %}"  class="btn btn-outline-info mt-3">см</a></td> 
-            {% else %}
-            <td> </td>
-            {% endif %}
-
-{#     удаление #}            
-         {% if POINTER == obj.pointer and USER_HAVE_RIGHTS %}
-                 <td> <a href="{% url 'mecharaktersdelete' obj.pk %}"  class="btn btn-outline-primary mt-3">удал</a></td> 
-             {% else %}
-                 <td></td>         
-             {% endif %}      
-            
- {#     техобслуживание #}
-           {#  {% if obj.serviceequipmentme and POINTER == obj.serviceequipmentme.pointer %} #}
-            {% if obj.serviceequipmentme and USER_HAVE_RIGHTS  %}
-              <td> <a href="{% url 'toreg' obj.pk %}" target="blank" class="btn btn-outline-primary mt-3">ред. ТО</a></td>  
-           {#   {% elif obj.serviceequipmentme and POINTER != obj.serviceequipmentme.pointer %} #}
-             {% elif obj.serviceequipmentme and not USER_HAVE_RIGHTS  %}
-            <td> <a href="{% url 'tome' obj.serviceequipmentmhe.pk %}" target="blank" class="btn btn-outline-primary mt-3">см. ТО</a></td> 
-            
-             {% elif not obj.serviceequipmentme and USER_HAVE_RIGHTS  %}
-            <td> <a href="{% url 'toreg' obj.pk %}" target="blank" class="btn btn-outline-primary mt-3">доб. ТО</a></td>
-            {% else %}
-             <td></td>
-            {% endif %}
-
-            
-
-
-            
-        </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-</div>
-{#конец основной таблицы#}
-
-{#пагинация#}
-{# стандартная #}
-{% if is_paginated %}
-    {% if page_obj.has_previous %}
-       <a href="?page=1" class="btn btn-outline-primary">Начало</a>
-       <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary">Предыдущая</a>
-  {% endif %}
-    {% if page_obj.has_next %}
-       <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary">Следующая</a>
-       <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline-primary">Последняя</a>
-  {% endif %}
-  {% endif %}
-{#конец пагинации#}
 </div>
 {% endblock %}
-{#конец блока {% block content %}"""#}
