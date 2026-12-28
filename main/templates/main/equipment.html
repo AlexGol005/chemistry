@@ -1,34 +1,126 @@
 {% extends 'main/base.html' %}
 {% load static %}
+
 {% block title %}
     Инфраструктура лаборатории
 {% endblock %}
 
-
 {% block content %}
-<div class="col-12">  
-    <center><h3>Инфраструктура лаборатории: оборудование, помещения и микроклимат</h3></center>
-    <br>
-    <center><h5>Лабораторное оборудование</h5></center>
-    <center>
-        <a href="{% url 'euipmentall' %}" class="btn btn-primary mr-2 ml-2 mt-2" style="width: 90%"> Все приборы </a>
+<style>
+    /* Современные секции-карточки для разделов */
+    .infra-section {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04) !important;
+        padding: 20px;
+        margin-bottom: 18px;
+        text-align: center;
+    }
+
+    .infra-section h5 {
+        font-weight: 700;
+        color: #1a202c;
+        margin-bottom: 14px;
+    }
+
+    /* Насыщенные ярко-синие закругленные кнопки */
+    .infra-btn {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 15px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 12px 18px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        white-space: normal !important;
+        line-height: 1.3 !important;
+        text-decoration: none !important;
+    }
+
+    @media (hover: hover) {
+        .infra-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .infra-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Ряд для кнопок СИ / ИО / ВО */
+    .infra-grid-3 {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .infra-grid-3 .infra-btn {
+        flex: 1 1 120px; /* На ПК в один ряд по 3, на узком телефоне аккуратно переносятся */
+    }
+
+    /* Картинка внизу */
+    .infra-img {
+        width: 100% !important;
+        max-width: 650px !important;
+        height: auto !important;
+        border-radius: 18px !important;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08) !important;
+        margin: 10px auto 25px auto !important;
+        display: block !important;
+    }
+</style>
+
+<div class="col-12">
+    <h3 class="text-center font-weight-bold mb-4">
+        Инфраструктура лаборатории: оборудование, помещения и микроклимат
+    </h3>
+
+    <!-- Блок 1: Лабораторное оборудование -->
+    <div class="infra-section">
+        <h5>Лабораторное оборудование</h5>
         
-    </center>
-    <br><br>
-    <center>
-        <a href="{% url 'measureequipmentall' %}" class="btn btn-primary mr-2 ml-2 mt-2" style="width: 30%"> СИ </a>
-        <a href="{% url 'testingequipmentall' %}" class="btn btn-primary mr-2 ml-2 mt-2" style="width: 30%"> ИО </a>
-        <a href="{% url 'helpingequipmentall' %}" class="btn btn-primary  mr-2 ml-2 mt-2" style="width: 30%">ВО </a>
-    </center>
-    <br>
-    <center><h5>Помещения</h5></center>
-    <center><a href="{% url 'rooms' %}" class="btn btn-primary mr-2 ml-2 mt-2 style="width: 100%" >Смотреть и добавить помещения</a></center>
-     <br>
-    <center><h5>Микроклимат в помещениях</h5></center>
-    <center><a href="{% url 'meteo' %}" class="btn btn-primary mr-2 ml-2 mt-2 style="width: 100%" >Смотреть и добавить условия окружающей среды</a></center>
+        <a href="{% url 'euipmentall' %}" class="infra-btn w-100">
+            Все приборы
+        </a>
 
+        <div class="infra-grid-3">
+            <a href="{% url 'measureequipmentall' %}" class="infra-btn">СИ</a>
+            <a href="{% url 'testingequipmentall' %}" class="infra-btn">ИО</a>
+            <a href="{% url 'helpingequipmentall' %}" class="infra-btn">ВО</a>
+        </div>
+    </div>
 
-    <center><img width=80% src="{% static 'main/img/10.jpg' %}" class="mr-2 ml-2 mt-3"  ></center>
-    <br>
+    <!-- Блок 2: Помещения -->
+    <div class="infra-section">
+        <h5>Помещения</h5>
+        <a href="{% url 'rooms' %}" class="infra-btn w-100">
+            Смотреть и добавить помещения
+        </a>
+    </div>
+
+    <!-- Блок 3: Микроклимат -->
+    <div class="infra-section">
+        <h5>Микроклимат в помещениях</h5>
+        <a href="{% url 'meteo' %}" class="infra-btn w-100">
+            Смотреть и добавить условия окружающей среды
+        </a>
+    </div>
+
+    <!-- Иллюстрация -->
+    <img src="{% static 'main/img/10.jpg' %}" 
+         alt="Инфраструктура лаборатории" 
+         class="infra-img" 
+         loading="lazy">
 </div>
 {% endblock %}
