@@ -22,19 +22,70 @@
 {% endblock %} -->
 
 {% block content %}
-<div class="col-12">
-        <center>
-            <h1>Контакты сайта для лабораторий</h1>
-            <table class="table table-bordered flexy">
-                <tr> <td>
-                    <h3><span style="font-size: 16px;"><strong>По всем вопросам пишите в мессенджеры или звоните администрации сайта:</strong></span></h3>
-                    <span style="font-size:20px;"><strong>89500484071<br />
-                    sandra.005@mail.ru</strong></span><br />          
-                    <center>
-                        <a href="{% url 'contact_page' %}" class="btn btn-primary  mt-3" style="width: 250px">Задать вопрос администрации сайта</a>
-                    </center>
-               </td> </tr>
-            </table>       
-        </center>
+<style>
+    /* Современные закругленные карточки и элементы */
+    .modern-card {
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        max-width: 750px;
+        margin: 0 auto;
+    }
+
+    .contact-pill {
+        background-color: #f8f9fa;
+        border-radius: 14px !important;
+        padding: 14px 22px;
+        border: 1px solid rgba(0, 0, 0, 0.04);
+        transition: background-color 0.2s ease;
+        flex: 1;
+        min-width: 220px;
+    }
+
+    .contact-pill:hover {
+        background-color: #eef2f7;
+    }
+
+    .modern-btn {
+        border-radius: 12px !important;
+        padding: 12px 28px !important;
+        font-weight: 500;
+        max-width: 100%;
+    }
+</style>
+
+<div class="col-12 py-3">
+    <h1 class="text-center mb-4">Контакты сайта для лабораторий</h1>
+
+    <div class="card modern-card mb-5">
+        <div class="card-body p-4 p-sm-5 text-center">
+            <h5 class="card-title mb-3">Свяжитесь с администрацией сайта</h5>
+            <p class="text-muted mb-4">
+                По всем вопросам работы сервиса, заказа электронного лабораторного журнала или загрузки оборудования пишите в мессенджеры, на почту или звоните:
+            </p>
+            
+            <!-- Плашки с кликабельными контактами -->
+            <div class="d-flex flex-column flex-sm-row justify-content-center align-items-stretch mb-4" style="gap: 15px;">
+                <div class="contact-pill">
+                    <small class="text-muted d-block mb-1">Телефон / мессенджеры:</small>
+                    <a href="tel:+79500484071" class="font-weight-bold text-dark" style="font-size: 18px; text-decoration: none;">
+                        +7 (950) 048-40-71
+                    </a>
+                </div>
+                
+                <div class="contact-pill">
+                    <small class="text-muted d-block mb-1">Электронная почта:</small>
+                    <a href="mailto:sandra.005@mail.ru" class="font-weight-bold text-primary" style="font-size: 18px; text-decoration: none;">
+                        sandra.005@mail.ru
+                    </a>
+                </div>
+            </div>
+
+            <!-- Кнопка перехода на страницу с формой -->
+            <a href="{% url 'contact_page' %}" class="btn btn-primary modern-btn">
+                Задать вопрос администрации сайта
+            </a>
+        </div>
+    </div>
 </div>
 {% endblock %}
