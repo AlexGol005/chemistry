@@ -1,65 +1,193 @@
 {% extends 'main/base.html' %}
+
 {% block title %}
     Договоры с поверителями
 {% endblock %}
 
 {% block content %}
-  <div class="col-12">
-      
-     <center>
-         <a href= "{% url 'profile' %}" >
-         <h5>Договоры с поверителями компании {{ company.name }}</h5>
-         </a>
-     </center> 
-     <br>
-      
-     {% if USER_HAVE_RIGHTS  %}    
-          <center>
-              <a href="{% url 'companyverreg' %}"  target="blank" class="btn btn-primary mt-1 mr-1 ml-1" style="width: 35%">
-                  Добавить поверителя
-              </a>
+<style>
+    /* Современная закругленная карточка */
+    .agreements-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 30px !important;
+    }
 
-              <a href="{% url 'agreementcompanyverreg' %}"  target="blank" class="btn btn-primary mt-1 mr-1 ml-1" style="width: 35%">
-                  Добавить договор
-              </a>
+    /* Ссылка возврата в профиль */
+    .back-profile-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
 
-            <a href="{% url 'verificatorsreg' %}"  target="blank" class="btn btn-primary mt-1 mr-1 ml-1" style="width: 35%">
-                  Поверители
-              </a>
-          </center>
-          <br>
-     {% endif %}
-      
-     <table class="table table-bordered">
-       
-        <tr>
-              <th>Название поверителя</th> <th>Номер договора</th><th>Дата договора</th><th>Номер карточки</th>
-            {% if USER_HAVE_RIGHTS  %}
-            
-            <th>Ред.</th>
-            <th>удалить</th>
-            
-            {% endif %}
-        </tr>
-        {% for obj in objects %}
-        <tr>              
-            <td>{{ obj.verificator.companyName|default_if_none:'' }}</td> 
-            <td>{{ obj.ver_agreement_number|default_if_none:''  }}</td> 
-            <td>{{ obj.ver_agreement_date|default_if_none:'' }}</td> 
-            <td>{{ obj.ver_agreement_card|default_if_none:'' }}</td>
-            {% if USER_HAVE_RIGHTS  %}  
-            {% if POINTER == obj.pointer %}
-            <td> <a href="{% url 'agreementcompanyverupdate' obj.pk %}"  class="btn btn-outline-primary mt-3">ред</a></td> 
-            <td> <a href="{% url 'veragreementdelete' obj.pk %}"  class="btn btn-outline-primary mt-3">удал</a></td> 
-            {% else %}
-             <th> </th>
-            <th> </th>
-            {% endif %}
-            {% endif %}
-        </tr>
-        {% endfor %}
+    .back-profile-link:hover {
+        text-decoration: underline;
+    }
 
-     </table>
-<br>
+    /* Сетка верхних кнопок */
+    .agreements-btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin: 20px 0 24px 0;
+    }
+
+    .agreements-btn {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 1 1 170px !important;
+        min-height: 44px !important;
+        padding: 10px 16px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 14px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+        text-align: center !important;
+        line-height: 1.3 !important;
+    }
+
+    @media (hover: hover) {
+        .agreements-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .agreements-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Таблица договоров */
+    .agreements-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
+
+    .agreements-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .agreements-table td {
+        vertical-align: middle !important;
+    }
+
+    /* Компактные скругленные кнопки в строках */
+    .agreements-cell-btn {
+        border-radius: 10px !important;
+        padding: 5px 14px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        margin: 0 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .agreements-card {
+            padding: 18px 14px !important;
+        }
+        .agreements-btn {
+            flex: 1 1 100% !important;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <div class="agreements-card">
+        <!-- Шапка со ссылкой возврата в профиль -->
+        <div class="text-center border-bottom pb-3 mb-3">
+            <a href="{% url 'profile' %}" class="back-profile-link">
+                ← Вернуться в кабинет пользователя
+            </a>
+            <h4 class="font-weight-bold mb-0">
+                Договоры с поверителями компании «{{ company.name }}»
+            </h4>
+        </div>
+
+        <!-- Кнопки управления -->
+        {% if USER_HAVE_RIGHTS %}
+        <div class="agreements-btn-row">
+            <a href="{% url 'companyverreg' %}" target="_blank" rel="noopener noreferrer" class="agreements-btn">
+                Добавить поверителя
+            </a>
+            <a href="{% url 'agreementcompanyverreg' %}" target="_blank" rel="noopener noreferrer" class="agreements-btn">
+                Добавить договор
+            </a>
+            <a href="{% url 'verificatorsreg' %}" target="_blank" rel="noopener noreferrer" class="agreements-btn">
+                Поверители
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Таблица договоров -->
+        <table class="table table-bordered agreements-table">
+            <thead>
+                <tr>
+                    <th>Название поверителя</th>
+                    <th>Номер договора</th>
+                    <th>Дата договора</th>
+                    <th>Номер карточки</th>
+                    {% if USER_HAVE_RIGHTS %}
+                        <th>Ред.</th>
+                        <th>Удалить</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in objects %}
+                <tr>
+                    <td><b>{{ obj.verificator.companyName|default_if_none:'' }}</b></td>
+                    <td class="text-center">{{ obj.ver_agreement_number|default_if_none:'' }}</td>
+                    <td class="text-center">{{ obj.ver_agreement_date|default_if_none:'' }}</td>
+                    <td class="text-center">{{ obj.ver_agreement_card|default_if_none:'' }}</td>
+
+                    {% if USER_HAVE_RIGHTS %}
+                        {% if POINTER == obj.pointer %}
+                            <td class="text-center">
+                                <a href="{% url 'agreementcompanyverupdate' obj.pk %}" class="btn btn-outline-primary agreements-cell-btn">
+                                    ред
+                                </a>
+                            </td>
+                            <td class="text-center">
+                                <a href="{% url 'veragreementdelete' obj.pk %}" class="btn btn-outline-danger agreements-cell-btn">
+                                    удал
+                                </a>
+                            </td>
+                        {% else %}
+                            <td></td>
+                            <td></td>
+                        {% endif %}
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if USER_HAVE_RIGHTS %}6{% else %}4{% endif %}" class="text-center text-muted py-4">
+                        Договоры с поверителями пока не добавлены
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}
