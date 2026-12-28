@@ -2,105 +2,196 @@
 {% load crispy_forms_filters %}
 {% load crispy_forms_tags %}
 
-{#название страницы#}
-{#стандартная#}
 {% block title %}
-    ТОиР
+    ТОиР — График на {{ year }} год
 {% endblock %}
-{#конец названия страницы#}
 
 {% block content %}
-<div class="col-12">  
+<style>
+    /* Современные закругленные карточки */
+    .toir-year-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 22px !important;
+    }
 
+    .back-toir-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
 
-    <a href="{% url 'service' %}">
-    <div style="text-align: center;"><h4> Смотреть и редактировать график ТОиР на {{year}} год</h4></div>
-    </a>
-    
-{#форма для поиска по полям #}
-      <div style="text-align: center; margin-top: 25px">
-   <h6>Найти оборудование по внутреннему номеру </h6> 
-</div>
-    <div style="text-align: center; margin-top: 25px">
-        <form action={% url "serviceyearsearchresult" %} method="GET">
-            {% csrf_token %}
-            {% crispy form %}
-        </form>
+    .back-toir-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Закругление полей и кнопки поиска Crispy */
+    .toir-search-box .form-control,
+    .toir-search-box select,
+    .toir-search-box input[type="text"],
+    .toir-search-box input[type="number"] {
+        border-radius: 12px !important;
+    }
+
+    .toir-search-box button[type="submit"],
+    .toir-search-box input[type="submit"] {
+        border-radius: 12px !important;
+        padding: 9px 22px !important;
+        font-weight: 600 !important;
+    }
+
+    /* Таблица графика ТОиР */
+    .toir-year-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
+
+    .toir-year-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .toir-year-table td {
+        vertical-align: middle !important;
+    }
+
+    /* Компактные скругленные кнопки в ячейках */
+    .toir-cell-btn {
+        border-radius: 10px !important;
+        padding: 5px 14px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        margin: 0 !important;
+    }
+
+    /* Кнопки пагинации */
+    .toir-page-btn {
+        border-radius: 10px !important;
+        padding: 8px 18px !important;
+        font-weight: 500 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .toir-year-card {
+            padding: 16px 12px !important;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <!-- Карточка 1: Заголовок и поиск по внутреннему номеру -->
+    <div class="toir-year-card">
+        <div class="text-center border-bottom pb-3 mb-3">
+            <a href="{% url 'service' %}" class="back-toir-link">
+                ← К разделу ТОиР
+            </a>
+            <h4 class="font-weight-bold mb-0">
+                Смотреть и редактировать график ТОиР на {{ year }} год
+            </h4>
+        </div>
+
+        <div class="toir-search-box">
+            <h6 class="font-weight-bold text-center text-muted mb-3">
+                Найти оборудование по внутреннему номеру
+            </h6>
+            <form action="{% url 'serviceyearsearchresult' %}" method="GET" class="mb-0">
+                {% csrf_token %}
+                {% crispy form %}
+            </form>
+        </div>
     </div>
-{#конец формы для поиска#}
 
-<hr>
+    <!-- Карточка 2: Основная таблица и пагинация -->
+    <div class="toir-year-card mb-5">
+        <table class="table table-bordered toir-year-table">
+            <thead>
+                <tr>
+                    <th>Оборудование (внутренний номер)</th>
+                    <th>Тип оборудования</th>
+                    <th>Название оборудования</th>
+                    <th>Год ТО</th>
+                    <th>План по ТО-2 (планировать и отмечать)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in objects %}
+                <tr>
+                    <!-- Внутренний номер со ссылкой на карточку -->
+                    <td class="text-center">
+                        {% if obj.equipment.measurequipment %}
+                            <a href="{% url 'measureequipment' obj.equipment.exnumber %}" class="btn btn-outline-primary toir-cell-btn">
+                                {{ obj.equipment.exnumber|slice:":5" }}
+                            </a>
+                        {% elif obj.equipment.testingequipment %}
+                            <a href="{% url 'testequipment' obj.equipment.exnumber %}" class="btn btn-outline-primary toir-cell-btn">
+                                {{ obj.equipment.exnumber|slice:":5" }}
+                            </a>
+                        {% elif obj.equipment.helpingequipment %}
+                            <a href="{% url 'helpequipment' obj.equipment.exnumber %}" class="btn btn-outline-primary toir-cell-btn">
+                                {{ obj.equipment.exnumber|slice:":5" }}
+                            </a>
+                        {% else %}
+                            <b>{{ obj.equipment.exnumber|slice:":5" }}</b>
+                        {% endif %}
+                    </td>
 
+                    <!-- Категория -->
+                    <td class="text-center">{{ obj.equipment.kategory }}</td>
 
-    
-{#основная таблица#}
+                    <!-- Название оборудования -->
+                    <td>
+                        {% if obj.equipment.measurequipment %}
+                            {{ obj.equipment.measurequipment.charakters.name }}
+                        {% elif obj.equipment.testingequipment %}
+                            {{ obj.equipment.testingequipment.charakters.name }}
+                        {% elif obj.equipment.helpingequipment %}
+                            {{ obj.equipment.helpingequipment.charakters.name }}
+                        {% endif %}
+                    </td>
 
+                    <!-- Год ТО -->
+                    <td class="text-center">{{ obj.year }}</td>
 
-<div style="text-align: center; margin-top: 25px">
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>Оборудование (внутренний номер)</th>
-                <th>Тип оборудования</th>
-                <th>Название оборудования</th>
-                <th>Год ТО</th>
-                <th>План по ТО-2 (планировать и отмечать)</th>
-             </tr>
-        </thead>
-        <tbody>
-        {% for obj in objects %}
-        <tr>
-            {% if obj.equipment.measurequipment %}
-            <td> <a href="{% url 'measureequipment' obj.equipment.exnumber %}"  class="btn btn-outline-primary">{{obj.equipment.exnumber| slice:":5"}}</a></td> 
-            {% elif obj.equipment.testingequipment  %}
-            <td> <a href="{% url 'testequipment' obj.equipment.exnumber %}"  class="btn btn-outline-primary">{{obj.equipment.exnumber| slice:":5"}}</a></td> 
-            {% elif obj.equipment.helpingequipment %}
-            <td> <a href="{% url 'helpequipment' obj.equipment.exnumber %}"  class="btn btn-outline-primary">{{obj.equipment.exnumber| slice:":5"}}</a></td>
-            {% else %}
-            <td> {{obj.equipment.exnumber| slice:":5"}}</td>            
+                    <!-- План по ТО-2 -->
+                    <td class="text-center">
+                        <a href="{% url 'serviceplan' obj.pk %}" class="btn btn-outline-primary toir-cell-btn">
+                            СМ
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        Оборудование в графике ТОиР за {{ year }} год не найдено
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Пагинация -->
+        {% if is_paginated %}
+        <div class="d-flex flex-wrap justify-content-center mt-4" style="gap: 8px;">
+            {% if page_obj.has_previous %}
+                <a href="?page=1" class="btn btn-outline-primary toir-page-btn">Начало</a>
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary toir-page-btn">Предыдущая</a>
             {% endif %}
-
-            <td> {{obj.equipment.kategory}}</a></td> 
-
-            {% if obj.equipment.measurequipment %}
-            <td> {{obj.equipment.measurequipment.charakters.name}}</td> 
-            {% elif obj.equipment.testingequipment  %}
-            <td> {{obj.equipment.testingequipment.charakters.name}}</td> 
-            {% elif obj.equipment.helpingequipment %}
-            <td> {{obj.equipment.helpingequipment.charakters.name}}</td>
-            {% else %}
-            <td> </td>            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary toir-page-btn">Следующая</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline-primary toir-page-btn">Последняя</a>
             {% endif %}
-
-            <td> {{obj.year}}</a></td> 
-
-
-
-
-            
-            <td> <a href="{% url 'serviceplan' obj.pk %}"  class="btn btn-outline-primary button type="submit"">СМ</a></td> 
-        </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-</div>
-{#конец основной таблицы#}
-
-{#пагинация#}
-{# стандартная #}
-{% if is_paginated %}
-    {% if page_obj.has_previous %}
-       <a href="?page=1" class="btn btn-outline-primary">Начало</a>
-       <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary">Предыдущая</a>
-  {% endif %}
-    {% if page_obj.has_next %}
-       <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary">Следующая</a>
-       <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline-primary">Последняя</a>
-  {% endif %}
-  {% endif %}
-{#конец пагинации#}
-
-    
+        </div>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}
-
