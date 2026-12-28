@@ -2,32 +2,134 @@
 {% load static %}
 
 {% block title %}
-{{ title }}
+    {{ title }}
 {% endblock %}
-
 
 {% block content %}
+<style>
+    /* Современная закругленная карточка */
+    .reg-clean-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 26px 24px !important;
+        margin-bottom: 30px !important;
+    }
+
+    .back-reg-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
+
+    .back-reg-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Стилизация и скругление полей ввода form.as_p */
+    .reg-clean-card input[type="text"],
+    .reg-clean-card input[type="number"],
+    .reg-clean-card input[type="date"],
+    .reg-clean-card input[type="email"],
+    .reg-clean-card input[type="url"],
+    .reg-clean-card input[type="tel"],
+    .reg-clean-card select,
+    .reg-clean-card textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #ced4da;
+        border-radius: 12px !important;
+        font-size: 15px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        box-sizing: border-box;
+    }
+
+    .reg-clean-card input:focus,
+    .reg-clean-card select:focus,
+    .reg-clean-card textarea:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        outline: none;
+    }
+
+    .reg-clean-card form p {
+        margin-bottom: 16px;
+        text-align: left;
+    }
+
+    .reg-clean-card form label {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    /* Насыщенная ярко-синяя кнопка */
+    .reg-clean-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 220px !important;
+        padding: 12px 32px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 15.5px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        cursor: pointer;
+    }
+
+    @media (hover: hover) {
+        .reg-clean-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .reg-clean-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .reg-clean-card {
+            padding: 18px 14px !important;
+        }
+        .reg-clean-btn {
+            width: 100% !important;
+        }
+    }
+</style>
+
 <div class="col-8">
-      <center>
-              <a href '{% url "equipmentreg" %}' %} <h5>{{ title }}</h5> </a>                               
-      </center>
-        
-      <center> 
-      <br>
-      <form method="post" enctype="multipart/form-data" class="form-register">
-          {% csrf_token %}
-          {{ form.as_p }}
-          <button class="btn btn-outline-primary" type="submit">Записать</button>
-      </form>
-      <br>
-      </center>
+    <div class="reg-clean-card">
+        <!-- Шапка со ссылкой -->
+        <div class="text-center border-bottom pb-3 mb-4">
+            <a href="{% url 'equipmentreg' %}" class="back-reg-link">
+                ← К регистрации ЛО
+            </a>
+            <h4 class="font-weight-bold mb-0">
+                {{ title }}
+            </h4>
+        </div>
+
+        <!-- Форма -->
+        <form method="post" enctype="multipart/form-data" class="form-register">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="text-center mt-4">
+                <button class="reg-clean-btn" type="submit">Записать</button>
+            </div>
+        </form>
+    </div>
 </div>
 {% endblock %}
-
-
-
-
-
-
-
-
