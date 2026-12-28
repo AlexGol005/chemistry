@@ -6,51 +6,142 @@
     {{ title }}
 {% endblock %}
 
-
 {% block content %}
-<div class="col-8">
-    <center><h4>
-        {% if dopin %}
-            <a href="/{{ dopin }}/">
-        {% else %}
-            <a href="/equipment/measureequipment/{{ dop.exnumber }}/">
-        {% endif %}
-        {{ title }}
-            </a>
-    </h4></center>
+<style>
+    /* Современная закругленная карточка */
+    .char-form-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 26px 24px !important;
+        margin-bottom: 30px !important;
+    }
 
+    /* Кнопка перехода к списку добавленных характеристик */
+    .char-list-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 80% !important;
+        max-width: 420px !important;
+        min-height: 44px !important;
+        padding: 10px 20px !important;
+        background-color: #f4f7fb !important;
+        color: #0d6efd !important;
+        font-weight: 600 !important;
+        font-size: 14.5px !important;
+        border: 1px solid rgba(13, 110, 253, 0.2) !important;
+        border-radius: 12px !important;
+        text-decoration: none !important;
+        transition: all 0.15s ease !important;
+        white-space: normal !important;
+        text-align: center !important;
+    }
+
+    @media (hover: hover) {
+        .char-list-btn:hover {
+            background-color: #e7f0ff !important;
+            color: #024bbf !important;
+            transform: translateY(-1px) !important;
+        }
+    }
+
+    /* Информационная плашка */
+    .char-hint-box {
+        background-color: #f8f9fa;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 12px;
+        padding: 10px 16px;
+        font-size: 13.5px;
+        color: #495057;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    /* Закругление полей и кнопки внутри Crispy Form */
+    .char-form-card .form-control,
+    .char-form-card select,
+    .char-form-card input[type="text"],
+    .char-form-card input[type="number"],
+    .char-form-card input[type="date"],
+    .char-form-card textarea {
+        border-radius: 12px !important;
+    }
+
+    .char-form-card form button[type="submit"],
+    .char-form-card form input[type="submit"] {
+        border-radius: 12px !important;
+        padding: 11px 28px !important;
+        font-weight: 600 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .char-form-card {
+            padding: 18px 14px !important;
+        }
+        .char-list-btn {
+            width: 100% !important;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <div class="char-form-card">
+        <!-- Заголовок со ссылкой -->
+        <div class="text-center border-bottom pb-3 mb-3">
+            <h4 class="font-weight-bold mb-1">
+                {% if dopin %}
+                    <a href="/{{ dopin }}/" class="text-primary" style="text-decoration: none;">
+                        {{ title }}
+                    </a>
+                {% elif dop.exnumber %}
+                    <a href="/equipment/measureequipment/{{ dop.exnumber }}/" class="text-primary" style="text-decoration: none;">
+                        {{ title }}
+                    </a>
+                {% else %}
+                    {{ title }}
+                {% endif %}
+            </h4>
+
+            {% if dop %}
+                <div class="text-muted mt-1" style="font-size: 16px;">
+                    {{ dop }}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Кнопка просмотра справочника в зависимости от заголовка -->
         {% if title == 'Добавить госреестр' %}
-            <br>
-            <div style="text-align: center;">
-                <a href="{% url 'measurequipmentcharacterslist' %}"  target="blank" class="btn btn-primary ml-2" style="width: 70%">
+            <div class="text-center my-3">
+                <a href="{% url 'measurequipmentcharacterslist' %}" target="_blank" rel="noopener noreferrer" class="char-list-btn">
                     Смотреть добавленные госреестры
                 </a>
             </div>
         {% elif title == 'Добавить характеристики ИО' %}
-            <br>
-            <center>
-                <a href="{% url 'testingequipmentcharacterslist' %}"  target="blank" class="btn btn-primary ml-2" style="width: 70%">
+            <div class="text-center my-3">
+                <a href="{% url 'testingequipmentcharacterslist' %}" target="_blank" rel="noopener noreferrer" class="char-list-btn">
                     Смотреть добавленные характеристики ИО
                 </a>
-            </center>
+            </div>
         {% elif title == 'Добавить характеристики ВО' %}
-            <br>
-            <center>
-                <a href="{% url 'helpingequipmentcharacterslist' %}"  target="blank" class="btn btn-primary ml-2" style="width: 70%">
+            <div class="text-center my-3">
+                <a href="{% url 'helpingequipmentcharacterslist' %}" target="_blank" rel="noopener noreferrer" class="char-list-btn">
                     Смотреть добавленные характеристики ВО
                 </a>
-            </center>
+            </div>
         {% endif %}
-        <br>
-        <p><i>*Перед регистрацией проверьте, что отсутствуют добавляемые характеристики СИ/ИО/ВО.</i></p>
-        
 
-    <center><h4>{{ dop }}</h4></center>
-    <br><br>
-    <form method="post" class="form-register">
-        {% csrf_token %}
-        {% crispy form %}
-    </form>
-    <br>
+        <!-- Подсказка -->
+        <div class="char-hint-box">
+            <i>*Перед регистрацией проверьте, что отсутствуют добавляемые характеристики СИ/ИО/ВО.</i>
+        </div>
+
+        <!-- Форма Crispy -->
+        <form method="post" class="form-register">
+            {% csrf_token %}
+            {% crispy form %}
+        </form>
+    </div>
 </div>
 {% endblock %}
