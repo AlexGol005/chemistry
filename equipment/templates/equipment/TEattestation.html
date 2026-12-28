@@ -5,119 +5,295 @@
     Аттестация испытательного оборудования
 {% endblock %}
 
-
 {% block content %}
+<style>
+    /* Современные закругленные карточки */
+    .att-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 22px !important;
+    }
+
+    /* Бейдж межаттестационного интервала */
+    .att-interval-badge {
+        display: inline-block;
+        background-color: #f8f9fa;
+        color: #495057;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 20px;
+        padding: 5px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        margin-top: 6px;
+    }
+
+    /* Плашки с планируемыми датами */
+    .att-dates-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin: 16px 0;
+    }
+
+    .att-date-pill {
+        background-color: #eef4ff;
+        color: #024bbf;
+        border: 1px solid rgba(13, 110, 253, 0.15);
+        border-radius: 12px;
+        padding: 10px 18px;
+        font-size: 14.5px;
+        font-weight: 600;
+    }
+
+    /* Блок комментария ответственного за поверку */
+    .att-comment-box {
+        background-color: #fff5f5;
+        border: 1px solid rgba(220, 53, 69, 0.2);
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin: 16px 0;
+        text-align: center;
+        color: #b02a37;
+    }
+
+    /* Насыщенная синяя кнопка */
+    .att-add-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 260px !important;
+        max-width: 100% !important;
+        min-height: 46px !important;
+        padding: 11px 26px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 15px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+    }
+
+    @media (hover: hover) {
+        .att-add-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .att-add-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Таблица аттестаций */
+    .att-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
+
+    .att-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .att-table td {
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    /* Компактные скругленные кнопки внутри ячеек */
+    .att-mini-btn {
+        border-radius: 10px !important;
+        padding: 5px 12px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        margin: 0 !important;
+    }
+
+    /* Закругление полей Crispy Form */
+    .att-card .form-control,
+    .att-card select,
+    .att-card input[type="text"],
+    .att-card textarea {
+        border-radius: 12px !important;
+    }
+
+    .att-card form button[type="submit"],
+    .att-card form input[type="submit"] {
+        border-radius: 12px !important;
+        padding: 10px 26px !important;
+        font-weight: 600 !important;
+    }
+
+    /* Примечание о метрологическом обеспечении */
+    .att-metro-note {
+        background-color: #f8f9fa;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 14px;
+        padding: 16px 18px;
+        text-align: center;
+        color: #212529;
+    }
+
+    @media screen and (max-width: 576px) {
+        .att-card {
+            padding: 16px 12px !important;
+        }
+        .att-add-btn {
+            width: 100% !important;
+        }
+    }
+</style>
+
 <div class="col-12">
-    <center><h5>История аттестаций:
-    <a href="/equipment/testequipment/{{ title.exnumber }}/">
-        {{title.testingequipment.charakters.name}}, заводской № {{title.lot}}, внутренний № {{ title.exnumber|slice:":5" }} </a> 
-     </h5></center>
-     <br>
- 
-    <center><h6> Межаттестационный интервал {{ calinterval }} мес. </h6></center>
- 
-    {% if dateorder %}
-    <div style="text-align: center; margin-top: 20px; margin-bottom: 15px"><h5> Планируемая дата отправки на аттестацию: {{ dateorder|date:"m.Y"|default_if_none:" " }} </h5></div>
-    {% endif %}
-    {% if dateordernew %}
-    <div style="text-align: center; margin-top: 20px; margin-bottom: 15px"><h5> Планируемая дата заказа замены: {{ dateordernew|date:"m.Y"|default_if_none:" " }} </h5></div>
-    {% endif %}
- 
-    {#таблица для вывода комментария#}
-    {% if comment != '' %}
-    <table class="table table-bordered">
-    <td colspan="6">
-    <div class="TransactionAmount Badresult">
-    <b>Комментарий ответственного за поверку: {{ comment }}</b>
-    </div>
-    </td>
-    </table>
-    {%  endif %}
-    {#конец таблицы для вывода комментария#}
-    <div style="text-align: center; margin-top: 20px">
-            <a href="/equipment/testingequipment/attestationreg/{{ strreg }}/"  class="btn btn-primary mt-2 mr-2 ml-2 mb-2">
-     Внести запись об аттестации</a>
-    </div>
-    
-     <center><h5>История аттестаций</h5></center>
-    
-    {#таблица для вывода поверки#}
-    <div style="text-align: center; margin-top: 20px">
-    <table class="table table-bordered mt-2">
-        <thead>
-            <tr>
-                <th>Аттестация от</th>
-                <th> Аттестация до </th>
-                <th> Ссылка на скан документа</th>
-                <th> Место аттестации </th>
-                <th> Организация поверитель </th>
-                <th> Результат </th>
-                <th> Стоимость, <br> руб </th>
-                <th> Документ </th>
-                <th> Дополнительная информация </th>
-                {% if USER_HAVE_RIGHTS  %}
-                    <th>Ред.</th>
-                    <th>удалить</th>
-                {% endif %}
-             </tr>
-        </thead>
-        <tbody>
-        {% for obj in note %}
-                <tr>
-             <td> {{ obj.date|date:"d.m.y"|default:" " }}{{ obj.year|default:" "}} </td>
-              <td> {{ obj.datedead|date:"d.m.y"|default:" " }}</td>
-             <td>
-             {% if obj.arshin  %}
-                  <a href="{{ obj.arshin }}"  target="blank" >
-                 Аршин
-                      </a>
-                 {% endif %}
-             </td>
-            <td> {{ obj.place }}</td>
-             <td> {{ obj.verificator.companyName }}</td>
-            <td> {{ obj.statusver|default:" " }}</td>
-             <td>{{ obj.price|default:" "  }}</td>
-             <td>
-                {% if obj.img %}
-            <a href="{{ obj.arshin}}"  target="blank" >
-                 {{ obj.certnumber|default:" "}}
-                      </a>
-                {% endif %}
-            {{ obj.certnumber|default:" "}}
-            </td>
-             <td> {{ obj.extra|default:" " }}</td>
-            {% if USER_HAVE_RIGHTS  %}  
-            <td> <a href="{% url 'attestationupdate' obj.pk %}"  class="btn btn-outline-primary mt-3">ред</a></td> 
-            <td> <a href="{% url 'attestationdelete' obj.pk %}"  class="btn btn-outline-primary mt-3">удал</a></td> 
-            {% else %}
-            <th> </th>
-            <th> </th>
+    <!-- Карточка 1: Шапка прибора, интервал, планируемые даты и кнопка внесения записи -->
+    <div class="att-card text-center">
+        <h4 class="font-weight-bold mb-1">
+            История аттестаций: 
+            <a href="/equipment/testequipment/{{ title.exnumber }}/" class="text-primary" style="text-decoration: none;">
+                {{ title.testingequipment.charakters.name }}, заводской № {{ title.lot }}, внутренний № {{ title.exnumber|slice:":5" }}
+            </a>
+        </h4>
+
+        <div>
+            <span class="att-interval-badge">
+                Межаттестационный интервал: {{ calinterval }} мес.
+            </span>
+        </div>
+
+        {% if dateorder or dateordernew %}
+        <div class="att-dates-row">
+            {% if dateorder %}
+                <div class="att-date-pill">
+                    Планируемая дата отправки на аттестацию: <b>{{ dateorder|date:"m.Y"|default_if_none:" " }}</b>
+                </div>
             {% endif %}
-        </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+            {% if dateordernew %}
+                <div class="att-date-pill">
+                    Планируемая дата заказа замены: <b>{{ dateordernew|date:"m.Y"|default_if_none:" " }}</b>
+                </div>
+            {% endif %}
         </div>
-    {#конец таблицы для вывода поверки#}
-    
-    {#форма для комментария#}
-        <div style="text-align: center; margin-top: 20px">
-    <form method="post" enctype="multipart/form-data" class="form-register">
-        <form method="post" class="form-register">
-        {% csrf_token %}
-        {% crispy form %}
-    </form>
-    </form>
-    {#конец формы для комментария#}
-    <div style="text-align: center; margin-top: 20px">
-  <h6> Примечание о метрологическом обеспечении прибора (телефоны поверителей и так далее)</h6>
+        {% endif %}
+
+        {% if comment != '' %}
+        <div class="att-comment-box">
+            <div class="TransactionAmount Badresult font-weight-bold">
+                Комментарий ответственного за поверку: {{ comment }}
+            </div>
         </div>
-    <div style="text-align: center; margin-top: 10px">
-    <table class="table table-bordered mt-2">
-        <tr></tr> <td>
-        {{ title.notemetrology|default_if_none:' '}}
-    </tr>   </td> </table>
+        {% endif %}
+
+        <div class="mt-3">
+            <a href="/equipment/testingequipment/attestationreg/{{ strreg }}/" class="att-add-btn">
+                Внести запись об аттестации
+            </a>
         </div>
- <br>  
-</div>
+    </div>
+
+    <!-- Карточка 2: Таблица истории аттестаций -->
+    <div class="att-card">
+        <h5 class="font-weight-bold text-center mb-3">История аттестаций</h5>
+
+        <table class="table table-bordered att-table">
+            <thead>
+                <tr>
+                    <th>Аттестация от</th>
+                    <th>Аттестация до</th>
+                    <th>Ссылка на скан документа</th>
+                    <th>Место аттестации</th>
+                    <th>Организация-поверитель</th>
+                    <th>Результат</th>
+                    <th>Стоимость,<br>руб</th>
+                    <th>Документ</th>
+                    <th>Дополнительная информация</th>
+                    {% if USER_HAVE_RIGHTS %}
+                        <th>Ред.</th>
+                        <th>Удалить</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in note %}
+                <tr>
+                    <td>{{ obj.date|date:"d.m.y"|default:" " }}{{ obj.year|default:" " }}</td>
+                    <td><b>{{ obj.datedead|date:"d.m.y"|default:" " }}</b></td>
+                    <td>
+                        {% if obj.arshin %}
+                            <a href="{{ obj.arshin }}" target="_blank" rel="noopener noreferrer" class="font-weight-bold">
+                                Аршин
+                            </a>
+                        {% endif %}
+                    </td>
+                    <td>{{ obj.place }}</td>
+                    <td>{{ obj.verificator.companyName }}</td>
+                    <td>{{ obj.statusver|default:" " }}</td>
+                    <td>{{ obj.price|default:" " }}</td>
+                    <td>
+                        {% if obj.img %}
+                            <a href="{{ obj.arshin }}" target="_blank" rel="noopener noreferrer" class="font-weight-bold">
+                                {{ obj.certnumber|default:" " }}
+                            </a>
+                        {% else %}
+                            {{ obj.certnumber|default:" " }}
+                        {% endif %}
+                    </td>
+                    <td>{{ obj.extra|default:" " }}</td>
+
+                    {% if USER_HAVE_RIGHTS %}
+                        <td>
+                            <a href="{% url 'attestationupdate' obj.pk %}" class="btn btn-outline-primary att-mini-btn">
+                                ред
+                            </a>
+                        </td>
+                        <td>
+                            <a href="{% url 'attestationdelete' obj.pk %}" class="btn btn-outline-danger att-mini-btn">
+                                удал
+                            </a>
+                        </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if USER_HAVE_RIGHTS %}11{% else %}9{% endif %}" class="text-center text-muted py-4">
+                        Записей об аттестации пока нет
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Карточка 3: Форма комментария и примечание о метрологическом обеспечении -->
+    <div class="att-card mb-5">
+        <h5 class="font-weight-bold text-center mb-3">Оставить комментарий</h5>
+        <form method="post" enctype="multipart/form-data" class="form-register mb-4">
+            {% csrf_token %}
+            {% crispy form %}
+        </form>
+
+        <div class="border-top pt-3">
+            <h6 class="font-weight-bold text-center mb-2">
+                Примечание о метрологическом обеспечении прибора (телефоны поверителей и так далее)
+            </h6>
+            <div class="att-metro-note">
+{{ title.notemetrology|default_if_none:'Примечание не заполнено' }}
+
+
+
+
 {% endblock %}
