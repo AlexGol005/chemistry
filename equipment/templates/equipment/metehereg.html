@@ -1,40 +1,168 @@
 {% extends 'main/base.html' %}
 
-
 {% block title %}
-   Регистрация 
+    {{ title|default:"Регистрация" }}
 {% endblock %}
 
-
 {% block content %}
-<div class="col-8">
-    <center>
-    {% if dopin %}
-    <h4><a href="/{{ dopin }}">{{ title }}</a></h4>
-    {% elif not dopin %}
-    <h4>{{ title }}</h4>
-    {% else %}
-    <h4><a href="/equipment/measureequipment/{{ dop.exnumber }}/">{{ title }}</a></h4>
-    {% endif %}
-    </center>
-    
-      <center><h4>{{ dop.exnumber |slice:":5"}}</h4>
-      <br><br>
-      <form method="post" enctype="multipart/form-data" class="form-register">
-          {% csrf_token %}
-          {{ form.as_p }}
-          <button class="btn btn-outline-primary" type="submit">Записать</button>
-      </form>
-      <br>
-      </center>
+<style>
+    /* Современные закругленные карточки */
+    .reg-step-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 26px 24px !important;
+        margin-bottom: 22px !important;
+    }
 
-      <center><h5>Госреестры и описания типов: смотреть и добавить</h5></center>
-    <center>
-        <a href="{% url 'measurequipmentcharacterslist' %}" target="blank" class="btn btn-primary mr-2 ml-2 mt-4" style="width: 30%">Госреестры</a>
-        <a href="{% url 'testingequipmentcharacterslist' %}" class="btn btn-primary mr-2 ml-2 mt-4" style="width: 30%">Описания ИО</a>
-        <a href="{% url 'helpingequipmentcharacterslist' %}" class="btn btn-primary  mr-2 ml-2 mt-4" style="width: 30%">Описания ВО</a>
-    </center>
-    <br>
-  
+    /* Поля ввода form.as_p */
+    .reg-step-card input[type="text"],
+    .reg-step-card input[type="number"],
+    .reg-step-card input[type="date"],
+    .reg-step-card input[type="email"],
+    .reg-step-card input[type="url"],
+    .reg-step-card select,
+    .reg-step-card textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #ced4da;
+        border-radius: 12px !important;
+        font-size: 15px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        box-sizing: border-box;
+    }
+
+    .reg-step-card input:focus,
+    .reg-step-card select:focus,
+    .reg-step-card textarea:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        outline: none;
+    }
+
+    .reg-step-card form p {
+        margin-bottom: 14px;
+        text-align: left;
+    }
+
+    .reg-step-card form label {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 5px;
+        display: block;
+    }
+
+    /* Насыщенные ярко-синие закругленные кнопки */
+    .reg-step-btn {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 11px 22px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 14.5px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+        text-align: center !important;
+        line-height: 1.3 !important;
+        cursor: pointer;
+    }
+
+    @media (hover: hover) {
+        .reg-step-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .reg-step-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Сетка из 3 кнопок справочников */
+    .reg-step-grid-3 {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .reg-step-grid-3 .reg-step-btn {
+        flex: 1 1 150px;
+    }
+
+    @media screen and (max-width: 576px) {
+        .reg-step-card {
+            padding: 18px 14px !important;
+        }
+        .reg-step-submit {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <!-- Карточка 1: Заголовок и форма -->
+    <div class="reg-step-card">
+        <div class="text-center border-bottom pb-3 mb-4">
+            <h4 class="font-weight-bold mb-1">
+                {% if dopin %}
+                    <a href="/{{ dopin }}" class="text-primary" style="text-decoration: none;">
+                        {{ title }}
+                    </a>
+                {% elif not dopin %}
+                    {{ title }}
+                {% else %}
+                    <a href="/equipment/measureequipment/{{ dop.exnumber }}/" class="text-primary" style="text-decoration: none;">
+                        {{ title }}
+                    </a>
+                {% endif %}
+            </h4>
+
+            {% if dop.exnumber %}
+                <span class="badge badge-light text-muted px-3 py-1 mt-1" style="border-radius: 10px; font-size: 14px;">
+                    {{ dop.exnumber|slice:":5" }}
+                </span>
+            {% endif %}
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="form-register">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="text-center mt-4">
+                <button class="reg-step-btn reg-step-submit mx-auto" style="min-width: 220px;" type="submit">
+                    Записать
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Карточка 2: Справочники госреестров и описаний типов -->
+    <div class="reg-step-card mb-5">
+        <h5 class="font-weight-bold text-center mb-0" style="font-size: 1.05rem;">
+            Госреестры и описания типов: смотреть и добавить
+        </h5>
+
+        <div class="reg-step-grid-3">
+            <a href="{% url 'measurequipmentcharacterslist' %}" target="_blank" rel="noopener noreferrer" class="reg-step-btn">
+                Госреестры
+            </a>
+            <a href="{% url 'testingequipmentcharacterslist' %}" target="_blank" rel="noopener noreferrer" class="reg-step-btn">
+                Описания ИО
+            </a>
+            <a href="{% url 'helpingequipmentcharacterslist' %}" target="_blank" rel="noopener noreferrer" class="reg-step-btn">
+                Описания ВО
+            </a>
+        </div>
+    </div>
 </div>
 {% endblock %}
