@@ -2,126 +2,289 @@
 {% load crispy_forms_filters %}
 {% load crispy_forms_tags %}
 
-{#название страницы#}
-{#стандартная#}
 {% block title %}
-    ЛО
+    ЛО — Все приборы
 {% endblock %}
-{#конец названия страницы#}
 
 {% block content %}
+<style>
+    /* Современные закругленные карточки */
+    .eq-list-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 22px !important;
+    }
+
+    .back-eq-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
+
+    .back-eq-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Закругление полей и кнопки поиска Crispy */
+    .eq-search-box .form-control,
+    .eq-search-box select,
+    .eq-search-box input[type="text"] {
+        border-radius: 12px !important;
+    }
+
+    .eq-search-box button[type="submit"],
+    .eq-search-box input[type="submit"] {
+        border-radius: 12px !important;
+        padding: 9px 22px !important;
+        font-weight: 600 !important;
+    }
+
+    /* Насыщенная синяя кнопка добавления ЛО */
+    .eq-add-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 240px !important;
+        max-width: 100% !important;
+        min-height: 46px !important;
+        padding: 11px 26px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 15px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+    }
+
+    @media (hover: hover) {
+        .eq-add-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .eq-add-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Таблица приборов */
+    .eq-main-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
+
+    .eq-main-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .eq-main-table td {
+        vertical-align: middle !important;
+    }
+
+    /* Компактные скругленные кнопки внутри ячеек */
+    .eq-cell-btn {
+        border-radius: 10px !important;
+        padding: 5px 12px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        margin: 0 !important;
+        white-space: normal !important;
+        line-height: 1.25 !important;
+    }
+
+    /* Кнопки пагинации */
+    .eq-page-btn {
+        border-radius: 10px !important;
+        padding: 8px 18px !important;
+        font-weight: 500 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .eq-list-card {
+            padding: 16px 12px !important;
+        }
+        .eq-add-btn {
+            width: 100% !important;
+        }
+    }
+</style>
+
 <div class="col-12">
+    <!-- Карточка 1: Заголовок, поиск и кнопка добавления -->
+    <div class="eq-list-card">
+        <div class="text-center border-bottom pb-3 mb-3">
+            <a href="{% url 'eq' %}" class="back-eq-link">
+                ← Инфраструктура лаборатории
+            </a>
+            <h4 class="font-weight-bold mb-0">
+                Лабораторное оборудование — все приборы
+            </h4>
+        </div>
 
-    {#стандартная#}
-    <center><a href='{% url "eq" %}'><h4> Лабораторное оборудование - все приборы</h4></a></center>
-    <br>
-    {#конец заголовка #}
- <center>
-{#форма для поиска по полям #}
-    <br><br>
-    <center>
-        <form action="/equipment/equipmentallsearres/" method="GET">
-            {% csrf_token %}
-            {% crispy form %}
-        </form>
-</center>
-{#конец формы для поиска#}
-   {% if USER_HAVE_RIGHTS %}  
- <center><a href="{% url 'equipmentreg' %}" class="btn btn-primary mr-2 ml-2" style="width: 30%">Добавить новое ЛО</a></center>
-     <br> <br>
-     {% endif %}
-     
+        <!-- Форма поиска -->
+        <div class="eq-search-box mb-3">
+            <form action="/equipment/equipmentallsearres/" method="GET">
+                {% csrf_token %}
+                {% crispy form %}
+            </form>
+        </div>
 
-    
-    {#основная таблица#}
-    <center>
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>Внут.№</th>
-                <th> Заводской № </th>
-                <th> Категория </th>
-                <th> Название </th>
-                <th> Статус </th>
-                {% if USER_HAVE_RIGHTS %} 
-                <th> Редактировать </th>
-                <th> Удалить </th>
-                <th> Поменять категорию и/или характеристики </th>
-                <th> Характеристики СИ/ИО/ВО добавить</th>
-                {% endif %}
-             </tr>
-        </thead>
-        <tbody>
-        {% for obj in objects %}
-        <tr>
-            {% if obj.measurequipment %}
-            <td> <a href="{% url 'measureequipment' obj.exnumber %}"  class="btn btn-outline-primary">{{obj.exnumber| slice:":5"}}</a></td> 
-            {% elif obj.testingequipment  %}
-            <td> <a href="{% url 'testequipment' obj.exnumber %}"  class="btn btn-outline-primary">{{obj.exnumber| slice:":5"}}</a></td> 
-            {% elif obj.helpingequipment %}
-            <td> <a href="{% url 'helpequipment' obj.exnumber %}"  class="btn btn-outline-primary">{{obj.exnumber| slice:":5"}}</a></td>
-            {% else %}
-            <td> {{obj.exnumber| slice:":5"}}</td>            
+        <!-- Кнопка добавления -->
+        {% if USER_HAVE_RIGHTS %}
+        <div class="text-center pt-2">
+            <a href="{% url 'equipmentreg' %}" class="eq-add-btn">
+                Добавить новое ЛО
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    <!-- Карточка 2: Основная таблица и пагинация -->
+    <div class="eq-list-card mb-5">
+        <table class="table table-bordered eq-main-table">
+            <thead>
+                <tr>
+                    <th>Внут. №</th>
+                    <th>Заводской №</th>
+                    <th>Категория</th>
+                    <th>Название</th>
+                    <th>Статус</th>
+                    {% if USER_HAVE_RIGHTS %}
+                        <th>Редактировать</th>
+                        <th>Удалить</th>
+                        <th>Поменять категорию и/или характеристики</th>
+                        <th>Характеристики СИ/ИО/ВО добавить</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for obj in objects %}
+                <tr>
+                    <!-- Внутренний номер -->
+                    <td class="text-center">
+                        {% if obj.measurequipment %}
+                            <a href="{% url 'measureequipment' obj.exnumber %}" class="btn btn-outline-primary eq-cell-btn font-weight-bold">
+                                {{ obj.exnumber|slice:":5" }}
+                            </a>
+                        {% elif obj.testingequipment %}
+                            <a href="{% url 'testequipment' obj.exnumber %}" class="btn btn-outline-primary eq-cell-btn font-weight-bold">
+                                {{ obj.exnumber|slice:":5" }}
+                            </a>
+                        {% elif obj.helpingequipment %}
+                            <a href="{% url 'helpequipment' obj.exnumber %}" class="btn btn-outline-primary eq-cell-btn font-weight-bold">
+                                {{ obj.exnumber|slice:":5" }}
+                            </a>
+                        {% else %}
+                            <b>{{ obj.exnumber|slice:":5" }}</b>
+                        {% endif %}
+                    </td>
+
+                    <!-- Заводской номер и категория -->
+                    <td class="text-center">{{ obj.lot }}</td>
+                    <td class="text-center">{{ obj.kategory }}</td>
+
+                    <!-- Название и тип -->
+                    <td>
+                        {% if obj.measurequipment %}
+                            {{ obj.measurequipment.charakters.name|default_if_none:'' }} {{ obj.measurequipment.charakters.typename|default_if_none:'' }}
+                        {% elif obj.testingequipment %}
+                            {{ obj.testingequipment.charakters.name|default_if_none:'' }} {{ obj.testingequipment.charakters.typename|default_if_none:'' }}
+                        {% elif obj.helpingequipment %}
+                            {{ obj.helpingequipment.charakters.name|default_if_none:'' }} {{ obj.helpingequipment.charakters.typename|default_if_none:'' }}
+                        {% endif %}
+                    </td>
+
+                    <!-- Статус -->
+                    <td class="text-center">{{ obj.get_status_display }}</td>
+
+                    <!-- Действия для пользователей с правами -->
+                    {% if USER_HAVE_RIGHTS %}
+                        <td class="text-center">
+                            <a href="/equipment/equipmentind/{{ obj.exnumber }}/individuality/" class="btn btn-outline-primary eq-cell-btn">
+                                ред
+                            </a>
+                        </td>
+                        <td class="text-center">
+                            <a href="{% url 'equipmentdelete' obj.pk %}" class="btn btn-outline-danger eq-cell-btn">
+                                удалить
+                            </a>
+                        </td>
+                        <td class="text-center">
+                            <a href="{% url 'equipmentkategoryupdate' obj.pk %}" class="btn btn-outline-primary eq-cell-btn">
+                                менять
+                            </a>
+                        </td>
+                        <td class="text-center">
+                            {% if obj.measurequipment %}
+                                <a href="{% url 'measureequipment' obj.exnumber %}" class="btn btn-outline-success eq-cell-btn">
+                                    добавлены, см. СИ
+                                </a>
+                            {% elif obj.testingequipment %}
+                                <a href="{% url 'testequipment' obj.exnumber %}" class="btn btn-outline-success eq-cell-btn">
+                                    добавлены, см. ИО
+                                </a>
+                            {% elif obj.helpingequipment %}
+                                <a href="{% url 'helpequipment' obj.exnumber %}" class="btn btn-outline-success eq-cell-btn">
+                                    добавлены, см. ВО
+                                </a>
+                            {% elif not obj.measurequipment_set.all and not obj.testingequipment_set.all and not obj.helpingequipment_set.all and obj.kategory == 'СИ' %}
+                                <a href="/equipment/measureequipmentreg/{{ obj.exnumber }}/" class="btn btn-outline-primary eq-cell-btn">
+                                    Добавить характеристики СИ
+                                </a>
+                            {% elif not obj.measurequipment and not obj.testingequipment and not obj.helpingequipment and obj.kategory == 'ИО' %}
+                                <a href="/equipment/testequipmentreg/{{ obj.exnumber }}/" class="btn btn-outline-primary eq-cell-btn">
+                                    Добавить характеристики ИО
+                                </a>
+                            {% elif not obj.measurequipment and not obj.testingequipment and not obj.helpingequipment and obj.kategory == 'ВО' %}
+                                <a href="/equipment/helpequipmentreg/{{ obj.exnumber }}/" class="btn btn-outline-primary eq-cell-btn">
+                                    Добавить характеристики ВО
+                                </a>
+                            {% else %}
+                                ---
+                            {% endif %}
+                        </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if USER_HAVE_RIGHTS %}9{% else %}5{% endif %}" class="text-center text-muted py-4">
+                        Приборы не найдены
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Пагинация -->
+        {% if is_paginated %}
+        <div class="d-flex flex-wrap justify-content-center mt-4" style="gap: 8px;">
+            {% if page_obj.has_previous %}
+                <a href="?page=1" class="btn btn-outline-primary eq-page-btn">Начало</a>
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary eq-page-btn">Предыдущая</a>
             {% endif %}
-            <td> {{ obj.lot }}</td>
-            <td> {{ obj.kategory }}</td>
-            
-            {% if obj.measurequipment %}
-             <td> {{ obj.measurequipment.charakters.name|default_if_none:'' }}  {{ obj.measurequipment.charakters.typename|default_if_none:'' }} </td>
-            {% elif obj.testingequipment  %}
-             <td> {{ obj.testingequipment.charakters.name|default_if_none:'' }}  {{ obj.testingequipment.charakters.typename|default_if_none:'' }}</td>
-            {% elif obj.helpingequipment %}
-             <td> {{ obj.helpingequipment.charakters.name|default_if_none:'' }}  {{ obj.helpingequipment.charakters.typename|default_if_none:'' }} </td>    
-            {% else %}
-            <td> </td>
-           {% endif %}
-            
-            <td> {{ obj.get_status_display }}</td>
-            
-            {% if USER_HAVE_RIGHTS %} 
-            <td><a href="/equipment/equipmentind/{{ obj.exnumber }}/individuality/"  class="btn btn-outline-primary mt-3">ред</a></td>  
-            <td><a href="{% url 'equipmentdelete' obj.pk %}"  class="btn btn-outline-primary mt-3">удалить</a></td>
-            <td><a href="{% url 'equipmentkategoryupdate' obj.pk %}"  class="btn btn-outline-primary mt-3">менять</a></td>
-
-
-            
-            {% if obj.measurequipment %}
-            <td> <a href="{% url 'measureequipment' obj.exnumber %}"  class="btn btn-outline-primary">добавлены, см. СИ</a></td> 
-            {% elif obj.testingequipment  %}
-            <td> <a href="{% url 'testequipment' obj.exnumber %}"  class="btn btn-outline-primary">добавлены, см. ИО</a></td> 
-            {% elif obj.helpingequipment %}
-            <td> <a href="{% url 'helpequipment' obj.exnumber %}"  class="btn btn-outline-primary">добавлены, см. ВО</a></td>
-            {% elif obj.testingequipment  %}
-            {% elif not obj.measurequipment_set.all and not obj.testingequipment_set.all and not  obj.helpingequipment_set.all and obj.kategory == 'СИ' %}
-            <td><a href="/equipment/measureequipmentreg/{{obj.exnumber}}/" class="btn btn-outline-primary">Добавить характеристики СИ</a> </td> 
-            {% elif not obj.measurequipment and not obj.testingequipment and not  obj.helpingequipment and obj.kategory == 'ИО' %}
-            <td><a href="/equipment/testequipmentreg/{{obj.exnumber}}/" class="btn btn-outline-primary">Добавить характеристики ИО</a> </td> 
-            {% elif not obj.measurequipment and not obj.testingequipment and not  obj.helpingequipment and obj.kategory == 'ВО' %}
-            <td><a href="/equipment/helpequipmentreg/{{obj.exnumber}}/" class="btn btn-outline-primary">Добавить характеристики ВО</a> </td>  
-            {% else %}
-            <td> --- </td>       
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary eq-page-btn">Следующая</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline-primary eq-page-btn">Последняя</a>
             {% endif %}
-        </tr>
-             {% endif %}
-        {% endfor %}
-           
-        </tbody>
-    </table>
-    </center>
-    {#конец основной таблицы#}
-    
-    {#пагинация#}
-    {# стандартная #}
-    {% if is_paginated %}
-        {% if page_obj.has_previous %}
-           <a href="?page=1" class="btn btn-outline-primary">Начало</a>
-           <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-primary">Предыдущая</a>
-      {% endif %}
-        {% if page_obj.has_next %}
-           <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-primary">Следующая</a>
-           <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline-primary">Последняя</a>
-      {% endif %}
-      {% endif %}
-    {#конец пагинации#}
+        </div>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}
