@@ -6,14 +6,23 @@
 
 {% block content %}
 <style>
-    /* Контейнер профиля */
+    /* Современные закругленные карточки */
+    .lk-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 20px !important;
+        width: 100% !important;
+    }
+
+    /* Контейнер профиля внутри карточки */
     div.lk-profile-box {
         display: flex !important;
         flex-direction: row !important;
         align-items: flex-start !important;
         justify-content: flex-start !important;
-        padding: 20px 0 !important;
-        border-bottom: 1px solid #dee2e6 !important;
         width: 100% !important;
     }
 
@@ -33,7 +42,8 @@
         max-width: 140px !important;
         max-height: 140px !important;
         object-fit: cover !important;
-        border-radius: 10px !important;
+        border-radius: 16px !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08) !important;
         margin: 0 !important;
         display: block !important;
     }
@@ -43,8 +53,8 @@
         flex: 1 !important;
         min-width: 0 !important;
         text-align: left !important;
-        font-size: 14px !important;
-        line-height: 1.5 !important;
+        font-size: 14.5px !important;
+        line-height: 1.55 !important;
         color: #495057 !important;
     }
 
@@ -58,26 +68,93 @@
         flex-wrap: wrap !important;
         justify-content: center !important;
         gap: 12px !important;
-        margin-top: 25px !important;
+        margin-top: 20px !important;
     }
 
+    /* Современные ярко-синие закругленные кнопки */
     .lk-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
         width: 260px !important;
         max-width: 100% !important;
+        min-height: 46px !important;
         text-align: center !important;
         white-space: normal !important;
         margin: 0 !important;
+        padding: 10px 18px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 14.5px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        cursor: pointer !important;
+    }
+
+    @media (hover: hover) {
+        .lk-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .lk-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Закругление полей ввода формы */
+    .lk-card input[type="text"],
+    .lk-card input[type="email"],
+    .lk-card input[type="tel"],
+    .lk-card input[type="password"],
+    .lk-card select,
+    .lk-card textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #ced4da;
+        border-radius: 12px !important;
+        font-size: 14.5px;
+        box-sizing: border-box;
+    }
+
+    .lk-card input:focus,
+    .lk-card select:focus,
+    .lk-card textarea:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        outline: none;
+    }
+
+    .lk-card form p {
+        margin-bottom: 14px;
+    }
+
+    .lk-card form label {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 5px;
+        display: block;
     }
 
     /* Адаптив для телефонов (меньше 650px) */
     @media screen and (max-width: 650px) {
+        .lk-card {
+            padding: 18px 16px !important;
+        }
         div.lk-profile-box {
             flex-direction: column !important;
             align-items: center !important;
         }
         div.lk-profile-box div.lk-avatar-wrap {
             margin-right: 0 !important;
-            margin-bottom: 15px !important;
+            margin-bottom: 16px !important;
         }
         div.lk-profile-box div.lk-info {
             width: 100% !important;
@@ -90,53 +167,64 @@
 </style>
 
 <div class="col-12">
-    <h2 class="mb-3">Кабинет пользователя - управление Лабораторией</h2>
-    
-    <button type="button" class="btn btn-primary mb-2" onclick="window.open('{% url 'manual' %}', '_blank', 'noopener,noreferrer')">
-        Пошаговая инструкция
-    </button>
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center mb-4" style="gap: 12px;">
+        <h2 class="mb-0 font-weight-bold">Кабинет пользователя — управление Лабораторией</h2>
+        
+        <button type="button" class="lk-btn" style="width: auto !important; min-width: 220px;" onclick="window.open('{% url 'manual' %}', '_blank', 'noopener,noreferrer')">
+            Пошаговая инструкция
+        </button>
+    </div>
 
-    <!-- Блок профиля с жесткой оберткой для аватарки -->
-    <div class="lk-profile-box">
-        <div class="lk-avatar-wrap">
-            <img class="lk-avatar" src="{{ user.profile.img.url }}" alt="Аватар">
+    <!-- Карточка 1: Профиль с жесткой оберткой для аватарки -->
+    <div class="lk-card">
+        <div class="lk-profile-box">
+            <div class="lk-avatar-wrap">
+                <img class="lk-avatar" src="{{ user.profile.img.url }}" alt="Аватар">
+            </div>
+                 
+            <div class="lk-info">
+                <p><b>ID организации:</b> 15{{ company.pk }}</p>
+                <p><b>Название организации:</b> {{ company.name }}</p>
+                <hr style="margin: 12px 0; border-color: #edf2f7;">
+                <p style="color: #1a202c; font-size: 15px;"><b>Данные учетной записи</b></p>
+                <p><b>Логин:</b> {{ user.username }}</p>
+                <p><b>ФИО:</b> {{ user.profile.name }}</p>
+                <p><b>Должность:</b> {{ user.profile.userposition }}</p>
+                <p><b>Права пользователя:</b> {{ user_group }}</p>
+                {% if user.profile.main_user %}
+                <p style="margin-top: 10px;">
+                    <span style="background: #eef4ff; color: #024bbf; padding: 4px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 700;">
+                        ГЛАВНЫЙ ПОЛЬЗОВАТЕЛЬ
+                    </span>
+                </p>
+                {% endif %}
+            </div>
         </div>
-             
-        <div class="lk-info">
-            <p><b>ID организации:</b> 15{{ company.pk }}</p>
-            <p><b>Название организации:</b> {{ company.name }}</p>
-            <hr style="margin: 10px 0;">
-            <p><b>Данные учетной записи</b></p>
-            <p><b>Логин:</b> {{ user.username }}</p>
-            <p><b>ФИО:</b> {{ user.profile.name }}</p>
-            <p><b>Должность:</b> {{ user.profile.userposition }}</p>
-            <p><b>Права пользователя:</b> {{ user_group }}</p>
-            {% if user.profile.main_user %}
-            <p style="color: #000; margin-top: 8px;"><b>ГЛАВНЫЙ ПОЛЬЗОВАТЕЛЬ</b></p>
-            {% endif %}
+
+        <!-- Кнопки управления внутри карточки -->
+        {% if USER_HAVE_RIGHTS %}
+        <div class="lk-buttons-grid pt-3 border-top" style="border-color: #edf2f7 !important;">
+            <a href="{% url 'companyprofile' %}" target="_blank" rel="noopener noreferrer" class="lk-btn">Профиль организации</a>
+            <a href="{% url 'employees' %}" target="_blank" rel="noopener noreferrer" class="lk-btn">Сотрудники</a>
+            <a href="{% url 'rooms' %}" target="_blank" rel="noopener noreferrer" class="lk-btn">Помещения</a>
+            <a href="{% url 'agreementcompanylist' %}" target="_blank" rel="noopener noreferrer" class="lk-btn">Договоры с поверителями</a>
+        </div>
+        {% endif %}
+
+        <!-- Кнопка Оплата -->
+        <div class="lk-buttons-grid" style="margin-top: 12px !important;">
+            <a href="{% url 'balancechange' %}" class="lk-btn">Оплата</a>
         </div>
     </div>
 
-    <!-- Кнопки управления -->
-    {% if USER_HAVE_RIGHTS %}
-    <div class="lk-buttons-grid">
-        <a href="{% url 'companyprofile' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary lk-btn">Профиль организации</a>
-        <a href="{% url 'employees' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary lk-btn">Сотрудники</a>
-        <a href="{% url 'rooms' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary lk-btn">Помещения</a>
-        <a href="{% url 'agreementcompanylist' %}" target="_blank" rel="noopener noreferrer" class="btn btn-primary lk-btn">Договоры с поверителями</a>
+    <!-- Карточка 2: Форма обновления профиля -->
+    <div class="lk-card mb-5">
+        <h5 class="font-weight-bold mb-3">Редактирование данных профиля</h5>
+        <form method="post" enctype="multipart/form-data" class="form-register">
+            {% csrf_token %}
+            {{ ProfileUdateForm.as_p }}
+            <button class="lk-btn mt-2" type="submit">Обновить</button>
+        </form>
     </div>
-    {% endif %}
-
-    <!-- Кнопка Оплата -->
-    <div class="lk-buttons-grid" style="margin-top: 12px !important;">
-        <a href="{% url 'balancechange' %}" class="btn btn-primary lk-btn">Оплата</a>
-    </div>
-
-    <!-- Форма обновления профиля -->
-    <form method="post" enctype="multipart/form-data" class="form-register mt-4 mb-5">
-        {% csrf_token %}
-        {{ ProfileUdateForm.as_p }}
-        <button class="btn btn-outline-primary" type="submit">Обновить</button>
-    </form>
 </div>
 {% endblock %}
