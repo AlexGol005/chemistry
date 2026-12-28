@@ -1,34 +1,153 @@
 {% extends 'main/base.html' %}
 
 {% block title %}
-   ТО регистрация
+    ТО регистрация — Техническое обслуживание
 {% endblock %}
 
-
 {% block content %}
+<style>
+    /* Современная закругленная карточка */
+    .to-reg-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 26px 24px !important;
+        margin-bottom: 30px !important;
+    }
+
+    .back-char-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
+
+    .back-char-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Стилизация и скругление полей ввода form.as_p */
+    .to-reg-card input[type="text"],
+    .to-reg-card input[type="number"],
+    .to-reg-card input[type="date"],
+    .to-reg-card select,
+    .to-reg-card textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #ced4da;
+        border-radius: 12px !important;
+        font-size: 15px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        box-sizing: border-box;
+    }
+
+    .to-reg-card input:focus,
+    .to-reg-card select:focus,
+    .to-reg-card textarea:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        outline: none;
+    }
+
+    .to-reg-card form p {
+        margin-bottom: 16px;
+        text-align: left;
+    }
+
+    .to-reg-card form label {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    /* Насыщенная ярко-синяя кнопка */
+    .to-reg-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 220px !important;
+        padding: 12px 32px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 15.5px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        cursor: pointer;
+    }
+
+    @media (hover: hover) {
+        .to-reg-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .to-reg-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .to-reg-card {
+            padding: 18px 14px !important;
+        }
+        .to-reg-btn {
+            width: 100% !important;
+        }
+    }
+</style>
+
 <div class="col-8">
-  
-      <center>
-         {% if etype == 1 %}
-          <h4><a href="{% url 'measurequipmentcharacterslist' %}">Внести требуемое по технической документации техническое обслуживание СИ  {{for_title}}</a></h4>   
-         {% elif etype == 2 %}
-          <h4><a href="{% url 'testingequipmentcharacterslist' %}">Внести требуемое по технической документации техническое обслуживание ИО {{for_title}}</a></h4>  
-         {% elif etype == 3 %}
-          <h4><a href="{% url 'helpingequipmentcharacterslist' %}">Внести требуемое по технической документации техническое обслуживание ВО {{for_title}}</a></h4> 
-         {% endif %}
-      </center>
-  
-      <center><h4>{{ dop.exnumber |slice:":5"}}</h4>
-        
-      <br>
-      <form method="post" enctype="multipart/form-data" class="form-register">
-          {% csrf_token %}
-          {{ form.as_p }}
-          <button class="btn btn-outline-warning" type="submit">Записать</button>
-      </form>
-      <br>
-      </center>
-  
-  
+    <div class="to-reg-card">
+        <!-- Шапка со ссылкой на справочник и названием прибора -->
+        <div class="text-center border-bottom pb-3 mb-4">
+            {% if etype == 1 %}
+                <a href="{% url 'measurequipmentcharacterslist' %}" class="back-char-link">
+                    ← К списку госреестров СИ
+                </a>
+                <h4 class="font-weight-bold mb-1" style="line-height: 1.4;">
+                    Внести требуемое по технической документации техническое обслуживание СИ {{ for_title }}
+                </h4>
+            {% elif etype == 2 %}
+                <a href="{% url 'testingequipmentcharacterslist' %}" class="back-char-link">
+                    ← К списку характеристик ИО
+                </a>
+                <h4 class="font-weight-bold mb-1" style="line-height: 1.4;">
+                    Внести требуемое по технической документации техническое обслуживание ИО {{ for_title }}
+                </h4>
+            {% elif etype == 3 %}
+                <a href="{% url 'helpingequipmentcharacterslist' %}" class="back-char-link">
+                    ← К списку характеристик ВО
+                </a>
+                <h4 class="font-weight-bold mb-1" style="line-height: 1.4;">
+                    Внести требуемое по технической документации техническое обслуживание ВО {{ for_title }}
+                </h4>
+            {% endif %}
+
+            {% if dop.exnumber %}
+                <span class="badge badge-light text-muted px-3 py-1 mt-1" style="border-radius: 10px; font-size: 14px;">
+                    {{ dop.exnumber|slice:":5" }}
+                </span>
+            {% endif %}
+        </div>
+
+        <!-- Форма -->
+        <form method="post" enctype="multipart/form-data" class="form-register">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="text-center mt-4">
+                <button class="to-reg-btn" type="submit">Записать</button>
+            </div>
+        </form>
+    </div>
 </div>
 {% endblock %}
