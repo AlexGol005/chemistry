@@ -17,7 +17,30 @@
    
       {% if USER_HAVE_RIGHTS %} 
    <br>
- <center><a href="{% url 'export_listE_xls' %}" class="btn btn-primary mr-2 ml-2" style="width: 70%">Список оборудования</a></center>
+ <center>
+    {% if request.user.is_authenticated %}
+<div class="text-center my-3">
+    <!-- Красная кнопка: ведёт на страницу контактов -->
+    <a href="{% url 'contact_page' %}" 
+       class="btn btn-danger mb-3" 
+       style="width: 70%; max-width: 100%; white-space: normal;">
+        Пришлите нам список вашего оборудования и мы загрузим его для вас
+    </a>
+    
+    <br>
+
+
+
+   
+    <a href="{% url 'export_listE_xls' %}" 
+       class="btn btn-primary" 
+       style="width: 70%; max-width: 100%; white-space: normal;">
+        Список загруженного оборудования компании «{{ request.user.profile.get_company_name }}»
+    </a>
+</div>
+{% endif %}
+
+ </center>
      <br> 
     
    <ul>
