@@ -3,466 +3,523 @@
 {% load crispy_forms_tags %}
 
 {% block title %}
-   Загрузка EXEL 
+   Загрузка EXCEL
 {% endblock %}
-
 
 {% block content %}
+<style>
+    /* Современные карточки и сетка для загрузки Excel */
+    .excel-card {
+        border-radius: 16px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04) !important;
+        background-color: #ffffff;
+    }
+
+    .excel-row-box {
+        border-radius: 14px;
+        border: 1px solid #e9ecef;
+        background-color: #fdfdfe;
+        padding: 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    }
+
+    .excel-btn {
+        border-radius: 10px !important;
+        white-space: normal !important;
+        line-height: 1.35 !important;
+        font-size: 13.5px !important;
+        padding: 8px 12px !important;
+        width: 100% !important;
+    }
+
+    .excel-file-input {
+        font-size: 12.5px;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .excel-col-divider {
+        border-left: 1px solid #dee2e6;
+        border-right: 1px solid #dee2e6;
+    }
+
+    @media screen and (max-width: 767px) {
+        .excel-col-divider {
+            border-left: none;
+            border-right: none;
+            border-top: 1px solid #dee2e6;
+            border-bottom: 1px solid #dee2e6;
+            padding-top: 14px;
+            padding-bottom: 14px;
+            margin-top: 14px;
+            margin-bottom: 14px;
+        }
+    }
+</style>
+
 <div class="col-8">
-      
-   <center><h3>Загрузка списков приборов из файлов EXEL*</h3> </center>
-    <br>
-   <i>*Раздел доступен только с компьютера/планшета</i>
-    <br>
-   
-      {% if USER_HAVE_RIGHTS %} 
-   <br>
- <center>
-    {% if request.user.is_authenticated %}
-<div class="text-center my-3">
-    <!-- Красная кнопка: ведёт на страницу контактов -->
-    <a href="{% url 'contact_page' %}" 
-       target="_blank" 
-       rel="noopener noreferrer" 
-       class="btn btn-danger mb-3" 
-       style="width: 70%; max-width: 100%; white-space: normal;">
-        Пришлите нам список вашего оборудования и мы загрузим его для вас
-    </a>
-    
-    <br>
+    <div class="text-center mb-3">
+        <h3>Загрузка списков приборов из файлов EXCEL*</h3>
+        <small class="text-muted"><i>*Раздел доступен только с компьютера/планшета</i></small>
+    </div>
 
+    {% if USER_HAVE_RIGHTS %}
+        {% if request.user.is_authenticated %}
+        <div class="text-center my-4">
+            <!-- Красная кнопка: ведёт на страницу контактов в новой вкладке -->
+            <a href="{% url 'contact_page' %}" 
+               target="_blank" 
+               rel="noopener noreferrer" 
+               class="btn btn-danger mb-3 shadow-sm" 
+               style="width: 75%; max-width: 100%; white-space: normal; border-radius: 12px; padding: 10px 20px;">
+                Пришлите нам список вашего оборудования и мы загрузим его для вас
+            </a>
+            
+            <br>
 
-
-   
-    <a href="{% url 'export_listE_xls' %}" 
-       class="btn btn-primary" 
-       style="width: 70%; max-width: 100%; white-space: normal;">
-        Список загруженного оборудования компании «{{ request.user.profile.get_company_name }}»
-    </a>
-</div>
-{% endif %}
-
- </center>
-     <br> 
-    
-   <ul>
-      <li>Пожалуйста, сначала прочтите инструкцию  полностью:</li>
-      <li>Для успешной загрузки приборов используйте только файлы EXEL.xls  (xlsx не поддерживается)</li>
-      <li>Предполагается, что у вас уже есть EXEL или WORD файлы со списками оборудования и информацию вы скопируете из них в выгруженные шаблоны.
-         Требуются отдельные списки для СИ/ИО/ВО. В каждом списке для каждой строки единицы оборудования должны присутствовать столбцы: 
-         "Наименование" и "Тип/Модификация" (и плюс к ним "Номер в госреестре" для СИ)</li>
-      <li>Выгрузите шаблоны файлов (для этого есть кнопки ниже), <b>нажмите "разрешить редактирование"</b> 
-         вверху открытого файла и внесите необходимую информацию на первом листе. На втором листе вы найдете пример заполнения и пояснения</li>
-      <li>Заполненные шаблоны  поочередно загрузите в необходимые разделы</li>
-      <li>В каждом файле есть столбцы обязательные для заполнения - их заголовки выделены синим жирным шрифтом; 
-         и есть столбцы не обязательные - но желательные для удобства дальнейшей работы. 
-         Если не заполнить обязательный столбец - информация не загрузится</li>
-      <li>Если информация уже была добавлена ранее, то повторно она не загрузится, даже если будет в файле. </li>
-        <li> Если в вашем файле дублируется информация, то она будет внесена только 1 раз (как и полагается): 
-      например, если у вас несколько одинаковых барометров, то в вашем файле есть строки с одинаковым сочетанием "Номер в госреестре",
-      "Наименование", "Тип/модификация": удалять подобные дубликаты не требуется, госреестр будет внесен 1 раз, 
-        далее на его основе сформируется необходимое количество приборов.</li>
-      <li>Нельзя менять названия заголовков столбцов в шаблонных файлах для загрузки.</li>
-      <li>Прибор формируется из характеристик СИ/ИО/ВО  и единицы ЛО, затем к СИ и ИО добавляются сведения о поверке, калибровке и аттестации. 
-         Необходимо последовательно выполнить все 4 шага ниже.</li>
-       <li>Если вы хотите удалить загруженную информацию - воспользуйтесь загрузкой файлов с кнопками для удаления в правой колонке. 
-          Туда можно загрузить те же файлы, что вы использовали для загрузки, и информация будет удалена. 
-          Удаление характеристик СИ/ИО/ВО требует предварительного удаления единиц СИ/ИО/ВО, в противном случае характеристики не будут удалены. </li>
-         <li> Файлы добавляют записи, но НЕ редактируют существующие. Если запись уже была, то строка будет просто пропущена.</li>
-      <li>Для загрузки поверки/калибровки/аттестации: даты должны быть в формате: гггг-мм-дд или дд.мм.гггг или дд.мм.гг или дд/мм/гггг или дд/мм/гг. Формат ячейки должен быть ТЕКСТОВЫЙ. Если в Вашем исходном файле датовый формат, то преобразуйте его так: 1)  в отдельном столбце введите формулу =ТЕКСТ(A2;"ГГГ-ММ-ДД")   где А2 - это ячейка с исходной датой. Потяните за правый уголок и сделайте это для всего столбца. 2) Скопируйте полученный столбец 3) Выделите место вставки, нажмите правой клавишой и выберите "специальная вставка - вставить значения - значения"
-</li>
-      <li>Если возникли вопросы по загрузке приборов через EXEL, то обратитесь к администрации сайта и вам помогут или загрузят приборы для вас: <a href={% url 'contacts' %}> контакты</a> </li>
-   </ul>
-
-   <hr>
-
-  <center><h5>Шаг первый: загружаем характеристики СИ/ИО/ВО</h5></center>
-   <i>*Рекомендован для более детального описания характеристик, для корректной формы документов в дальнейшем. Шаг можно пропустить. </i>
-  <br>
-
-   {# загрузка характеристик СИ/ИО/ИО#}
-   <div class="container">
-   <div class="row">
-      <div class="col-3"> 
-         <center><a href="{% url 'export_MeasurEquipmentCharakters_pattern_xls'  %}"  class="btn btn-primary  mt-2 mr-2 ml-2">выгрузить шаблон файла .xls "Характеристики СИ"</a></center>
-         <br>
-         <br>
-         <br>
-         <center><a href="{% url 'export_TestingEquipmentCharakters_pattern_xls'  %}"  class="btn btn-primary  mt-2 mr-2 ml-2">выгрузить шаблон файла .xls "Характеристики ИО"</a></center>
-         <br>
-         <br>
-         <br>
-        <center> <a href="{% url 'export_HelpingEquipmentCharakters_pattern_xls'  %}"  class="btn btn-primary  mt-2 mr-2 ml-2">выгрузить шаблон файла .xls "Характеристики ВО"</a></center>
-      </div>
-
-      <div class="col-4">
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="MeasurEquipmentCharakters_file">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и ДОБАВИТЬ Характеристики СИ</button>
-         </form>
-         </center>
-         <hr>
-         
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="TestingEquipmentCharakters_file">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls  и ДОБАВИТЬ Характеристики ИО</button>
-         </form>
-         </center>
-         <hr>
-
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="HelpingEquipmentCharakters_file">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и ДОБАВИТЬ Характеристики ВО</button>
-         </form>
-         </center>
-         
-      </div>
-   
-   <hr>
-
-
-         <div class="col-4">
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="MeasurEquipmentCharakters_file_del">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и УДАЛИТЬ Характеристики СИ</button>
-         </form>
-         </center>
-         <hr>
-         
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="TestingEquipmentCharakters_file_del">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и УДАЛИТЬ Характеристики ИО</button>
-         </form>
-         </center>
-         <hr>
-
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="HelpingEquipmentCharakters_file_del">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и УДАЛИТЬ Характеристики ВО</button>
-         </form>
-         </center>
-         
-      </div>
-   </div>
-   </div>
-   
-   <hr>
-
-  <center><h5>Шаг второй: загружаем единицы ЛО и единицы СИ/ИО/ВО</h5></center>
-  <br>
-
-   {# загрузка единиц ЛО и единиц СИ/ИО/ВО #}
-   <div class="container">
-   <div class="row">
-      <div class="col-3"> 
-         <center><a href="{% url 'export_MeasurEquipment_Equipment_pattern_xls'  %}"  class="btn btn-primary  mt-2 mr-2 ml-2">выгрузить шаблон файла .xls "единицы СИ и Единицы ЛО"</a></center>
-         <br>
-         <br>
-         <br>
-         <center><a href="{% url 'export_TestingEquipment_Equipment_pattern_xls'  %}"  class="btn btn-primary  mt-2 mr-2 ml-2">выгрузить шаблон файла .xls "единицы ИО и Единицы ЛО"</a></center>
-         <br>
-         <br>
-         <br>
-        <center> <a href="{% url 'export_HelpingEquipment_Equipment_pattern_xls'  %}"  class="btn btn-primary  mt-2 mr-2 ml-2">выгрузить шаблон файла .xls "единицы ВО и Единицы ЛО"</a></center>
-      </div>
-
-      <div class="col-4">
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="MeasurEquipment_Equipment_file">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и ДОБАВИТЬ единицы СИ и Единицы ЛО</button>
-         </form>
-         </center>
-         <hr>
-         
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="TestingEquipment_Equipment_file">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и ДОБАВИТЬ единицы ИО и Единицы ЛО</button>
-         </form>
-         </center>
-         <hr>
-
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="HelpingEquipment_Equipment_file">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и ДОБАВИТЬ единицы ВО и Единицы ЛО</button>
-         </form>
-         </center>
-         
-      </div>  
-   <hr>
-
-      <div class="col-4">
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="MeasurEquipment_Equipment_file_del">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и УДАЛИТЬ единицы СИ и Единицы ЛО</button>
-         </form>
-         </center>
-         <hr>
-         
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="TestingEquipment_Equipment_file_del">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и УДАЛИТЬ единицы ИО и Единицы ЛО</button>
-         </form>
-         </center>
-         <hr>
-
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="HelpingEquipment_Equipment_file_del">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и УДАЛИТЬ единицы ВО и Единицы ЛО</button>
-         </form>
-         </center>
-         
-      </div>
-   </div>
-   </div>
-   
-   <hr>
-
-  <center><h5>Шаг третий: загружаем поверку, калибровку и аттестацию</h5></center>
-  <br>
-
-   {# загрузка поверки и аттестации #}
-
-     <div class="container">
-   <div class="row">
-      <div class="col-3"> 
-         <center><a href="{% url 'export_Verificationequipment_pattern_xls'  %}"  class="btn btn-primary  mt-2 mr-2 ml-2">выгрузить шаблон файла .xls "Поверка СИ"</a></center>
-         <br>
-         <br>
-         <br>
-         <center><a href="{% url 'export_Calibrationequipment_pattern_xls'  %}"  class="btn btn-primary  mt-2 mr-2 ml-2">выгрузить шаблон файла .xls "Калибровка СИ"</a></center>
-         <br>
-         <br>
-         <br>
-        <center> <a href="{% url 'export_Attestationequipment_pattern_xls'  %}"  class="btn btn-primary  mt-2 mr-2 ml-2">выгрузить шаблон файла .xls "Аттестация ИО"</a></center>
-      </div>
-
-      <div class="col-4">
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="Verificationequipment_file">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и ДОБАВИТЬ поверку СИ</button>
-         </form>
-         </center>
-         <hr>
-         
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="Calibrationequipment_file">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и ДОБАВИТЬ калибровку СИ</button>
-         </form>
-         </center>
-         <hr>
-
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="Attestationequipment_file">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и ДОБАВИТЬ аттестацию ИО</button>
-         </form>
-         </center>
-         
-      </div>  
-   <hr>
-
-      <div class="col-4">
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="Verificationequipment_file_del">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и УДАЛИТЬ поверку СИ</button>
-         </form>
-         </center>
-         <hr>
-         
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="Calibrationequipment_file_del">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и УДАЛИТЬ калибровку СИ</button>
-         </form>
-         </center>
-         <hr>
-
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="Attestationequipment_file_del">
-            </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и УДАЛИТЬ аттестацию ИО</button>
-         </form>
-         </center>
-         
+            <!-- Синяя кнопка: выгрузка списка -->
+            <a href="{% url 'export_listE_xls' %}" 
+               class="btn btn-primary shadow-sm" 
+               style="width: 75%; max-width: 100%; white-space: normal; border-radius: 12px; padding: 10px 20px;">
+                Список загруженного оборудования компании «{{ request.user.profile.get_company_name }}»
+            </a>
         </div>
-   </div>
-   </div>
-   
-   <hr>
+        {% endif %}
 
-  <center><h4>Дополнительно</h4></center>
-       <br>
-<center><h5>Загрузка описание мероприятий по ТО  (для графика ТОиР)</h5></center>
-  <br>
-
-   {# загрузка ТОиР #}
-
-     <div class="container">
-   <div class="row">
-      <div class="col-3"> 
-         <center><a href="{% url 'export_ServiceME_pattern_xls'  %}"  class="btn btn-primary  mt-2 mr-2 ml-2">выгрузить шаблон файла .xls "ТО СИ"</a></center>
-         <br>
-         <br>
-         <br>
-         <center><a href="{% url 'export_ServiceTE_pattern_xls'  %}"  class="btn btn-primary  mt-2 mr-2 ml-2">выгрузить шаблон файла .xls "ТО ИО"</a></center>
-         <br>
-         <br>
-         <br>
-        <center> <a href="{% url 'export_ServiceHE_pattern_xls'  %}"  class="btn btn-primary  mt-2 mr-2 ml-2">выгрузить шаблон файла .xls "ТО ВО"</a></center>
-      </div>
-
-      <div class="col-4">
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="ServiceEquipment_MeasurEquipment_file">
+        <!-- Инструкция в современной карточке -->
+        <div class="card excel-card mb-4">
+            <div class="card-body p-4">
+                <h5 class="card-title mb-3">Пожалуйста, сначала прочтите инструкцию полностью:</h5>
+                <ul class="mb-0" style="line-height: 1.6; font-size: 14.5px; padding-left: 20px;">
+                    <li class="mb-2">Для успешной загрузки приборов используйте только файлы <b>EXCEL.xls</b> (xlsx не поддерживается).</li>
+                    <li class="mb-2">Предполагается, что у вас уже есть EXCEL или WORD файлы со списками оборудования и информацию вы скопируете из них в выгруженные шаблоны. Требуются отдельные списки для СИ/ИО/ВО. В каждом списке для каждой строки единицы оборудования должны присутствовать столбцы: <b>«Наименование»</b> и <b>«Тип/Модификация»</b> (и плюс к ним <b>«Номер в госреестре»</b> для СИ).</li>
+                    <li class="mb-2">Выгрузите шаблоны файлов (для этого есть кнопки ниже), <b>нажмите «разрешить редактирование»</b> вверху открытого файла и внесите необходимую информацию на первом листе. На втором листе вы найдете пример заполнения и пояснения.</li>
+                    <li class="mb-2">Заполненные шаблоны поочередно загрузите в необходимые разделы.</li>
+                    <li class="mb-2">В каждом файле есть столбцы обязательные для заполнения — их заголовки выделены синим жирным шрифтом; и есть столбцы необязательные — но желательные для удобства дальнейшей работы. Если не заполнить обязательный столцоц — информация не загрузится.</li>
+                    <li class="mb-2">Если информация уже была добавлена ранее, то повторно она не загрузится, даже если будет в файле.</li>
+                    <li class="mb-2">Если в вашем файле дублируется информация, то она будет внесена только 1 раз (как и полагается): например, если у вас несколько одинаковых барометров, то в вашем файле есть строки с одинаковым сочетанием «Номер в госреестре», «Наименование», «Тип/модификация»: удалять подобные дубликаты не требуется, госреестр будет внесен 1 раз, далее на его основе сформируется необходимое количество приборов.</li>
+                    <li class="mb-2">Нельзя менять названия заголовков столбцов в шаблонных файлах для загрузки.</li>
+                    <li class="mb-2">Прибор формируется из характеристик СИ/ИО/ВО и единицы ЛО, затем к СИ и ИО добавляются сведения о поверке, калибровке и аттестации. Необходимо последовательно выполнить все 4 шага ниже.</li>
+                    <li class="mb-2">Если вы хотите удалить загруженную информацию — воспользуйтесь загрузкой файлов с кнопками для удаления в правой колонке. Туда можно загрузить те же файлы, что вы использовали для загрузки, и информация будет удалена. Удаление характеристик СИ/ИО/ВО требует предварительного удаления единиц СИ/ИО/ВО, в противном случае характеристики не будут удалены.</li>
+                    <li class="mb-2">Файлы добавляют записи, но НЕ редактируют существующие. Если запись уже была, то строка будет просто пропущена.</li>
+                    <li class="mb-2">Для загрузки поверки/калибровки/аттестации: даты должны быть в формате: <code>гггг-мм-дд</code> или <code>дд.мм.гггг</code> или <code>дд.мм.гг</code> или <code>дд/мм/гггг</code> или <code>дд/мм/гг</code>. Формат ячейки должен быть <b>ТЕКСТОВЫЙ</b>. Если в Вашем исходном файле датовый формат, то преобразуйте его так: 1) в отдельном столбце введите формулу <code>=ТЕКСТ(A2;"ГГГГ-ММ-ДД")</code> где А2 — это ячейка с исходной датой. Потяните за правый уголок и сделайте это для всего столбца. 2) Скопируйте полученный столбец. 3) Выделите место вставки, нажмите правой клавишей и выберите «специальная вставка - вставить значения - значения».</li>
+                    <li>Если возникли вопросы по загрузке приборов через EXCEL, то обратитесь к администрации сайта и вам помогут или загрузят приборы для вас: <a href="{% url 'contacts' %}">контакты</a>.</li>
+                </ul>
             </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и ДОБАВИТЬ ТО СИ</button>
-         </form>
-         </center>
-         <hr>
-         
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="ServiceEquipment_TestingEquipment_file">
+        </div>
+
+        <hr class="my-4">
+        <!-- ==================== ШАГ 1 ==================== -->
+        <div class="text-center mb-3">
+            <h5>Шаг первый: загружаем характеристики СИ/ИО/ВО</h5>
+            <small class="text-muted"><i>*Рекомендован для более детального описания характеристик, для корректной формы документов в дальнейшем. Шаг можно пропустить.</i></small>
+        </div>
+
+        <!-- Строка 1.1: Характеристики СИ -->
+        <div class="excel-row-box">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center">
+                    <a href="{% url 'export_MeasurEquipmentCharakters_pattern_xls' %}" class="btn btn-primary excel-btn mb-2">
+                        Выгрузить шаблон файла .xls «Характеристики СИ»
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary excel-btn">
+                        Посмотреть результат
+                    </a>
+                </div>
+                <div class="col-md-4 text-center excel-col-divider">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="MeasurEquipmentCharakters_file" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary excel-btn">Загрузить файл .xls и ДОБАВИТЬ Характеристики СИ</button>
+                    </form>
+                </div>
+                <div class="col-md-4 text-center">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="MeasurEquipmentCharakters_file_del" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger excel-btn">Загрузить файл .xls и УДАЛИТЬ Характеристики СИ</button>
+                    </form>
+                </div>
             </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и ДОБАВИТЬ ТО ИО</button>
-         </form>
-         </center>
-         <hr>
+        </div>
 
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="ServiceEquipment_HelpingEquipment_file">
+        <!-- Строка 1.2: Характеристики ИО -->
+        <div class="excel-row-box">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center">
+                    <a href="{% url 'export_TestingEquipmentCharakters_pattern_xls' %}" class="btn btn-primary excel-btn mb-2">
+                        Выгрузить шаблон файла .xls «Характеристики ИО»
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary excel-btn">
+                        Посмотреть результат
+                    </a>
+                </div>
+                <div class="col-md-4 text-center excel-col-divider">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="TestingEquipmentCharakters_file" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary excel-btn">Загрузить файл .xls и ДОБАВИТЬ Характеристики ИО</button>
+                    </form>
+                </div>
+                <div class="col-md-4 text-center">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="TestingEquipmentCharakters_file_del" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger excel-btn">Загрузить файл .xls и УДАЛИТЬ Характеристики ИО</button>
+                    </form>
+                </div>
             </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и ДОБАВИТЬ ТО ВО</button>
-         </form>
-         </center>
-         
-      </div>  
-   <hr>
+        </div>
 
-      <div class="col-4">
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="ServiceEquipment_MeasurEquipment_file_del">
+        <!-- Строка 1.3: Характеристики ВО -->
+        <div class="excel-row-box">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center">
+                    <a href="{% url 'export_HelpingEquipmentCharakters_pattern_xls' %}" class="btn btn-primary excel-btn mb-2">
+                        Выгрузить шаблон файла .xls «Характеристики ВО»
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary excel-btn">
+                        Посмотреть результат
+                    </a>
+                </div>
+                <div class="col-md-4 text-center excel-col-divider">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="HelpingEquipmentCharakters_file" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary excel-btn">Загрузить файл .xls и ДОБАВИТЬ Характеристики ВО</button>
+                    </form>
+                </div>
+                <div class="col-md-4 text-center">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="HelpingEquipmentCharakters_file_del" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger excel-btn">Загрузить файл .xls и УДАЛИТЬ Характеристики ВО</button>
+                    </form>
+                </div>
             </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и УДАЛИТЬ ТО СИ</button>
-         </form>
-         </center>
-         <hr>
-         
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="ServiceEquipment_TestingEquipment_file_del">
+        </div>
+
+        <hr class="my-4">
+        <!-- ==================== ШАГ 2 ==================== -->
+        <div class="text-center mb-3">
+            <h5>Шаг второй: загружаем единицы ЛО и единицы СИ/ИО/ВО</h5>
+        </div>
+
+        <!-- Строка 2.1: Единицы СИ и Единицы ЛО -->
+        <div class="excel-row-box">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center">
+                    <a href="{% url 'export_MeasurEquipment_Equipment_pattern_xls' %}" class="btn btn-primary excel-btn mb-2">
+                        Выгрузить шаблон файла .xls «единицы СИ и Единицы ЛО»
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary excel-btn">
+                        Посмотреть результат
+                    </a>
+                </div>
+                <div class="col-md-4 text-center excel-col-divider">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="MeasurEquipment_Equipment_file" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary excel-btn">Загрузить файл .xls и ДОБАВИТЬ единицы СИ и Единицы ЛО</button>
+                    </form>
+                </div>
+                <div class="col-md-4 text-center">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="MeasurEquipment_Equipment_file_del" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger excel-btn">Загрузить файл .xls и УДАЛИТЬ единицы СИ и Единицы ЛО</button>
+                    </form>
+                </div>
             </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и УДАЛИТЬ ТО ИО</button>
-         </form>
-         </center>
-         <hr>
+        </div>
 
-         <center>                    
-         <form method="post" action "" enctype=multipart/form-data>
-            {% csrf_token %}
-            <div class="form-group">
-               <input type="file" name="ServiceEquipment_HelpingEquipment_file_del">
+        <!-- Строка 2.2: Единицы ИО и Единицы ЛО -->
+        <div class="excel-row-box">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center">
+                    <a href="{% url 'export_TestingEquipment_Equipment_pattern_xls' %}" class="btn btn-primary excel-btn mb-2">
+                        Выгрузить шаблон файла .xls «единицы ИО и Единицы ЛО»
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary excel-btn">
+                        Посмотреть результат
+                    </a>
+                </div>
+                <div class="col-md-4 text-center excel-col-divider">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="TestingEquipment_Equipment_file" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary excel-btn">Загрузить файл .xls и ДОБАВИТЬ единицы ИО и Единицы ЛО</button>
+                    </form>
+                </div>
+                <div class="col-md-4 text-center">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="TestingEquipment_Equipment_file_del" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger excel-btn">Загрузить файл .xls и УДАЛИТЬ единицы ИО и Единицы ЛО</button>
+                    </form>
+                </div>
             </div>
-            <button type='submit' class="btn  btn-primary">загрузить файл .xls и УДАЛИТЬ ТО ВО</button>
-         </form>
-         </center>
-         
-      </div>
+        </div>
 
+        <!-- Строка 2.3: Единицы ВО и Единицы ЛО -->
+        <div class="excel-row-box">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center">
+                    <a href="{% url 'export_HelpingEquipment_Equipment_pattern_xls' %}" class="btn btn-primary excel-btn mb-2">
+                        Выгрузить шаблон файла .xls «единицы ВО и Единицы ЛО»
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary excel-btn">
+                        Посмотреть результат
+                    </a>
+                </div>
+                <div class="col-md-4 text-center excel-col-divider">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="HelpingEquipment_Equipment_file" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary excel-btn">Загрузить файл .xls и ДОБАВИТЬ единицы ВО и Единицы ЛО</button>
+                    </form>
+                </div>
+                <div class="col-md-4 text-center">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="HelpingEquipment_Equipment_file_del" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger excel-btn">Загрузить файл .xls и УДАЛИТЬ единицы ВО и Единицы ЛО</button>
+                    </form>
+                </div>
+            </div>
+        </div>
 
-      
-   </div>
-   </div>
-   
-   <hr> 
-<br>
+        <hr class="my-4">
+        <!-- ==================== ШАГ 3 ==================== -->
+        <div class="text-center mb-3">
+            <h5>Шаг третий: загружаем поверку, калибровку и аттестацию</h5>
+        </div>
 
-   {% endif %} 
+        <!-- Строка 3.1: Поверка СИ -->
+        <div class="excel-row-box">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center">
+                    <a href="{% url 'export_Verificationequipment_pattern_xls' %}" class="btn btn-primary excel-btn mb-2">
+                        Выгрузить шаблон файла .xls «Поверка СИ»
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary excel-btn">
+                        Посмотреть результат
+                    </a>
+                </div>
+                <div class="col-md-4 text-center excel-col-divider">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="Verificationequipment_file" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary excel-btn">Загрузить файл .xls и ДОБАВИТЬ поверку СИ</button>
+                    </form>
+                </div>
+                <div class="col-md-4 text-center">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="Verificationequipment_file_del" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger excel-btn">Загрузить файл .xls и УДАЛИТЬ поверку СИ</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Строка 3.2: Калибровка СИ -->
+        <div class="excel-row-box">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center">
+                    <a href="{% url 'export_Calibrationequipment_pattern_xls' %}" class="btn btn-primary excel-btn mb-2">
+                        Выгрузить шаблон файла .xls «Калибровка СИ»
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary excel-btn">
+                        Посмотреть результат
+                    </a>
+                </div>
+                <div class="col-md-4 text-center excel-col-divider">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="Calibrationequipment_file" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary excel-btn">Загрузить файл .xls и ДОБАВИТЬ калибровку СИ</button>
+                    </form>
+                </div>
+                <div class="col-md-4 text-center">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="Calibrationequipment_file_del" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger excel-btn">Загрузить файл .xls и УДАЛИТЬ калибровку СИ</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Строка 3.3: Аттестация ИО -->
+        <div class="excel-row-box">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center">
+                    <a href="{% url 'export_Attestationequipment_pattern_xls' %}" class="btn btn-primary excel-btn mb-2">
+                        Выгрузить шаблон файла .xls «Аттестация ИО»
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary excel-btn">
+                        Посмотреть результат
+                    </a>
+                </div>
+                <div class="col-md-4 text-center excel-col-divider">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="Attestationequipment_file" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary excel-btn">Загрузить файл .xls и ДОБАВИТЬ аттестацию ИО</button>
+                    </form>
+                </div>
+                <div class="col-md-4 text-center">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="Attestationequipment_file_del" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger excel-btn">Загрузить файл .xls и УДАЛИТЬ аттестацию ИО</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <hr class="my-4">
+        <!-- ==================== ДОПОЛНИТЕЛЬНО (ТОиР) ==================== -->
+        <div class="text-center mb-3">
+            <h4>Дополнительно</h4>
+            <h5>Загрузка описания мероприятий по ТО (для графика ТОиР)</h5>
+        </div>
+
+        <!-- Строка 4.1: ТО СИ -->
+        <div class="excel-row-box">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center">
+                    <a href="{% url 'export_ServiceME_pattern_xls' %}" class="btn btn-primary excel-btn mb-2">
+                        Выгрузить шаблон файла .xls «ТО СИ»
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary excel-btn">
+                        Посмотреть результат
+                    </a>
+                </div>
+                <div class="col-md-4 text-center excel-col-divider">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="ServiceEquipment_MeasurEquipment_file" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary excel-btn">Загрузить файл .xls и ДОБАВИТЬ ТО СИ</button>
+                    </form>
+                </div>
+                <div class="col-md-4 text-center">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="ServiceEquipment_MeasurEquipment_file_del" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger excel-btn">Загрузить файл .xls и УДАЛИТЬ ТО СИ</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Строка 4.2: ТО ИО -->
+        <div class="excel-row-box">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center">
+                    <a href="{% url 'export_ServiceTE_pattern_xls' %}" class="btn btn-primary excel-btn mb-2">
+                        Выгрузить шаблон файла .xls «ТО ИО»
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary excel-btn">
+                        Посмотреть результат
+                    </a>
+                </div>
+                <div class="col-md-4 text-center excel-col-divider">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="ServiceEquipment_TestingEquipment_file" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary excel-btn">Загрузить файл .xls и ДОБАВИТЬ ТО ИО</button>
+                    </form>
+                </div>
+                <div class="col-md-4 text-center">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="ServiceEquipment_TestingEquipment_file_del" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger excel-btn">Загрузить файл .xls и УДАЛИТЬ ТО ИО</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Строка 4.3: ТО ВО -->
+        <div class="excel-row-box mb-5">
+            <div class="row align-items-center">
+                <div class="col-md-4 text-center">
+                    <a href="{% url 'export_ServiceHE_pattern_xls' %}" class="btn btn-primary excel-btn mb-2">
+                        Выгрузить шаблон файла .xls «ТО ВО»
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary excel-btn">
+                        Посмотреть результат
+                    </a>
+                </div>
+                <div class="col-md-4 text-center excel-col-divider">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="ServiceEquipment_HelpingEquipment_file" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-primary excel-btn">Загрузить файл .xls и ДОБАВИТЬ ТО ВО</button>
+                    </form>
+                </div>
+                <div class="col-md-4 text-center">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-2">
+                            <input type="file" name="ServiceEquipment_HelpingEquipment_file_del" class="excel-file-input">
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger excel-btn">Загрузить файл .xls и УДАЛИТЬ ТО ВО</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    {% endif %}
 </div>
 {% endblock %}
-
-            
-          
-         
