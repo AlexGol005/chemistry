@@ -3,327 +3,485 @@
 {% load crispy_forms_filters %}
 {% load crispy_forms_tags %}
 
-
 {% block title %}
-{{ obj.charakters.name}}
+    {{ obj.charakters.name }}
 {% endblock %}
 
-
 {% block content %}
-<div class="col-12">  
+<style>
+    /* Современные закругленные карточки разделов */
+    .eq-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 22px 24px !important;
+        margin-bottom: 20px !important;
+    }
 
-    {#название#}
-    <center><a href="/equipment/helpingequipmentall/"><h4>{{ obj.charakters.name}}</h4></a></center>
-    <center>
-        <h6>тип/модификация: {{ obj.charakters.typename|default:" " }}
-        Заводской номер: <b>{{ obj.equipment.lot }}</b></h6>
-    </center>
-    <br>
+    .eq-card-title {
+        font-weight: 700;
+        color: #1a202c;
+        font-size: 1.15rem;
+        margin-bottom: 16px;
+        text-align: center;
+    }
 
-{% if  obj.equipment.get_status_display  == 'Экс.' %}    
- <center> <h4> Статус: в эксплуатации </h4> </center>
-{% elif  obj.equipment.get_status_display  == 'Рем.' %}    
- <center> <h4> Статус: в ремонте </h4> </center>
-    {% elif  obj.equipment.get_status_display  == 'Сп.' %}    
- <center> <h4> Статус: списан </h4> </center>
-    {% elif  obj.equipment.get_status_display  == 'Рез.' %}    
- <center> <h4> Статус: в резерве </h4> </center>
-    {% elif  obj.equipment.get_status_display  == 'Др.' %}    
- <center> <h4> Статус: другое </h4> </center>
-    
-{% endif %}
+    .back-eq-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
 
-    
-    
-    {#таблица неизменные сведения о приборе#}
-    <center>
-        <table class="table table-bordered">
+    .back-eq-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Бейджи статуса прибора */
+    .status-badge {
+        display: inline-block;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 700;
+        margin-top: 8px;
+    }
+    .status-work { background-color: #eef9f2; color: #198754; }
+    .status-repair { background-color: #fff5f5; color: #dc3545; }
+    .status-off { background-color: #f1f3f5; color: #495057; }
+    .status-reserve { background-color: #eef4ff; color: #024bbf; }
+    .status-other { background-color: #fff8eb; color: #855800; }
+
+    /* Блоки внимания и особенностей */
+    .alert-modern-box {
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+        text-align: center;
+    }
+    .alert-danger-soft {
+        background-color: #fff5f5;
+        border: 1px solid rgba(220, 53, 69, 0.2);
+        color: #b02a37;
+    }
+    .alert-info-soft {
+        background-color: #f8f9fa;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        color: #212529;
+    }
+
+    /* Таблицы внутри карточек */
+    .eq-detail-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
+
+    .eq-detail-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .eq-detail-table td {
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    /* Насыщенные ярко-синие закругленные кнопки */
+    .eq-action-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 11px 22px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 14.5px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+        text-align: center !important;
+        line-height: 1.3 !important;
+    }
+
+    @media (hover: hover) {
+        .eq-action-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .eq-action-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Сетка кнопок */
+    .eq-btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .eq-btn-row .eq-action-btn {
+        flex: 1 1 210px;
+    }
+
+    /* Компактные кнопки внутри ячеек таблицы */
+    .eq-mini-btn {
+        border-radius: 10px !important;
+        padding: 5px 14px !important;
+        font-size: 13.5px !important;
+        font-weight: 500 !important;
+        margin: 0 !important;
+    }
+
+    /* Поля формы выбора года ТО */
+    .eq-card select,
+    .eq-card input[type="text"],
+    .eq-card input[type="number"] {
+        border-radius: 10px !important;
+    }
+
+    .eq-card form button[type="submit"],
+    .eq-card form input[type="submit"] {
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .eq-card {
+            padding: 16px 12px !important;
+        }
+    }
+</style>
+
+<div class="col-12">
+    <!-- Карточка 1: Шапка прибора и неизменные сведения -->
+    <div class="eq-card">
+        <div class="text-center mb-4">
+            <a href="/equipment/helpingequipmentall/" class="back-eq-link">
+                ← К списку вспомогательного оборудования
+            </a>
+            <h3 class="font-weight-bold mb-1">{{ obj.charakters.name }}</h3>
+            <div class="text-muted" style="font-size: 15.5px;">
+                Тип/модификация: <b>{{ obj.charakters.typename|default:"—" }}</b> &nbsp;•&nbsp; Заводской номер: <b>{{ obj.equipment.lot }}</b>
+            </div>
+
+            <!-- Бейдж статуса -->
+            {% if obj.equipment.get_status_display == 'Экс.' %}
+                <span class="status-badge status-work">Статус: в эксплуатации</span>
+            {% elif obj.equipment.get_status_display == 'Рем.' %}
+                <span class="status-badge status-repair">Статус: в ремонте</span>
+            {% elif obj.equipment.get_status_display == 'Сп.' %}
+                <span class="status-badge status-off">Статус: списан</span>
+            {% elif obj.equipment.get_status_display == 'Рез.' %}
+                <span class="status-badge status-reserve">Статус: в резерве</span>
+            {% elif obj.equipment.get_status_display == 'Др.' %}
+                <span class="status-badge status-other">Статус: другое</span>
+            {% endif %}
+        </div>
+
+        <!-- Таблица: неизменные сведения о приборе -->
+        <table class="table table-bordered eq-detail-table">
             <thead>
                 <tr>
                     <th>Категория</th>
-                    <th>Внут.№</th>
-                    <th> Название </th>
-                    <th> Тип/модификация</th>
-                    <th> Заводской № </th>
-                    <th> Год выпуска </th>
-                    <th> Производитель </th>
+                    <th>Внут. №</th>
+                    <th>Название</th>
+                    <th>Тип / модификация</th>
+                    <th>Заводской №</th>
+                    <th>Год выпуска</th>
+                    <th>Производитель</th>
                 </tr>
             </thead>
             <tbody>
-            <tr>
-                <td>{{ obj.equipment.kategory|default_if_none:"нет" }}</td>
-                <td>{{ obj.equipment.exnumber|slice:":5" }}</td>  
-                <td> {{ obj.charakters.name }}</td>
-                <td>{{ obj.charakters.typename|default:" " }}</td>
-                <td> {{ obj.equipment.lot }}</td>
-                <td> {{ obj.equipment.yearmanuf }}</td>
-                <td> {{ obj.equipment.manufacturer.country }},
-                 {{ obj.equipment.manufacturer.companyName }}</td>
-            </tr>
-          </tbody>
+                <tr>
+                    <td>{{ obj.equipment.kategory|default_if_none:"нет" }}</td>
+                    <td><b>{{ obj.equipment.exnumber|slice:":5" }}</b></td>
+                    <td>{{ obj.charakters.name }}</td>
+                    <td>{{ obj.charakters.typename|default:" " }}</td>
+                    <td>{{ obj.equipment.lot }}</td>
+                    <td>{{ obj.equipment.yearmanuf }}</td>
+                    <td>{{ obj.equipment.manufacturer.country }}, {{ obj.equipment.manufacturer.companyName }}</td>
+                </tr>
+            </tbody>
         </table>
-    </center>
-    
-    {#примечание#}
-    <br>
-    {% if obj.equipment.notemaster  %}
-    <div style="text-align: center; margin-top: 2px; color: red" ><h6>Внимание!</h6>
-    <table class="table table-bordered">
-    <td colspan="6">
-    <div class="TransactionAmount Badresult">
-    {{ obj.equipment.notemaster }}
     </div>
-    </td>
-    </table>
-    </div>
-    {% endif %}
-    <div style="text-align: center; margin-top: 40px">
-    {#конец примечания#}
-    
-    {#особенности прибора, если имеются#}
-    {% if obj.equipment.individuality  %}
-    <div style="text-align: center; margin-top: 2px"><h6>Особенности работы прибора</h6>
-    <table class="table table-bordered">
-    <td colspan="6">{{ obj.equipment.individuality }}</td>
-    </table>
-    </div>
-    {% endif %}
-    {#конецособенности прибора, если имеются#}
-    
-    {#контакты для ремонта#}
-    {% if obj.equipment.repair  %}
-    <div style="text-align: center; margin-top: 2px"><h6>Куда обратиться при поломке</h6>
-    <table class="table table-bordered">
-    <td colspan="6">{{ obj.equipment.repair }}</td>
-    </table>
-    </div>
-    {% endif %}
-    {# конец контакты для ремонта#}
-    
-    {#записи о приборе#}
-    <div style="text-align: center; margin-top: 10px"><h4>Внести запись в карточку прибора* </h4></div>    
-    <div style="text-align: center; margin-top: 10px">
-     <a href="{% url 'equipmentcomments'  obj.equipment.exnumber %}"  class="btn btn-primary mt-2">
-         Внести запись о приборе и смотреть записи (для всех пользователей)</a></div>
-    {#конец записи о приборе#}
-    
-    {% if USER_AND_OWNER_HAVE_RIGHTS %}      
-    {#изменение сведений о приборе#}
-    <div style="text-align: center; margin-top: 40px"><h4>Обновить сведения о приборе (раздел для продвинутого пользователя) </h4></div>
-    <div style="text-align: center; margin-top: 20px">
-     <a href="/equipment/equipmentind/{{ obj.equipment.exnumber }}/individuality/"  class="btn btn-primary mt-2">
-         Добавить особенности работы прибора, инструкцию и пр. (для ответственного за прибор или продвинутого пользователя)</a></div>
-    </div>
-    {#конец изменение сведений о приборе#}
-    {% endif %}
-    
-    
-    {#расположение и комплектность#}
-    <div style="text-align: center; margin-top: 40px"><h4>Расположение и комплектность </h4></div>
-    <div style="text-align: center;">
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th> № <br> комн. </th>
-                <th> Ответственный </th>
-                <th> Документы и принадлежности</th>
-                <th> Год <br> ввода в&nbspэксп.</th>
-                <th> Новый <br>или&nbsp&nbsp б/у</th>
-                <th> Статус</th>
-             </tr>
-        </thead>
-        <tbody>
-        <tr>
-            {% if obj.equipment.roomschange_set.last.roomnumber.roomnumber %}      
-            <td> <a href="{% url 'roomchangelist' obj.equipment.pk %}" target="blank" class="btn btn-outline-primary mt-3">
-           {{ obj.equipment.roomschange_set.last.roomnumber.roomnumber|default:"не указан" }}</a></td>
-            {% else %}
-            <td>не указан</td>
-            {% endif %}
-            
-            {% if obj.equipment.personchange_set.last.person.profile %}
-            <td> <a href="{% url 'personchangelist' obj.equipment.pk %}" target="blank" class="btn btn-outline-primary mt-3">
-             {{ obj.equipment.personchange_set.last.person.profile.short_name|default:"не указан" }}</a></td>
-            {% else %}
-            <td>не указан</td>
-            {% endif %}
-            
-            <td><a href="/equipment/docsreg/{{ obj.equipment.exnumber }}/" target="blank" class="btn btn-outline-primary mt-3">
-                см</a></td>
-            <td> {{ obj.equipment.yearintoservice }}</td>
-            <td> {{ obj.equipment.new }}</td>
-            <td> {{ obj.equipment.get_status_display }}</td>
-        </tr>
-        </tbody>
-    </table>
-    </div>
-    
-    {# расположение кнопки#}
-    <div style="text-align: center; margin-top: 10px">
-        {% if USER_HAVE_RIGHTS %}
-     <a href="/equipment/personchangereg/{{ obj.equipment.exnumber }}/" target="blank" class="btn btn-primary mt-2 mr-2 ml-2 style="width:20%"> 
-         Поменять ответственного</a>
-         <a href="/equipment/roomschangereg/{{ obj.equipment.exnumber }}/" target="blank" class="btn btn-primary mt-2 mr-2 ml-2 style="width:20%">
-         Поменять помещение</a>
+
+    <!-- Карточка 2: Примечания, особенности, контакты ремонта и кнопки записей -->
+    <div class="eq-card">
+        {% if obj.equipment.notemaster %}
+            <div class="alert-modern-box alert-danger-soft">
+                <h6 class="font-weight-bold mb-1">Внимание!</h6>
+                <div class="TransactionAmount Badresult font-weight-bold">
+                    {{ obj.equipment.notemaster }}
+                </div>
+            </div>
         {% endif %}
-     <a href="/equipment/docsreg/{{ obj.equipment.exnumber }}/"  class="btn btn-primary mt-2 mr-2 ml-2 style="width:40%">
-         Смотреть список и Добавить документы и принадлежности</a></div>
-    
-    {#инструкция#}
-    <div style="text-align: center; margin-top: 40px"><h4>
-    Характеристики и инструкции</h4></div>
-    
-    <div style="text-align: center;">
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th> Паспорт</th>
-                <th> Инструкция по эксплуатации</th>
-             </tr>
-        </thead>
-        <tbody>
-        <tr>
-                 <td class="ind">
-                 {% if obj.pasport %}
-                  <a href="{{ obj.pasport}}"  target="blank" >
-                 Ссылка на паспорт
-                      </a>
-                 {% else  %}
-                 Ссылка на паспорт отсутствует
-                 {% endif %}
-             </td>
-             <td class="ind">
-             {% if obj.instruction %}
-              <a href="{{ obj.instruction}}"  target="blank" >
-             Ссылка на инструкцию
-                  </a>
-             {% else  %}
-             Ссылка на инструкцию отсутствует
-             {% endif %}
-             </td>
-        </tr>
-        </tbody>
-    </table>
+
+        {% if obj.equipment.individuality %}
+            <div class="alert-modern-box alert-info-soft">
+                <h6 class="font-weight-bold text-muted mb-1">Особенности работы прибора</h6>
+                <div>{{ obj.equipment.individuality }}</div>
+            </div>
+        {% endif %}
+
+        {% if obj.equipment.repair %}
+            <div class="alert-modern-box alert-info-soft">
+                <h6 class="font-weight-bold text-muted mb-1">Куда обратиться при поломке</h6>
+                <div>{{ obj.equipment.repair }}</div>
+            </div>
+        {% endif %}
+
+        <!-- Записи о приборе -->
+        <div class="text-center mt-2">
+            <h5 class="eq-card-title mb-2">Внести запись в карточку прибора*</h5>
+            <a href="{% url 'equipmentcomments' obj.equipment.exnumber %}" class="eq-action-btn" style="max-width: 540px; width: 100%;">
+                Внести запись о приборе и смотреть записи (для всех пользователей)
+            </a>
+        </div>
+
+        <!-- Изменение сведений о приборе -->
+        {% if USER_AND_OWNER_HAVE_RIGHTS %}
+        <div class="text-center mt-4 pt-3 border-top">
+            <h5 class="eq-card-title mb-2">Обновить сведения о приборе (раздел для продвинутого пользователя)</h5>
+            <a href="/equipment/equipmentind/{{ obj.equipment.exnumber }}/individuality/" class="eq-action-btn" style="max-width: 540px; width: 100%;">
+                Добавить особенности работы прибора, инструкцию и пр. (для ответственного за прибор или продвинутого пользователя)
+            </a>
+        </div>
+        {% endif %}
     </div>
+    <!-- Карточка 3: Расположение и комплектность -->
+    <div class="eq-card">
+        <h5 class="eq-card-title">Расположение и комплектность</h5>
+        
+        <table class="table table-bordered eq-detail-table">
+            <thead>
+                <tr>
+                    <th>№<br>комн.</th>
+                    <th>Ответственный</th>
+                    <th>Документы и принадлежности</th>
+                    <th>Год<br>ввода в&nbsp;эксп.</th>
+                    <th>Новый<br>или&nbsp;б/у</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        {% if obj.equipment.roomschange_set.last.roomnumber.roomnumber %}
+                            <a href="{% url 'roomchangelist' obj.equipment.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary eq-mini-btn">
+                                {{ obj.equipment.roomschange_set.last.roomnumber.roomnumber|default:"не указан" }}
+                            </a>
+                        {% else %}
+                            не указан
+                        {% endif %}
+                    </td>
 
+                    <td>
+                        {% if obj.equipment.personchange_set.last.person.profile %}
+                            <a href="{% url 'personchangelist' obj.equipment.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary eq-mini-btn">
+                                {{ obj.equipment.personchange_set.last.person.profile.short_name|default:"не указан" }}
+                            </a>
+                        {% else %}
+                            не указан
+                        {% endif %}
+                    </td>
 
-    {# ТОиР  #}
-    <div style="text-align: center; margin-top: 40px"><h4>
-    Техническое обслуживание (ТОиР)</h4></div>
-    
-    <div style="text-align: center;">
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th> Описание мероприятий по ТО</th>
-                <th> План по ТО-2 (планировать и отмечать) </th>
-                {% if USER_HAVE_RIGHTS %}
-                <th> Добавить/удалить прибор в график ТОиР </th>
-                <th> Включать в график ТОиР при автоформировании графика </th>
-                {% endif %}
-             </tr>
-        </thead>
-        <tbody>
-        <tr>
+                    <td>
+                        <a href="/equipment/docsreg/{{ obj.equipment.exnumber }}/" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary eq-mini-btn">
+                            см
+                        </a>
+                    </td>
+                    <td>{{ obj.equipment.yearintoservice }}</td>
+                    <td>{{ obj.equipment.new }}</td>
+                    <td>{{ obj.equipment.get_status_display }}</td>
+                </tr>
+            </tbody>
+        </table>
 
-
-            {% if obj.charakters.serviceequipmenthe and POINTER == obj.charakters.serviceequipmenthe.pointer and USER_HAVE_RIGHTS %}
-              <td> <a href="{% url 'toreghe' obj.charakters.pk %}" target="blank" class="btn btn-outline-primary mt-3">редактировать</a></td>  
-            {% elif obj.charakters.serviceequipmenthe and POINTER != obj.charakters.serviceequipmenthe.pointer %}
-             <td> <a href="{% url 'tohe' obj.charakters.serviceequipmenthe.pk %}" target="blank" class="btn btn-outline-primary mt-3">смотреть</a></td>  
-            {% elif obj.charakters.serviceequipmenthe and not USER_HAVE_RIGHTS %}
-             <td> <a href="{% url 'tohe' obj.charakters.serviceequipmenthe.pk %}" target="blank" class="btn btn-outline-primary mt-3">смотреть</a></td>  
-            {% elif USER_HAVE_RIGHTS and  not obj.charakters.serviceequipmenthe %}
-            <td> <a href="{% url 'toreghe' obj.charakters.pk %}" target="blank" class="btn btn-outline-primary mt-3">добавить</a></td>
-            {% else %}
-            <td> не указано </td>
+        <!-- Кнопки управления расположением и документами -->
+        <div class="eq-btn-row">
+            {% if USER_HAVE_RIGHTS %}
+                <a href="/equipment/personchangereg/{{ obj.equipment.exnumber }}/" target="_blank" rel="noopener noreferrer" class="eq-action-btn">
+                    Поменять ответственного
+                </a>
+                <a href="/equipment/roomschangereg/{{ obj.equipment.exnumber }}/" target="_blank" rel="noopener noreferrer" class="eq-action-btn">
+                    Поменять помещение
+                </a>
             {% endif %}
-
-            
-            
-             <td>         
-            <form action="{% url 'serviceplan' obj.equipment.pk %}" method="GET">
-            <input type="hidden" name="equipment_pk" value="{{obj.equipment.pk}}">
-            {% csrf_token %}
-            {% crispy lookyearform %}
-                
-            </form>
-             
-             </td> 
-             {% if USER_HAVE_RIGHTS %}
-            <td> <a href="{% url 'itemserviceupdate' obj.equipment.pk %}"  class="btn btn-outline-primary">добавить/удалить</a></td>    
-                                                  <td> {% if obj.equipment.serviceneed %}
-                  да
-                  {% else %}
-                  нет
-                  {% endif %}
-              </td>
-            {% endif %}
-        </tr>
-        </tbody>
-    </table>
+            <a href="/equipment/docsreg/{{ obj.equipment.exnumber }}/" class="eq-action-btn" style="flex: 2 1 300px;">
+                Смотреть список и Добавить документы и принадлежности
+            </a>
+        </div>
     </div>
 
-
-       {# для Росаккредитации  #}
-    <div style="text-align: center; margin-top: 40px"><h4>
-    Детали</h4></div>
-    
-    <div style="text-align: center;">
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th> Назначение</th>
-                {% if USER_HAVE_RIGHTS %}
-                <th> Редактировать </th>
-                {% endif %}
-             </tr>
-        </thead>
-        <tbody>
-        <tr>
-            <td>  {{ obj.aim|default:" "  }} </td>
-
-
-
-
-{% if USER_HAVE_RIGHTS %}
-            
-            <td> <a href="{% url 'heupdate' obj.pk %}"  class="btn btn-outline-primary"> ред </a></td>  
-            {% endif %}
-        </tr>
-        </tbody>
-    </table>
+    <!-- Карточка 4: Характеристики и инструкции -->
+    <div class="eq-card">
+        <h5 class="eq-card-title">Характеристики и инструкции</h5>
+        
+        <table class="table table-bordered eq-detail-table">
+            <thead>
+                <tr>
+                    <th style="width: 50%;">Паспорт</th>
+                    <th style="width: 50%;">Инструкция по эксплуатации</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="ind">
+                        {% if obj.pasport %}
+                            <a href="{{ obj.pasport }}" target="_blank" rel="noopener noreferrer" class="font-weight-bold">
+                                Ссылка на паспорт
+                            </a>
+                        {% else %}
+                            <span class="text-muted">Ссылка на паспорт отсутствует</span>
+                        {% endif %}
+                    </td>
+                    <td class="ind">
+                        {% if obj.instruction %}
+                            <a href="{{ obj.instruction }}" target="_blank" rel="noopener noreferrer" class="font-weight-bold">
+                                Ссылка на инструкцию
+                            </a>
+                        {% else %}
+                            <span class="text-muted">Ссылка на инструкцию отсутствует</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 
+    <!-- Карточка 5: Техническое обслуживание (ТОиР) -->
+    <div class="eq-card">
+        <h5 class="eq-card-title">Техническое обслуживание (ТОиР)</h5>
+        
+        <table class="table table-bordered eq-detail-table">
+            <thead>
+                <tr>
+                    <th>Описание мероприятий по ТО</th>
+                    <th>План по ТО-2 (планировать и отмечать)</th>
+                    {% if USER_HAVE_RIGHTS %}
+                        <th>Добавить/удалить прибор в график ТОиР</th>
+                        <th>Включать в график ТОиР при автоформировании графика</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        {% if obj.charakters.serviceequipmenthe and POINTER == obj.charakters.serviceequipmenthe.pointer and USER_HAVE_RIGHTS %}
+                            <a href="{% url 'toreghe' obj.charakters.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary eq-mini-btn">
+                                редактировать
+                            </a>
+                        {% elif obj.charakters.serviceequipmenthe and POINTER != obj.charakters.serviceequipmenthe.pointer %}
+                            <a href="{% url 'tohe' obj.charakters.serviceequipmenthe.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary eq-mini-btn">
+                                смотреть
+                            </a>
+                        {% elif obj.charakters.serviceequipmenthe and not USER_HAVE_RIGHTS %}
+                            <a href="{% url 'tohe' obj.charakters.serviceequipmenthe.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary eq-mini-btn">
+                                смотреть
+                            </a>
+                        {% elif USER_HAVE_RIGHTS and not obj.charakters.serviceequipmenthe %}
+                            <a href="{% url 'toreghe' obj.charakters.pk %}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary eq-mini-btn">
+                                добавить
+                            </a>
+                        {% else %}
+                            не указано
+                        {% endif %}
+                    </td>
 
-    
-    {# бухгалтерия  #}
-    <div style="text-align: center; margin-top: 40px"><h4>
-    Бухгалтерские сведения</h4></div>
-    
-    <div style="text-align: center;">
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th> Стоимость, руб</th>
-                <th> Инвентарный № <br> (НЕ = внут.№) </th>
-                <th> Право владения прибором </th>
-             </tr>
-        </thead>
-        <tbody>
-        <tr>
-            <td>{{ obj.equipment.price|default:" " }}</td>
-            <td> {{ obj.equipment.invnumber|default:"б/н" }}</td>
-            <td> {{ obj.equipment.pravo|default:" " }}</td>
-        </tr>
-        </tbody>
-    </table>
+                    <td>
+                        <form action="{% url 'serviceplan' obj.equipment.pk %}" method="GET" class="mb-0">
+                            <input type="hidden" name="equipment_pk" value="{{ obj.equipment.pk }}">
+                            {% csrf_token %}
+                            {% crispy lookyearform %}
+                        </form>
+                    </td>
+
+                    {% if USER_HAVE_RIGHTS %}
+                        <td>
+                            <a href="{% url 'itemserviceupdate' obj.equipment.pk %}" class="btn btn-outline-primary eq-mini-btn">
+                                добавить/удалить
+                            </a>
+                        </td>
+                        <td>
+                            {% if obj.equipment.serviceneed %}
+                                да
+                            {% else %}
+                                нет
+                            {% endif %}
+                        </td>
+                    {% endif %}
+                </tr>
+            </tbody>
+        </table>
     </div>
-        <br>
-        <br>
+
+    <!-- Карточка 6: Детали (для Росаккредитации) -->
+    <div class="eq-card">
+        <h5 class="eq-card-title">Детали</h5>
+        
+        <table class="table table-bordered eq-detail-table">
+            <thead>
+                <tr>
+                    <th>Назначение</th>
+                    {% if USER_HAVE_RIGHTS %}
+                        <th style="width: 18%;">Редактировать</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ obj.aim|default:" " }}</td>
+                    {% if USER_HAVE_RIGHTS %}
+                        <td>
+                            <a href="{% url 'heupdate' obj.pk %}" class="btn btn-outline-primary eq-mini-btn">
+                                ред
+                            </a>
+                        </td>
+                    {% endif %}
+                </tr>
+            </tbody>
+        </table>
     </div>
-    <p><i>    *ГОСТ ISO/IEC 17025-2019, п.6.4.13: "Должны вестись записи о состоянии оборудования
-        ...должны включать...
-    подробную информацию о любых повреждениях, неисправностях, модификациях или ремонте..."</i></p>
-</div>
-{% endblock %}
+
+    <!-- Карточка 7: Бухгалтерские сведения -->
+    <div class="eq-card">
+        <h5 class="eq-card-title">Бухгалтерские сведения</h5>
+        
+        <table class="table table-bordered eq-detail-table">
+            <thead>
+                <tr>
+                    <th>Стоимость, руб</th>
+                    <th>Инвентарный №<br>(НЕ = внут. №)</th>
+                    <th>Право владения прибором</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ obj.equipment.price|default:" " }}</td>
+                    <td>{{ obj.equipment.invnumber|default:"б/н" }}</td>
+                    <td>{{ obj.equipment.pravo|default:" " }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Сноска ГОСТ -->
+    <p class="text-muted small mb-5 px-2">
+        <i>
