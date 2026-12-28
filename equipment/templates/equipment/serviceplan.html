@@ -2,151 +2,304 @@
 {% load crispy_forms_filters %}
 {% load crispy_forms_tags %}
 
-{#название страницы#}
-{#стандартная#}
 {% block title %}
-    ТОиР
+    ТОиР — ТО-2 за {{ year }} год
 {% endblock %}
-{#конец названия страницы#}
 
 {% block content %}
-<div class="col-8">  
-{#заголовок#}
-    <a href="{% url 'service' %}">
-    <center><h4> ТО-2 ежеквартальное техобслуживание для оборудования вн.№ {{obj.equipment.exnumber|slice:":5"}} за {{year}} год</h4></center> </a> <br>
+<style>
+    /* Современные закругленные карточки */
+    .toir-detail-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 22px !important;
+    }
+
+    .back-toir-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
+
+    .back-toir-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Плашка характеристик прибора */
+    .toir-char-pill {
+        background-color: #f4f7fb;
+        border: 1px solid rgba(13, 110, 253, 0.14);
+        border-radius: 14px;
+        padding: 14px 18px;
+        font-size: 14.5px;
+        line-height: 1.5;
+        color: #212529;
+        text-align: center;
+        margin-bottom: 14px;
+    }
+
+    /* Примечание по ТО */
+    .toir-note-box {
+        background-color: #f8f9fa;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-size: 14px;
+        color: #495057;
+        text-align: center;
+    }
+
+    /* Сетка из двух блоков действий */
+    .toir-actions-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .toir-action-panel {
+        flex: 1 1 220px;
+        background-color: #f8f9fa;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 14px;
+        padding: 16px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .toir-action-panel h6 {
+        font-weight: 700;
+        color: #1a202c;
+        font-size: 14.5px;
+        margin-bottom: 12px;
+        line-height: 1.35;
+    }
+
+    /* Насыщенные ярко-синие закругленные кнопки */
+    .toir-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        min-height: 44px !important;
+        padding: 10px 18px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 14px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+        text-align: center !important;
+        line-height: 1.3 !important;
+    }
+
+    @media (hover: hover) {
+        .toir-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .toir-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Сетка План / Факт */
+    .toir-pf-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .toir-pf-col {
+        flex: 1 1 240px;
+    }
+
+    .toir-pf-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
+
+    .toir-pf-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        width: 55%;
+        vertical-align: middle !important;
+        padding: 8px 12px !important;
+    }
+
+    .toir-pf-table td {
+        vertical-align: middle !important;
+        text-align: center;
+        font-weight: 600;
+        padding: 8px 12px !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .toir-detail-card {
+            padding: 18px 14px !important;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <!-- Карточка 1: Заголовок, характеристики и примечание по ТО -->
+    <div class="toir-detail-card">
+        <div class="text-center border-bottom pb-3 mb-3">
+            <a href="{% url 'service' %}" class="back-toir-link">
+                ← К разделу ТОиР
+            </a>
+            <h4 class="font-weight-bold mb-0">
+                ТО-2 ежеквартальное техобслуживание для оборудования вн. № {{ obj.equipment.exnumber|slice:":5" }} за {{ year }} год
+            </h4>
+        </div>
+
+        <!-- Характеристики оборудования -->
         {% if obj.equipment.measurequipment %}
-        <center><h6> Характеристики оборудования: <br> название: {{obj.equipment.measurequipment.charakters.name}};  <br>тип/модификация: {{obj.equipment.measurequipment.charakters.typename}};  <br>госреестр: {{obj.equipment.measurequipment.charakters.reestr}} </h6></center>
-{% elif obj.equipment.testingequipment %}
-        <center><h6> Характеристики оборудования: <br> название: {{obj.equipment.testingequipment.charakters.name}};  <br>тип/модификация: {{obj.equipment.testingequipment.charakters.typename}} </h6></center>
-{% elif obj.equipment.helpingequipment %}
-        <center><h6> Характеристики оборудования: <br> название: {{obj.equipment.helpingequipment.charakters.name}};  <br>тип/модификация: {{obj.equipment.helpingequipment.charakters.typename}} </h6></center>
+            <div class="toir-char-pill">
+                <b>Характеристики оборудования:</b><br>
+                Название: <b>{{ obj.equipment.measurequipment.charakters.name }}</b> &nbsp;•&nbsp;
+                Тип / модификация: <b>{{ obj.equipment.measurequipment.charakters.typename }}</b> &nbsp;•&nbsp;
+                Госреестр: <b>{{ obj.equipment.measurequipment.charakters.reestr }}</b>
+            </div>
+        {% elif obj.equipment.testingequipment %}
+            <div class="toir-char-pill">
+                <b>Характеристики оборудования:</b><br>
+                Название: <b>{{ obj.equipment.testingequipment.charakters.name }}</b> &nbsp;•&nbsp;
+                Тип / модификация: <b>{{ obj.equipment.testingequipment.charakters.typename }}</b>
+            </div>
+        {% elif obj.equipment.helpingequipment %}
+            <div class="toir-char-pill">
+                <b>Характеристики оборудования:</b><br>
+                Название: <b>{{ obj.equipment.helpingequipment.charakters.name }}</b> &nbsp;•&nbsp;
+                Тип / модификация: <b>{{ obj.equipment.helpingequipment.charakters.typename }}</b>
+            </div>
         {% endif %}
-   
-    <br>
 
-{#конец заголовка #}
-    
- <center><h6>Примечание по ТО</h6></center>
-    <center>  <table class="table table-bordered">
-      <tr><td>{{obj.commentservice }}</td></tr>
-</table></center>
-    <br>
-    <hr>
+        <!-- Примечание по ТО -->
+        <div class="toir-note-box">
+            <b>Примечание по ТО:</b> {{ obj.commentservice|default:"Не указано" }}
+        </div>
+    </div>
 
+    <!-- Карточка 2: Описание мероприятий по ТО и записи о приборе -->
+    <div class="toir-detail-card">
+        <div class="toir-actions-grid">
+            <!-- Блок описания ТО -->
+            <div class="toir-action-panel">
+                <h6>Описание мероприятий по ТО</h6>
+                <div>
+                    {% if obj.equipment.measurequipment and obj.equipment.measurequipment.charakters.serviceequipmentme.pk %}
+                        <a href="{% url 'tome' obj.equipment.measurequipment.charakters.serviceequipmentme.pk %}" class="toir-btn" target="_blank" rel="noopener noreferrer">
+                            Смотреть
+                        </a>
+                    {% elif obj.equipment.testingequipment and obj.equipment.testingequipment.charakters.serviceequipmentte.pk %}
+                        <a href="{% url 'tote' obj.equipment.testingequipment.charakters.serviceequipmentte.pk %}" class="toir-btn" target="_blank" rel="noopener noreferrer">
+                            Смотреть
+                        </a>
+                    {% elif obj.equipment.helpingequipment and obj.equipment.helpingequipment.charakters.serviceequipmenthe.pk %}
+                        <a href="{% url 'tohe' obj.equipment.helpingequipment.charakters.serviceequipmenthe.pk %}" class="toir-btn" target="_blank" rel="noopener noreferrer">
+                            Смотреть
+                        </a>
+                    {% else %}
+                        <div class="text-muted small mb-2">Не описано</div>
+                        {% if obj.equipment.measurequipment %}
+                            <a href="{% url 'measurequipmentcharacterslist' %}" class="toir-btn">Добавить</a>
+                        {% elif obj.equipment.testingequipment %}
+                            <a href="{% url 'testingequipmentcharacterslist' %}" class="toir-btn">Добавить</a>
+                        {% elif obj.equipment.helpingequipment %}
+                            <a href="{% url 'helpingequipmentcharacterslist' %}" class="toir-btn">Добавить</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
 
-        {#описание ТО#}
-    <div style="text-align: center; margin-top: 10px"><h6>Описание мероприятий по ТО </h6></div>    
-    <div style="text-align: center; margin-top: 10px">
+            <!-- Блок записей о ТО-2 в карточку прибора -->
+            <div class="toir-action-panel">
+                <h6>Внести запись о ТО-2 в карточку прибора (если требуется)</h6>
+                <div>
+                    <a href="/equipment/equipmentcomments/{{ obj.equipment.exnumber }}" class="toir-btn">
+                        Внести запись о приборе и смотреть записи (для всех пользователей)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Карточка 3: Таблицы План и Факт -->
+    <div class="toir-detail-card mb-5">
+        <div class="toir-pf-grid">
+            <!-- Колонка План -->
+            <div class="toir-pf-col">
+                <h5 class="font-weight-bold text-center mb-2">План</h5>
+                {% if USER_HAVE_RIGHTS %}
+                    <div class="mb-3">
+                        <a href="{% url 'serviceplanupdate' obj.pk %}" class="toir-btn">
+                            Поменять план
+                        </a>
+                    </div>
+                {% endif %}
 
+                <table class="table table-bordered toir-pf-table">
+                    <tbody>
+                        <tr><th>Январь</th><td>{{ obj.t2month1|yesno }}</td></tr>
+                        <tr><th>Февраль</th><td>{{ obj.t2month2|yesno }}</td></tr>
+                        <tr><th>Март</th><td>{{ obj.t2month3|yesno }}</td></tr>
+                        <tr><th>Апрель</th><td>{{ obj.t2month4|yesno }}</td></tr>
+                        <tr><th>Май</th><td>{{ obj.t2month5|yesno }}</td></tr>
+                        <tr><th>Июнь</th><td>{{ obj.t2month6|yesno }}</td></tr>
+                        <tr><th>Июль</th><td>{{ obj.t2month7|yesno }}</td></tr>
+                        <tr><th>Август</th><td>{{ obj.t2month8|yesno }}</td></tr>
+                        <tr><th>Сентябрь</th><td>{{ obj.t2month9|yesno }}</td></tr>
+                        <tr><th>Октябрь</th><td>{{ obj.t2month10|yesno }}</td></tr>
+                        <tr><th>Ноябрь</th><td>{{ obj.t2month11|yesno }}</td></tr>
+                        <tr><th>Декабрь</th><td>{{ obj.t2month12|yesno }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
 
-        
+            <!-- Колонка Факт -->
+            <div class="toir-pf-col">
+                <h5 class="font-weight-bold text-center mb-2">Факт</h5>
+                <div class="mb-3">
+                    <a href="{% url 'servicefactupdate' obj2.pk_pointer %}" class="toir-btn">
+                        Поменять факт
+                    </a>
+                </div>
 
-            {% if obj.equipment.measurequipment and obj.equipment.measurequipment.charakters.serviceequipmentme.pk %}
-            <a href="{% url 'tome' obj.equipment.measurequipment.charakters.serviceequipmentme.pk %}"  class="btn btn-primary" target="blank">Смотреть</a></div>
-            {% elif obj.equipment.testingequipment and obj.equipment.testingequipment.charakters.serviceequipmentte.pk %}
-            <a href="{% url 'tote' obj.equipment.testingequipment.charakters.serviceequipmentte.pk %}"  class="btn btn-primary" target="blank">Смотреть</a></div>
-            {% elif obj.equipment.helpingequipment and obj.equipment.helpingequipment.charakters.serviceequipmenthe.pk %}
-            <a href="{% url 'tohe' obj.equipment.helpingequipment.charakters.serviceequipmenthe.pk %}"  class="btn btn-primary" target="blank">Смотреть</a></div>
-            {% else %}
-             Не описано  
-
-{% if obj.equipment.measurequipment %}
-<a href="{% url 'measurequipmentcharacterslist' %}"  class="btn btn-primary">Добавить</a></div>
-{% elif obj.equipment.testingequipment %}
-<a href="{% url 'testingequipmentcharacterslist' %}"  class="btn btn-primary">Добавить</a></div>
-{% elif obj.equipment.helpingequipment %}
-<a href="{% url 'helpingequipmentcharacterslist' %}"  class="btn btn-primary">Добавить</a></div>
-{% else %}
-             Не описано
-
-</div>    
-
-            {% endif %}
-{% endif %}
-
-
-
-
-        
-
-
-
-    
-         
-     <br>
-     <hr>
-    {#конец описание ТО#}
-    
-
-    {#записи о приборе#}
-    <div style="text-align: center; margin-top: 10px"><h6>Внести запись о ТО-2 в карточку прибора (если требуется) </h6></div>    
-    <div style="text-align: center; margin-top: 10px">
-     <a href="/equipment/equipmentcomments/{{ obj.equipment.exnumber }}"  class="btn btn-primary mt-2">
-         Внести запись о приборе и смотреть записи (для всех пользователей)</a></div>
-     <br>
-    {#конец записи о приборе#}
-
-    
-{#основная таблица#}
-<div class="container">
-    <div class="row">
-<div class="col-6"> 
-
-    <center><h5>План</h5></center>
-    {% if USER_HAVE_RIGHTS %}
-     <center>   <a href="{% url 'serviceplanupdate' obj.pk %}"  class="btn btn-primary mt-2 mb-2">Поменять план</a></center>
-    {% endif %}     
-    <center>
-    <table class="table table-bordered">
-      <tr><th>Январь</th> <td>{{obj.t2month1|yesno}}</td></tr> 
-      <tr><th>Февраль</th> <td>{{obj.t2month2|yesno}}</td></tr>
-      <tr><th>Март</th> <td>{{obj.t2month3|yesno}}</td></tr>
-      <tr><th>Апрель</th> <td>{{obj.t2month4|yesno}}</td></tr>
-      <tr><th>Май</th> <td>{{obj.t2month5|yesno}}</td></tr>
-      <tr><th>Июнь</th> <td>{{obj.t2month6|yesno}}</td></tr>
-      <tr><th>Июль</th> <td>{{obj.t2month7|yesno}}</td></tr>
-      <tr><th>Август</th> <td>{{obj.t2month8|yesno}}</td></tr>
-      <tr><th>Сентябрь</th> <td>{{obj.t2month9|yesno}}</td></tr>
-      <tr><th>Октябрь</th> <td>{{obj.t2month10|yesno}}</td></tr>
-      <tr><th>Ноябрь</th> <td>{{obj.t2month11|yesno}}</td></tr>
-      <tr><th>Январь</th> <td>{{obj.t2month12|yesno}}</td></tr>
-    </table>
-        </center>
-</div>
-
-
-
-<div class="col-6"> 
-
-    <center><h5>Факт</h5></center>
-   <center> <a href="{% url 'servicefactupdate' obj2.pk_pointer %}" class="btn btn-primary mt-2 mb-2">Поменять факт</a></center>  
-    <center>
-    <table class="table table-bordered">
-      <tr><th>Январь</th> <td>{{obj2.t2month1|yesno}}</td></tr> 
-      <tr><th>Февраль</th> <td>{{obj2.t2month2|yesno}}</td></tr>
-      <tr><th>Март</th> <td>{{obj2.t2month3|yesno}}</td></tr>
-      <tr><th>Апрель</th> <td>{{obj2.t2month4|yesno}}</td></tr>
-      <tr><th>Май</th> <td>{{obj2.t2month5|yesno}}</td></tr>
-      <tr><th>Июнь</th> <td>{{obj2.t2month6|yesno}}</td></tr>
-      <tr><th>Июль</th> <td>{{obj2.t2month7|yesno}}</td></tr>
-      <tr><th>Август</th> <td>{{obj2.t2month8|yesno}}</td></tr>
-      <tr><th>Сентябрь</th> <td>{{obj2.t2month9|yesno}}</td></tr>
-      <tr><th>Октябрь</th> <td>{{obj2.t2month10|yesno}}</td></tr>
-      <tr><th>Ноябрь</th> <td>{{obj2.t2month11|yesno}}</td></tr>
-      <tr><th>Январь</th> <td>{{obj2.t2month12|yesno}}</td></tr>
-    </table>
-        </center>
-</div>
-    
-
-
-
-
-        
-</div>
-</div>
-    
-
-
+                <table class="table table-bordered toir-pf-table">
+                    <tbody>
+                        <tr><th>Январь</th><td>{{ obj2.t2month1|yesno }}</td></tr>
+                        <tr><th>Февраль</th><td>{{ obj2.t2month2|yesno }}</td></tr>
+                        <tr><th>Март</th><td>{{ obj2.t2month3|yesno }}</td></tr>
+                        <tr><th>Апрель</th><td>{{ obj2.t2month4|yesno }}</td></tr>
+                        <tr><th>Май</th><td>{{ obj2.t2month5|yesno }}</td></tr>
+                        <tr><th>Июнь</th><td>{{ obj2.t2month6|yesno }}</td></tr>
+                        <tr><th>Июль</th><td>{{ obj2.t2month7|yesno }}</td></tr>
+                        <tr><th>Август</th><td>{{ obj2.t2month8|yesno }}</td></tr>
+                        <tr><th>Сентябрь</th><td>{{ obj2.t2month9|yesno }}</td></tr>
+                        <tr><th>Октябрь</th><td>{{ obj2.t2month10|yesno }}</td></tr>
+                        <tr><th>Ноябрь</th><td>{{ obj2.t2month11|yesno }}</td></tr>
+                        <tr><th>Декабрь</th><td>{{ obj2.t2month12|yesno }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}
