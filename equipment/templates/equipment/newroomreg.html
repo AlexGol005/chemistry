@@ -1,30 +1,133 @@
 {% extends 'main/base.html' %}
 
 {% block title %}
-{{ title }}
+    {{ title }}
 {% endblock %}
 
-
 {% block content %}
-  <div class="col-8">
-<center>
-{% if dopin %}
-<h4><a href="/{{ dopin }}">{{ title }}</a></h4>
-{% else %}
-<h4><a href="/equipment/measureequipment/{{ dop.exnumber }}/">{{ title }}</a></h4>
-{% endif %}
-</center>
+<style>
+    /* Современная закругленная карточка */
+    .form-card-modern {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 26px 24px !important;
+        margin-bottom: 30px !important;
+    }
 
-    <center><h4>{{ dop.exnumber |slice:":5"}}</h4>
-    <br><br>
-    <form method="post" enctype="multipart/form-data" class="form-register">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button class="btn btn-outline-primary" type="submit">Записать</button>
-    </form>
-    <br>
-    </center>
-    
+    /* Стилизация и скругление полей ввода form.as_p */
+    .form-card-modern input[type="text"],
+    .form-card-modern input[type="number"],
+    .form-card-modern input[type="date"],
+    .form-card-modern input[type="email"],
+    .form-card-modern input[type="url"],
+    .form-card-modern select,
+    .form-card-modern textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid #ced4da;
+        border-radius: 12px !important;
+        font-size: 15px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        box-sizing: border-box;
+    }
 
+    .form-card-modern input:focus,
+    .form-card-modern select:focus,
+    .form-card-modern textarea:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+        outline: none;
+    }
+
+    .form-card-modern form p {
+        margin-bottom: 16px;
+        text-align: left;
+    }
+
+    .form-card-modern form label {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    /* Насыщенная ярко-синяя кнопка */
+    .form-card-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 220px !important;
+        padding: 12px 32px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 15.5px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        cursor: pointer;
+    }
+
+    @media (hover: hover) {
+        .form-card-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .form-card-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .form-card-modern {
+            padding: 18px 14px !important;
+        }
+        .form-card-btn {
+            width: 100% !important;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <div class="form-card-modern">
+        <!-- Шапка со ссылкой и номером прибора -->
+        <div class="text-center border-bottom pb-3 mb-4">
+            <h4 class="font-weight-bold mb-1">
+                {% if dopin %}
+                    <a href="/{{ dopin }}" class="text-primary" style="text-decoration: none;">
+                        {{ title }}
+                    </a>
+                {% elif dop.exnumber %}
+                    <a href="/equipment/measureequipment/{{ dop.exnumber }}/" class="text-primary" style="text-decoration: none;">
+                        {{ title }}
+                    </a>
+                {% else %}
+                    {{ title }}
+                {% endif %}
+            </h4>
+
+            {% if dop.exnumber %}
+                <span class="badge badge-light text-muted px-3 py-1 mt-1" style="border-radius: 10px; font-size: 14px;">
+                    {{ dop.exnumber|slice:":5" }}
+                </span>
+            {% endif %}
+        </div>
+
+        <!-- Форма -->
+        <form method="post" enctype="multipart/form-data" class="form-register">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="text-center mt-4">
+                <button class="form-card-btn" type="submit">Записать</button>
+            </div>
+        </form>
+    </div>
 </div>
 {% endblock %}
