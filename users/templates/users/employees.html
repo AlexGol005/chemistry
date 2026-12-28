@@ -1,50 +1,173 @@
 {% extends 'main/base.html' %}
+
 {% block title %}
     Сотрудники компании
 {% endblock %}
 
 {% block content %}
-  <div class="col-12">
-      <a href= "{% url 'profile' %}" >
-     <center><h5>Сотрудники компании {{ company.name }}</h5></center> 
-     <br></a>
-      
-     {% if USER_HAVE_RIGHTS  %}    
-        <center>
-            <a href="{% url 'employeereg' %}" class="btn btn-primary mr-2 ml-2 mt-2 style="width:60%"> Добавить сотрудника </a>
-        </center>
-        <br>
-     {% endif %}
-      
-     <table class="table table-bordered">
-       <tr>
-           <th>Логин</th>
-           <th> Уровень доступа </th>
-           <th>ФИО</th>
-           <th>ФИО кратко (для документов)</th>
-           <th>Должность</th>
-           <th> email </th>
-           <th> Телефон </th>
-            <th> Ред </th>
-           
-       </tr>
+<style>
+    /* Современная закругленная карточка */
+    .emp-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 30px !important;
+    }
 
-         
-       {% for e in employees %}
-        <tr>
-              <td>{{ e.username }}</td>
-            <td>{{ e.groups.last|default_if_none:'' }}</td>
-            <td>{{ e.profile.name|default_if_none:'' }}</td>  
-            <td>{{ e.profile.short_name|default_if_none:'' }}</td>
-            <td>{{ e.profile.userposition|default_if_none:'' }}</td> 
-            <td>{{ e.profile.user_email|default_if_none:'' }}</td> 
-            <td>{{ e.profile.user_phone|default_if_none:'' }}</td> 
-{% if USER_HAVE_RIGHTS %}
-              <td> <a href="{% url 'employeeupdate' e.pk %}"  class="btn btn-outline-info mt-3">ред</a></td>
-            {% endif %}
-        </tr>
-       {% endfor %}
-     </table>
-<br>
+    /* Ссылка возврата в профиль */
+    .back-profile-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 10px;
+    }
+
+    .back-profile-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Насыщенная закругленная кнопка добавления */
+    .emp-add-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 60% !important;
+        max-width: 420px !important;
+        min-height: 46px !important;
+        padding: 11px 24px !important;
+        background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        font-size: 15px !important;
+        border: none !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+        text-decoration: none !important;
+        white-space: normal !important;
+        text-align: center !important;
+    }
+
+    @media (hover: hover) {
+        .emp-add-btn:hover {
+            background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            color: #ffffff !important;
+        }
+    }
+
+    .emp-add-btn:active {
+        transform: translateY(1px) !important;
+        background: #024bbf !important;
+    }
+
+    /* Аккуратная таблица сотрудников */
+    .emp-table {
+        border-radius: 12px !important;
+        overflow: hidden;
+        margin-bottom: 0 !important;
+    }
+
+    .emp-table th {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: 600;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .emp-table td {
+        vertical-align: middle !important;
+    }
+
+    /* Компактная скругленная кнопка "ред" */
+    .emp-edit-btn {
+        border-radius: 10px !important;
+        padding: 5px 14px !important;
+        font-weight: 500 !important;
+        font-size: 13.5px !important;
+        margin: 0 !important;
+    }
+
+    @media screen and (max-width: 576px) {
+        .emp-card {
+            padding: 16px 12px !important;
+        }
+        .emp-add-btn {
+            width: 100% !important;
+        }
+    }
+</style>
+
+<div class="col-12">
+    <div class="emp-card">
+        <!-- Шапка с возвратом в кабинет -->
+        <div class="text-center mb-3">
+            <a href="{% url 'profile' %}" class="back-profile-link">
+                ← Вернуться в кабинет пользователя
+            </a>
+            <h4 class="font-weight-bold mb-0">
+                Сотрудники компании «{{ company.name }}»
+            </h4>
+        </div>
+
+        <!-- Кнопка добавления сотрудника -->
+        {% if USER_HAVE_RIGHTS %}
+        <div class="text-center my-4">
+            <a href="{% url 'employeereg' %}" class="emp-add-btn">
+                Добавить сотрудника
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Таблица сотрудников -->
+        <table class="table table-bordered emp-table">
+            <thead>
+                <tr>
+                    <th>Логин</th>
+                    <th>Уровень доступа</th>
+                    <th>ФИО</th>
+                    <th>ФИО кратко (для документов)</th>
+                    <th>Должность</th>
+                    <th>email</th>
+                    <th>Телефон</th>
+                    {% if USER_HAVE_RIGHTS %}
+                        <th>Ред.</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in employees %}
+                <tr>
+                    <td><b>{{ e.username }}</b></td>
+                    <td>{{ e.groups.last|default_if_none:'' }}</td>
+                    <td>{{ e.profile.name|default_if_none:'' }}</td>
+                    <td>{{ e.profile.short_name|default_if_none:'' }}</td>
+                    <td>{{ e.profile.userposition|default_if_none:'' }}</td>
+                    <td>{{ e.profile.user_email|default_if_none:'' }}</td>
+                    <td>{{ e.profile.user_phone|default_if_none:'' }}</td>
+                    {% if USER_HAVE_RIGHTS %}
+                        <td class="text-center">
+                            <a href="{% url 'employeeupdate' e.pk %}" class="btn btn-outline-info emp-edit-btn">
+                                ред
+                            </a>
+                        </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if USER_HAVE_RIGHTS %}8{% else %}7{% endif %}" class="text-center text-muted py-3">
+                        Сотрудники пока не добавлены
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}
