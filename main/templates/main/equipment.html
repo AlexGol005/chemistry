@@ -7,21 +7,22 @@
 
 {% block content %}
 <style>
-    /* Современные секции-карточки для разделов */
+    /* Компактные закругленные карточки */
     .infra-section {
         background-color: #ffffff;
-        border-radius: 18px !important;
+        border-radius: 16px !important;
         border: 1px solid rgba(0, 0, 0, 0.06) !important;
-        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04) !important;
-        padding: 20px;
-        margin-bottom: 18px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04) !important;
+        padding: 12px 16px;
+        margin-bottom: 10px;
         text-align: center;
     }
 
-    .infra-section h5 {
+    .infra-section h6 {
         font-weight: 700;
         color: #1a202c;
-        margin-bottom: 14px;
+        margin-bottom: 10px;
+        font-size: 15px;
     }
 
     /* Насыщенные ярко-синие закругленные кнопки */
@@ -32,22 +33,22 @@
         background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
         color: #ffffff !important;
         font-weight: 600 !important;
-        font-size: 15px !important;
+        font-size: 14px !important;
         border: none !important;
-        border-radius: 12px !important;
-        padding: 12px 18px !important;
-        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25) !important;
+        border-radius: 11px !important;
+        padding: 9px 14px !important;
+        box-shadow: 0 3px 10px rgba(13, 110, 253, 0.22) !important;
         transition: transform 0.15s ease, box-shadow 0.15s ease !important;
         white-space: normal !important;
-        line-height: 1.3 !important;
+        line-height: 1.25 !important;
         text-decoration: none !important;
     }
 
     @media (hover: hover) {
         .infra-btn:hover {
             background: linear-gradient(135deg, #257cff 0%, #0d6efd 100%) !important;
-            transform: translateY(-2px) !important;
-            box-shadow: 0 6px 16px rgba(13, 110, 253, 0.35) !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 5px 14px rgba(13, 110, 253, 0.32) !important;
             color: #ffffff !important;
         }
     }
@@ -61,34 +62,52 @@
     .infra-grid-3 {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 10px;
+        gap: 8px;
+        margin-top: 8px;
     }
 
     .infra-grid-3 .infra-btn {
-        flex: 1 1 120px; /* На ПК в один ряд по 3, на узком телефоне аккуратно переносятся */
+        flex: 1 1 90px;
     }
 
-    /* Картинка внизу */
+    /* Два блока в один ряд (Помещения + Микроклимат) для экономии высоты */
+    .infra-two-cols {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .infra-two-cols .infra-section {
+        flex: 1 1 220px;
+        margin-bottom: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    /* Компактная картинка, чтобы всё влезало в 1 экран */
     .infra-img {
-        width: 100% !important;
-        max-width: 650px !important;
+        width: auto !important;
+        max-width: 100% !important;
+        max-height: 240px !important; /* Ограничиваем высоту, чтобы поместилось в 1 экран */
         height: auto !important;
-        border-radius: 18px !important;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08) !important;
-        margin: 10px auto 25px auto !important;
+        object-fit: contain !important;
+        border-radius: 14px !important;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
+        margin: 10px auto 15px auto !important;
         display: block !important;
     }
 </style>
 
-<div class="col-12">
-    <h3 class="text-center font-weight-bold mb-4">
+<div class="col-8">
+    <h4 class="text-center font-weight-bold mb-3" style="font-size: 1.25rem;">
         Инфраструктура лаборатории: оборудование, помещения и микроклимат
-    </h3>
+    </h4>
 
     <!-- Блок 1: Лабораторное оборудование -->
     <div class="infra-section">
-        <h5>Лабораторное оборудование</h5>
+        <h6>Лабораторное оборудование</h6>
         
         <a href="{% url 'euipmentall' %}" class="infra-btn w-100">
             Все приборы
@@ -101,20 +120,21 @@
         </div>
     </div>
 
-    <!-- Блок 2: Помещения -->
-    <div class="infra-section">
-        <h5>Помещения</h5>
-        <a href="{% url 'rooms' %}" class="infra-btn w-100">
-            Смотреть и добавить помещения
-        </a>
-    </div>
+    <!-- Блоки 2 и 3 в одну строку: Помещения + Микроклимат -->
+    <div class="infra-two-cols">
+        <div class="infra-section">
+            <h6>Помещения</h6>
+            <a href="{% url 'rooms' %}" class="infra-btn w-100">
+                Смотреть и добавить помещения
+            </a>
+        </div>
 
-    <!-- Блок 3: Микроклимат -->
-    <div class="infra-section">
-        <h5>Микроклимат в помещениях</h5>
-        <a href="{% url 'meteo' %}" class="infra-btn w-100">
-            Смотреть и добавить условия окружающей среды
-        </a>
+        <div class="infra-section">
+            <h6>Микроклимат в помещениях</h6>
+            <a href="{% url 'meteo' %}" class="infra-btn w-100">
+                Смотреть и добавить условия окружающей среды
+            </a>
+        </div>
     </div>
 
     <!-- Иллюстрация -->
