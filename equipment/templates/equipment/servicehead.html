@@ -2,49 +2,129 @@
 {% load crispy_forms_filters %}
 {% load crispy_forms_tags %}
 
-{#название страницы#}
-{#стандартная#}
 {% block title %}
-    ТОиР заголовок
+    ТОиР — Периодическое техническое обслуживание
 {% endblock %}
-{#конец названия страницы#}
 
 {% block content %}
-<div class="col-8">  
-{#заголовок#}
-    <a href="{% url 'managerequipment' %}">
-    <div style="text-align: center;"><h4> Периодическое техническое обслуживание лабораторного оборудования ТО-2</h4></div>
-    </a>
-{#конец заголовка #}
- <hr>   
-{#форма для массового формирования ТОИР на год #}
-<div style="text-align: center; margin-top: 25px">
-   <h6>Сформировать график ТОиР в базе данных на год (введите нужный год в форме ниже)</h6> 
-</div>
-    <div style="text-align: center; margin-top: 25px">
-        <form action="{% url 'create' %}" method="GET">
-            {% csrf_token %}
-            {% crispy yearform %}
-        </form>
+<style>
+    /* Современная закругленная карточка */
+    .toir-head-card {
+        background-color: #ffffff;
+        border-radius: 18px !important;
+        border: 1px solid rgba(0, 0, 0, 0.06) !important;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.05) !important;
+        padding: 24px !important;
+        margin-bottom: 30px !important;
+    }
+
+    .back-manage-link {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #0d6efd;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
+
+    .back-manage-link:hover {
+        text-decoration: underline;
+    }
+
+    /* Сетка из двух форм в один ряд */
+    .toir-head-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .toir-head-box {
+        flex: 1 1 220px;
+        background-color: #f8f9fa;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 14px;
+        padding: 18px 16px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .toir-head-box-admin {
+        background-color: #f4f7fb;
+        border: 1px solid rgba(13, 110, 253, 0.16);
+    }
+
+    .toir-head-title {
+        font-weight: 700;
+        color: #1a202c;
+        font-size: 14.5px;
+        margin-bottom: 14px;
+        line-height: 1.35;
+    }
+
+    /* Закругление полей и кнопок Crispy Form */
+    .toir-head-card .form-control,
+    .toir-head-card select,
+    .toir-head-card input[type="text"],
+    .toir-head-card input[type="number"] {
+        border-radius: 12px !important;
+    }
+
+    .toir-head-card form button[type="submit"],
+    .toir-head-card form input[type="submit"] {
+        border-radius: 12px !important;
+        padding: 9px 24px !important;
+        font-weight: 600 !important;
+        width: 100%;
+    }
+
+    @media screen and (max-width: 576px) {
+        .toir-head-card {
+            padding: 18px 14px !important;
+        }
+        .toir-head-box {
+            padding: 15px 12px;
+        }
+    }
+</style>
+
+<div class="col-8">
+    <div class="toir-head-card">
+        <!-- Заголовок со ссылкой возврата -->
+        <div class="text-center border-bottom pb-3 mb-4">
+            <a href="{% url 'managerequipment' %}" class="back-manage-link">
+                ← Управление оборудованием
+            </a>
+            <h4 class="font-weight-bold mb-0">
+                Периодическое техническое обслуживание лабораторного оборудования (ТО-2)
+            </h4>
+        </div>
+
+        <!-- Две формы рядом -->
+        <div class="toir-head-grid">
+            <!-- Форма для массового формирования ТОиР на год -->
+            <div class="toir-head-box toir-head-box-admin">
+                <div class="toir-head-title text-primary">
+                    Сформировать график ТОиР в базе данных на год (введите нужный год в форме ниже)
+                </div>
+                <form action="{% url 'create' %}" method="GET" class="mb-0">
+                    {% csrf_token %}
+                    {% crispy yearform %}
+                </form>
+            </div>
+
+            <!-- Смотреть и редактировать ТОиР на год -->
+            <div class="toir-head-box">
+                <div class="toir-head-title">
+                    Смотреть и редактировать график ТОиР на год (введите нужный год в форме ниже)
+                </div>
+                <form action="{% url 'service' date %}" method="GET" class="mb-0">
+                    {% csrf_token %}
+                    {% crispy yearform %}
+                </form>
+            </div>
+        </div>
     </div>
-{#конец формы #}
-<hr>
-
-
-{#смотреть ТОИР на год #}
-<div style="text-align: center; margin-top: 25px">
-   <h6>Смотреть и редактировать график ТОиР на год (введите нужный год в форме ниже)</h6> 
-</div>
-    <div style="text-align: center; margin-top: 25px">
-        <form action="{% url 'service' date %}" method="GET">
-            {% csrf_token %}
-            {% crispy yearform %}
-        </form>
-    </div>
-{#конец формы #}
-<hr>
-
-
-  
 </div>
 {% endblock %}
