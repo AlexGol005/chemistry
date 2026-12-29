@@ -7,9 +7,6 @@
 {% endblock %}
 
 {% block content %}
-<!-- Стили Select2 -->
-<link href="https://jsdelivr.net" rel="stylesheet" />
-
 <style>
     /* Современная закругленная карточка */
     .reg-lo-card {
@@ -117,7 +114,7 @@
         border-radius: 12px !important;
     }
 
-    /* Стилизация поля Select2 под общий дизайн карточки */
+    /* Стилизация штатного виджета DAL Select2 (Производитель) под общий стиль формы */
     .reg-lo-card .select2-container {
         width: 100% !important;
     }
@@ -129,11 +126,18 @@
         border-radius: 12px !important;
         display: flex !important;
         align-items: center !important;
+        background-color: #ffffff !important;
+    }
+
+    .reg-lo-card .select2-container--default .select2-selection--single .select2-selection__rendered {
+        padding-left: 0 !important;
+        color: #495057 !important;
+        line-height: 1.5 !important;
     }
 
     .reg-lo-card .select2-container--default .select2-selection--single .select2-selection__arrow {
         height: 100% !important;
-        right: 8px !important;
+        right: 10px !important;
     }
 
     .reg-lo-card form button[type="submit"],
@@ -193,62 +197,4 @@
         </form>
     </div>
 </div>
-
-<!-- Подключаем jQuery и Select2 -->
-<script src="https://jquery.com"></script>
-<script src="https://jsdelivr.net"></script>
-
-<script>
-$(document).ready(function() {
-    var $select = $('#id_manufacturer');
-
-    // Уничтожаем поломанную инициализацию DAL, если она успела навеситься
-    if ($select.hasClass('select2-hidden-accessible')) {
-        $select.select2('destroy');
-    }
-
-    // Запускаем рабочий Select2 с поиском и вводом нового значения
-    $select.select2({
-        width: '100%',
-        placeholder: 'Введите название производителя...',
-        allowClear: true,
-        tags: true,
-        language: {
-            noResults: function () {
-                return "Ничего не найдено. Нажмите Enter, чтобы добавить";
-            },
-            searching: function () {
-                return "Поиск...";
-            }
-        },
-        ajax: {
-            url: "{% url 'manufacturer-autocomplete' %}",
-            dataType: 'json',
-            delay: 250,
-            data: function (params) {
-                return {
-                    q: params.term || '',
-                    page: params.page || 1
-                };
-            },
-            processResults: function (data) {
-                return {
-                    results: data.results || []
-                };
-            }
-        },
-        createTag: function (params) {
-            var term = $.trim(params.term);
-            if (term === '') {
-                return null;
-            }
-            return {
-                id: term,
-                text: term + ' (Создать нового)',
-                newTag: true
-            };
-        }
-    });
-});
-</script>
 {% endblock %}
