@@ -156,6 +156,84 @@ def HeadEmployeereg(request):
 
 
 
+@login_required
+def Employeereg(request):
+    """выводит форму для добавления пользователя (сотрудника) и его профиля уже зарегистрированным начальником лаборатории"""
+    """path('employeereg/', views.Employeereg, name='employeereg'),"""
+    """'users/reg.html'"""
+    
+    if request.method == "POST":
+        group_name = 'Базовый пользователь'
+        if request.user.has_perm('equipment.add_equipment') or request.user.is_superuser:
+            form = UserRegisterForm(request.POST)
+            form1 = ProfileRegisterForm(request.POST) 
+            if form.is_valid() and form1.is_valid():
+                u_f = form.save(commit=False)
+                p_f = form1.save(commit=False)
+
+                username = form.cleaned_data.get('username')
+                user_email = form1.cleaned_data.get('user_email')
+                password = get_random_string(length=12)
+
+                u_f.email = user_email
+                u_f.set_password(password)
+                u_f.save()
+
+                p_f.user_id = u_f.id
+                p_f.userid = request.user.profile.userid
+                p_f.save()
+
+                company = Company.objects.get(userid=request.user.profile.userid)
+                au, create = CompanyActiveEmployesLists.objects.get_or_create(company=company)
+                if au.list_employees:
+                    au.list_employees = f'{au.list_employees} {u_f.pk}'
+                else:
+                    au.list_employees = f'{u_f.pk}'
+                au.save()
+                   
+                g = Group.objects.get(name=group_name)
+                g.user_set.add(u_f)
+
+                if user_email:
+                    subject = 'Регистрация сотрудника на сайте химия.site'
+                    email_body = (
+                        f"Здравствуйте!\n\n"
+                        f"Для вас создана учетная запись сотрудника в системе учета лабораторного оборудования и регистрации микроклимата.\n\n"
+                        f"Страница входа: https://xn--h1aal8a3c.site"
+                        f"Логин: {username}\n"
+                        f"Пароль: {password}\n\n"
+                        f"С уважением, служба поддержки\n"
+                        f"Почта для связи: info@химия.site\n"
+                        f"Телефон: +7 (950) 048-40-71"
+                    )
+                    email(subject, email_body, user_email)
+
+                messages.success(request, f'Пользователь {username} был успешно создан! Данные для входа отправлены на почту.')
+                return redirect('employees')
+            else:
+                if form.errors:
+                    messages.add_message(request, messages.ERROR, form.errors)
+                if form1.errors:
+                    messages.add_message(request, messages.ERROR, form1.errors)
+                return redirect('employees')
+                
+        else:
+            messages.error(request, 'Раздел доступен только продвинутому пользователю')
+            return redirect('employees')
+    else:
+        form = UserRegisterForm()
+        form1 = ProfileRegisterForm()
+        data = {
+            'title': 'Страница регистрации - Управление Лабораторией',
+            'form': form,
+            'form1': form1,
+        }
+        return render(request, 'users/reg.html', data)
+
+
+
+
+
 class ProfileView(LoginRequiredMixin, TemplateView):
     """выводит персональную страницу """
     template_name = 'users/profile.html'
@@ -272,82 +350,7 @@ class BalanceChangeView(LoginRequiredMixin, TemplateView):
 
 
 
-@login_required
-def Employeereg(request):
-    """выводит форму для добавления пользователя (сотрудника) и его профиля уже зарегистрированным начальником лаборатории"""
-    """path('employeereg/', views.Employeereg, name='employeereg'),"""
-    """'users/reg.html'"""
-    
-    if request.method == "POST":
-        group_name = 'Базовый пользователь'
-        if request.user.has_perm('equipment.add_equipment') or request.user.is_superuser:
-            form = UserRegisterForm(request.POST)
-            form1 = ProfileRegisterForm(request.POST) 
-            if form.is_valid() and form1.is_valid():
-                u_f = form.save()
-                p_f = form1.save(commit=False)
-                p_f.user_id = u_f.id
-                p_f.userid = request.user.profile.userid
-                p_f.save() 
-                company = Company.objects.get(userid=request.user.profile.userid)
-                au, create = CompanyActiveEmployesLists.objects.get_or_create(company=company)
-                if au.list_employees:
-                   a = au.list_employees
-                   au.list_employees = f'{a} {u_f.pk}'
-                   au.save()
-                else:
-                   au.list_employees = f'{u_f.pk}'
-                   au.save()
-                   
-                g = Group.objects.get(name=group_name)
-                g.user_set.add(u_f)
-                username = form.cleaned_data.get('username')
-               
-                user = User.objects.get(pk=u_f.pk)
-                password = User.objects.make_random_password()
-                user.set_password(password)
-                user.save(update_fields=['password'])
 
-               
-                u_f.email = p_f.user_email
-                u_f.save()
-                messages.success(request, f'Пользовать {username} был успешно создан!')
-                user_email = form1.cleaned_data.get('user_email')
-
-                if user_email:
-
-                   subject = f'Сообщение c JL о регистрации нового пользователя'
-                   email_body = f"Для вас создана учетная запись\n" \
-                                f"в базе обслуживания лабораторного обрудования и регистрации микроклимата\n" \
-                                f"ссылка для входа:\n" \
-                                f"https://www.journallabeq.ru/login/\n" \
-                                f"Данные для входа на сайт:\n" \
-                                f"логин: {username};\n"\
-                                f"пароль: {password}\n"
-                   
-   
-                   email(subject, email_body, user_email)
-                   
-                user = User.objects.get(username=username)
-                user.set_password(password)
-                user.save(update_fields=['password'])
-                return redirect('employees')
-            else:
-                messages.add_message(request, messages.ERROR, form.errors)
-                return redirect('employees')
-                
-        else:
-            messages.success(request, 'Раздел доступен только продвинутому пользователю')
-            return redirect('employees')
-    else:
-        form = UserRegisterForm()
-        form1 = ProfileRegisterForm()
-        data =         {
-            'title': 'Страница регистрации - Управление Лабораторией',
-            'form': form,
-            'form1': form1,
-        }
-        return render(request,  'users/reg.html', data)
         
        
 def EmployeeUpdateView(request, str):
