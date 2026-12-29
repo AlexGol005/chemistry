@@ -80,183 +80,191 @@
 
 {# СОВРЕМЕННАЯ ШАПКА САЙТА #}
 <nav class="navbar navbar-expand-lg navbar-light modern-navbar">
-    <div class="container-fluid" style="max-width: 1300px;">
-        <!-- Логотип -->
-        <a href="/" class="navbar-brand d-flex align-items-center py-0 m-0">
-            <img src="{% static 'main/img/3.png' %}" alt="Лого" style="height: 38px; width: auto;">
-        </a>
+    <!-- Логотип зафиксирован по ширине и высоте, чтобы main.css его не растягивал -->
+    <a href="/" class="navbar-brand d-flex align-items-center py-0 m-0">
+        <img src="{% static 'main/img/3.png' %}" alt="Лого" class="navbar-logo">
+    </a>
 
-        <button class="navbar-toggler border-0" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation" style="border-radius: 10px;">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        
-        <div class="collapse navbar-collapse" id="navbarNavDropdown">
-            <style>
-                .modern-navbar {
-                    background-color: rgba(255, 255, 255, 0.96) !important;
-                    backdrop-filter: blur(8px);
-                    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-                    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.03);
-                    padding: 10px 16px !important;
-                    position: sticky;
-                    top: 0;
-                    z-index: 1030;
+    <button class="navbar-toggler border-0" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation" style="border-radius: 10px;">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    
+    <div class="collapse navbar-collapse" id="navbarNavDropdown">
+        <style>
+            .modern-navbar {
+                background-color: rgba(255, 255, 255, 0.96) !important;
+                backdrop-filter: blur(8px);
+                border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+                box-shadow: 0 2px 14px rgba(0, 0, 0, 0.03);
+                padding: 8px 16px !important;
+                width: 100% !important;
+            }
+
+            .modern-navbar .navbar-logo {
+                height: 38px !important;
+                width: auto !important;
+                max-width: none !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                display: inline-block !important;
+            }
+
+            #navbarNavDropdown .nav-item {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            #navbarNavDropdown .nav-link, 
+            #navbarNavDropdown .btn {
+                height: 38px; 
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                box-sizing: border-box;
+                padding: 0 13px !important;
+                margin: 3px 4px !important;
+                border-radius: 10px !important;
+                font-size: 14.5px;
+                font-weight: 500;
+                transition: all 0.15s ease;
+                white-space: nowrap !important;
+            }
+
+            #navbarNavDropdown .nav-link {
+                color: #343a40 !important;
+                border: 1px solid transparent;
+            }
+
+            #navbarNavDropdown .nav-link:hover {
+                background-color: #f1f5f9;
+                color: #0d6efd !important;
+            }
+
+            #navbarNavDropdown .nav-link.active {
+                font-weight: 700;
+                color: #0d6efd !important;
+                background-color: #eef4ff;
+            }
+
+            #navbarNavDropdown .btn {
+                font-weight: 600;
+            }
+
+            .btn-fixed-lg { min-width: 175px; }
+            .btn-fixed-sm { min-width: 88px; }
+
+            /* АДАПТИВНОСТЬ МЕНЮ ДЛЯ СМАРТФОНОВ */
+            @media screen and (max-width: 991.98px) {
+                #navbarNavDropdown .navbar-nav {
+                    padding-top: 10px;
+                    padding-bottom: 6px;
                 }
-
                 #navbarNavDropdown .nav-item {
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
+                    width: 100% !important;
+                    display: block !important;
                 }
-
-                /* Унифицируем высоту, скругления и отступы */
                 #navbarNavDropdown .nav-link, 
-                #navbarNavDropdown .btn {
-                    height: 38px; 
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    box-sizing: border-box;
-                    padding: 0 14px !important;
-                    margin: 4px !important;
-                    border-radius: 11px !important;
-                    font-size: 14.5px;
-                    font-weight: 500;
-                    transition: all 0.15s ease;
-                    white-space: nowrap;
+                #navbarNavDropdown .btn,
+                #navbarNavDropdown form,
+                #navbarNavDropdown form button {
+                    display: flex !important;
+                    width: 100% !important;
+                    max-width: 100% !important;
+                    margin: 5px 0 !important;
+                    white-space: normal !important;
+                    height: auto !important;
+                    min-height: 42px;
+                    padding: 8px 14px !important;
                 }
+            }
+        </style>
 
-                #navbarNavDropdown .nav-link {
-                    color: #343a40 !important;
-                    border: 1px solid transparent;
-                }
+        <ul class="navbar-nav justify-content-center align-items-center w-100 text-center flex-wrap">
+            <li class="nav-item">
+                <a class="nav-link active" aria-current="page" href="/">JournalLab</a>
+            </li>
 
-                #navbarNavDropdown .nav-link:hover {
-                    background-color: #f1f5f9;
-                    color: #0d6efd !important;
-                }
-
-                #navbarNavDropdown .nav-link.active {
-                    font-weight: 700;
-                    color: #0d6efd !important;
-                    background-color: #eef4ff;
-                }
-
-                #navbarNavDropdown .btn {
-                    font-weight: 600;
-                }
-
-                .btn-fixed-lg { min-width: 175px; }
-                .btn-fixed-sm { min-width: 88px; }
-
-                /* АДАПТИВНОСТЬ МЕНЮ ДЛЯ СМАРТФОНОВ */
-                @media screen and (max-width: 991.98px) {
-                    #navbarNavDropdown .navbar-nav {
-                        padding-top: 12px;
-                        padding-bottom: 8px;
-                    }
-                    #navbarNavDropdown .nav-item {
-                        width: 100% !important;
-                        display: block !important;
-                    }
-                    #navbarNavDropdown .nav-link, 
-                    #navbarNavDropdown .btn,
-                    #navbarNavDropdown form,
-                    #navbarNavDropdown form button {
-                        display: flex !important;
-                        width: 100% !important;
-                        max-width: 100% !important;
-                        margin: 5px 0 !important;
-                        white-space: normal !important;
-                        height: auto !important;
-                        min-height: 42px;
-                        padding: 8px 14px !important;
-                    }
-                }
-            </style>
-            <ul class="navbar-nav justify-content-center align-items-center w-100 text-center flex-wrap">
+            {# Блок для НЕ химических страниц #}
+            {% if 'chem' not in request.path and request.user.profile.userid != "chem" %}                         
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="/">JournalLab</a>
+                    <a class="nav-link" href="{% url 'about' %}">О&nbsp;сайте</a>
                 </li>
-
-                {# Блок для НЕ химических страниц #}
-                {% if 'chem' not in request.path and request.user.profile.userid != "chem" %}                         
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'about' %}">О&nbsp;сайте</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'eq' %}">Ресурсы</a>
-                    </li>
-                    {% if user.is_authenticated and USER_HAVE_RIGHTS %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'managerequipment' %}">Управление ресурсами</a>
-                        </li>
-                    {% endif %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'blog' %}">Блог о ЛО</a>
-                    </li>
-                {% endif %}                  
-
-                {% if 'chem' in request.path %} 
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'chem' %}">Химия</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'tables' %}" target="_blank" rel="noopener noreferrer">Таблицы</a>
-                    </li>
-                {% endif %}  
-
-                <li class="nav-item">               
-                    <a href="{% url 'contact_page' %}" class="btn btn-warning btn-fixed-lg">Обратная связь</a>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'eq' %}">Ресурсы</a>
                 </li>
+                {% if user.is_authenticated and USER_HAVE_RIGHTS %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'managerequipment' %}">Управление ресурсами</a>
+                    </li>
+                {% endif %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'blog' %}">Блог о ЛО</a>
+                </li>
+            {% endif %}                  
 
-                {# Авторизация для НЕ химических страниц #}
-                {% if 'chem' not in request.path %}   
-                    {% if not user.is_authenticated %}
-                        <li class="nav-item">
-                            <a href="{% url 'heademployeereg' %}" class="btn btn-outline-success btn-fixed-lg">Попробовать бесплатно</a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{% url 'user' %}" class="btn btn-outline-info btn-fixed-sm">Войти</a>
-                        </li>
-                    {% else %}
-                        {% if request.user.profile.userid != "chem" %}
-                            <li class="nav-item">
-                                <a href="{% url 'profile' %}" class="btn btn-outline-warning btn-fixed-lg">ЛК Лаборатории</a>
-                            </li>
-                            <li class="nav-item">
-                                <form action="{% url 'exit' %}" method="post" style="display:inline;">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-outline-warning btn-fixed-sm">Выйти</button>
-                                </form>
-                            </li>
-                        {% endif %} 
-                    {% endif %} 
-                {% endif %} 
+            {% if 'chem' in request.path %} 
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'chem' %}">Химия</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'tables' %}" target="_blank" rel="noopener noreferrer">Таблицы</a>
+                </li>
+            {% endif %}  
 
-                {# Авторизация для химических страниц #}
-                {% if 'chem' in request.path %}   
-                    {% if not user.is_authenticated %}
+            <li class="nav-item">               
+                <a href="{% url 'contact_page' %}" class="btn btn-warning btn-fixed-lg">Обратная связь</a>
+            </li>
+
+            {# Авторизация для НЕ химических страниц #}
+            {% if 'chem' not in request.path %}   
+                {% if not user.is_authenticated %}
+                    <li class="nav-item">
+                        <a href="{% url 'heademployeereg' %}" class="btn btn-outline-success btn-fixed-lg">Попробовать бесплатно</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'user' %}" class="btn btn-outline-info btn-fixed-sm">Войти</a>
+                    </li>
+                {% else %}
+                    {% if request.user.profile.userid != "chem" %}
                         <li class="nav-item">
-                            <a href="{% url 'chemuser' %}" class="btn btn-outline-info btn-fixed-sm">Войти</a>
+                            <a href="{% url 'profile' %}" class="btn btn-outline-warning btn-fixed-lg">ЛК Лаборатории</a>
                         </li>
-                    {% else %}
                         <li class="nav-item">
-                            <a href="{% url 'chemprofile' %}" class="btn btn-outline-warning btn-fixed-lg">ЛК Химии</a>
-                        </li>
-                        <li class="nav-item">
-                            <form action="{% url 'chemexit' %}" method="post" style="display:inline;">
+                            <form action="{% url 'exit' %}" method="post" style="display:inline;">
                                 {% csrf_token %}
                                 <button type="submit" class="btn btn-outline-warning btn-fixed-sm">Выйти</button>
                             </form>
                         </li>
                     {% endif %} 
                 {% endif %} 
-            </ul>
-        </div>
+            {% endif %} 
+
+            {# Авторизация для химических страниц #}
+            {% if 'chem' in request.path %}   
+                {% if not user.is_authenticated %}
+                    <li class="nav-item">
+                        <a href="{% url 'chemuser' %}" class="btn btn-outline-info btn-fixed-sm">Войти</a>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a href="{% url 'chemprofile' %}" class="btn btn-outline-warning btn-fixed-lg">ЛК Химии</a>
+                    </li>
+                    <li class="nav-item">
+                        <form action="{% url 'chemexit' %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-warning btn-fixed-sm">Выйти</button>
+                        </form>
+                    </li>
+                {% endif %} 
+            {% endif %} 
+        </ul>
     </div>
 </nav>
 {# конец шапки #}
+
+
 
 {# Всплывающие сообщения #}       
 <div class="container mt-4 table-list no-gutters">
