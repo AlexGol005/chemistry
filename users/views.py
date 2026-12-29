@@ -118,21 +118,19 @@ def HeadEmployeereg(request):
             newcompany = Company.objects.get_or_create(userid=newuserid, pay = False, name=name_prima, name_big=name_prima)
 
             if user_email:
-               subject = 'Регистрация на сайте химия.site'
-               email_body = (
-                   f"Здравствуйте!\n\n"
-                   f"Для вас создана учетная запись в системе учета лабораторного оборудования и регистрации микроклимата.\n\n"
-                   f"Страница входа: https://химия.site/login/\n"
-                   f"Логин: {username}\n"
-                   f"Пароль: {password}\n\n"
-                   f"После входа в личный кабинет вы сможете заполнить данные вашей организации.\n\n"
-                   f"С уважением, служба поддержки\n"
-                   f"Почта для связи: info@химия.site\n"
-                   f"Телефон: +7 (950) 048-40-71"
-               )
+                subject = 'Регистрация сотрудника на сайте химия.site'
+                email_body = (
+                    f"Здравствуйте!\n\n"
+                    f"Для вас создана учетная запись сотрудника в системе учета лабораторного оборудования и регистрации микроклимата.\n\n"
+                    f"Страница входа: https://xn--h1aal8a3c.site"
+                    f"Логин: {username}\n"
+                    f"Пароль: {password}\n\n"
+                    f"С уважением, служба поддержки\n"
+                    f"Почта для связи: info@химия.site\n"
+                    f"Телефон: +7 (950) 048-40-71"
+                )
+                email(subject, email_body, user_email)
 
-               
-               email(subject, email_body, user_email)
                              
                                  
                                
