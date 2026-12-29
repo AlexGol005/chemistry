@@ -117,7 +117,7 @@
         border-radius: 12px !important;
     }
 
-    /* Стилизация поля Select2 под ваш общий дизайн */
+    /* Стилизация поля Select2 под общий дизайн карточки */
     .reg-lo-card .select2-container {
         width: 100% !important;
     }
@@ -194,67 +194,61 @@
     </div>
 </div>
 
-<!-- Подключаем jQuery (если еще не загружен в base.html) -->
-<script>
-    if (!window.jQuery) {
-        document.write('<script src="https://jquery.com"><\/script>');
-    }
-</script>
-
-<!-- Подключаем Select2 и медиа-файлы формы Django -->
+<!-- Подключаем jQuery и Select2 -->
+<script src="https://jquery.com"></script>
 <script src="https://jsdelivr.net"></script>
-{{ form.media }}
 
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-    if (window.jQuery) {
-        var $select = $('#id_manufacturer');
+$(document).ready(function() {
+    var $select = $('#id_manufacturer');
 
-        // Если стандартный DAL не инициализировался сам, запускаем Select2 вручную
-        if ($select.length && !$select.hasClass('select2-hidden-accessible')) {
-            $select.select2({
-                width: '100%',
-                placeholder: 'Выберите или введите производителя...',
-                allowClear: true,
-                tags: true,
-                language: {
-                    noResults: function () {
-                        return "Производитель не найден. Нажмите Enter, чтобы добавить нового";
-                    },
-                    searching: function () {
-                        return "Поиск...";
-                    }
-                },
-                ajax: {
-                    url: "{% url 'manufacturer-autocomplete' %}",
-                    dataType: 'json',
-                    delay: 250,
-                    data: function (params) {
-                        return {
-                            q: params.term || '',
-                            page: params.page || 1
-                        };
-                    },
-                    processResults: function (data) {
-                        return {
-                            results: data.results || []
-                        };
-                    }
-                },
-                createTag: function (params) {
-                    var term = $.trim(params.term);
-                    if (term === '') {
-                        return null;
-                    }
-                    return {
-                        id: term,
-                        text: term + ' (Добавить нового)',
-                        newTag: true
-                    };
-                }
-            });
-        }
+    // Уничтожаем поломанную инициализацию DAL, если она успела навеситься
+    if ($select.hasClass('select2-hidden-accessible')) {
+        $select.select2('destroy');
     }
+
+    // Запускаем рабочий Select2 с поиском и вводом нового значения
+    $select.select2({
+        width: '100%',
+        placeholder: 'Введите название производителя...',
+        allowClear: true,
+        tags: true,
+        language: {
+            noResults: function () {
+                return "Ничего не найдено. Нажмите Enter, чтобы добавить";
+            },
+            searching: function () {
+                return "Поиск...";
+            }
+        },
+        ajax: {
+            url: "{% url 'manufacturer-autocomplete' %}",
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                return {
+                    q: params.term || '',
+                    page: params.page || 1
+                };
+            },
+            processResults: function (data) {
+                return {
+                    results: data.results || []
+                };
+            }
+        },
+        createTag: function (params) {
+            var term = $.trim(params.term);
+            if (term === '') {
+                return null;
+            }
+            return {
+                id: term,
+                text: term + ' (Создать нового)',
+                newTag: true
+            };
+        }
+    });
 });
 </script>
 {% endblock %}
