@@ -7,6 +7,9 @@
 {% endblock %}
 
 {% block content %}
+<!-- Стили Select2 -->
+<link href="https://jsdelivr.net" rel="stylesheet" />
+
 <style>
     /* Современная закругленная карточка */
     .reg-lo-card {
@@ -114,6 +117,25 @@
         border-radius: 12px !important;
     }
 
+    /* Стилизация поля Select2 под ваш общий дизайн */
+    .reg-lo-card .select2-container {
+        width: 100% !important;
+    }
+
+    .reg-lo-card .select2-container--default .select2-selection--single {
+        height: calc(1.5em + 0.75rem + 2px) !important;
+        padding: 0.375rem 0.75rem !important;
+        border: 1px solid #ced4da !important;
+        border-radius: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    .reg-lo-card .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 100% !important;
+        right: 8px !important;
+    }
+
     .reg-lo-card form button[type="submit"],
     .reg-lo-card form input[type="submit"] {
         border-radius: 12px !important;
@@ -171,61 +193,68 @@
         </form>
     </div>
 </div>
-{{ form.media }}
-{% endblock %}
 
-<!-- Подключаем jQuery, если он не был подключен в base.html выше -->
+<!-- Подключаем jQuery (если еще не загружен в base.html) -->
 <script>
     if (!window.jQuery) {
         document.write('<script src="https://jquery.com"><\/script>');
     }
 </script>
 
-<!-- Стили и скрипты Select2 + DAL -->
-<link href="https://jsdelivr.net" rel="stylesheet" />
+<!-- Подключаем Select2 и медиа-файлы формы Django -->
 <script src="https://jsdelivr.net"></script>
 {{ form.media }}
 
 <script>
-$(document).ready(function() {
-    var $select = $('#id_manufacturer');
+document.addEventListener("DOMContentLoaded", function() {
+    if (window.jQuery) {
+        var $select = $('#id_manufacturer');
 
-    // Если стандартный DAL не сработал, инициализируем Select2 вручную
-    if (!$select.hasClass('select2-hidden-accessible')) {
-        $select.select2({
-            width: '100%',
-            placeholder: 'Начните вводить название производителя...',
-            allowClear: true,
-            tags: true, // Позволяет вводить нового производителя, если его нет в списке
-            ajax: {
-                url: "{% url 'manufacturer-autocomplete' %}",
-                dataType: 'json',
-                delay: 250,
-                data: function (params) {
-                    return {
-                        q: params.term // поисковый запрос, который ждет DAL
-                    };
+        // Если стандартный DAL не инициализировался сам, запускаем Select2 вручную
+        if ($select.length && !$select.hasClass('select2-hidden-accessible')) {
+            $select.select2({
+                width: '100%',
+                placeholder: 'Выберите или введите производителя...',
+                allowClear: true,
+                tags: true,
+                language: {
+                    noResults: function () {
+                        return "Производитель не найден. Нажмите Enter, чтобы добавить нового";
+                    },
+                    searching: function () {
+                        return "Поиск...";
+                    }
                 },
-                processResults: function (data) {
+                ajax: {
+                    url: "{% url 'manufacturer-autocomplete' %}",
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return {
+                            q: params.term || '',
+                            page: params.page || 1
+                        };
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results || []
+                        };
+                    }
+                },
+                createTag: function (params) {
+                    var term = $.trim(params.term);
+                    if (term === '') {
+                        return null;
+                    }
                     return {
-                        results: data.results
+                        id: term,
+                        text: term + ' (Добавить нового)',
+                        newTag: true
                     };
                 }
-            },
-            createTag: function (params) {
-                var term = $.trim(params.term);
-                if (term === '') {
-                    return null;
-                }
-                return {
-                    id: term,
-                    text: term + ' (Создать нового)',
-                    newTag: true
-                };
-            }
-        });
+            });
+        }
     }
 });
 </script>
 {% endblock %}
-
