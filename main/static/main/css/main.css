@@ -254,7 +254,7 @@ main center a {
     width: 100% !important;
 }
 
-sudo bash -c 'cat << EOF >> /var/www/labjournaleq/LabBookeq/static/main/css/main.css
+
 
 /* ========================================================================== 
    8. АДАПТИВНОСТЬ ТАБЛИЦ И БОКОВОЙ ПАНЕЛИ НА СМАРТФОНАХ
@@ -337,5 +337,6 @@ sudo bash -c 'cat << EOF >> /var/www/labjournaleq/LabBookeq/static/main/css/main
     word-wrap: break-word !important;
     overflow-wrap: break-word !important;
     white-space: normal !important;
+   }
 
 
