@@ -124,6 +124,16 @@
         margin: 0 !important;
     }
 
+    /* Снимаем ограничение max-width: 600px из main.css для формы комментария */
+    .ver-card .form-register {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin-top: 0 !important;
+        background: transparent !important;
+        border: none !important;
+    }
+
     /* Закругление полей Crispy Form */
     .ver-card .form-control,
     .ver-card select,
@@ -245,8 +255,8 @@
                     <td>{{ obj.price|default:" " }}</td>
                     <td>
                         {% if obj.img %}
-                            <a href="{{ obj.arshin }}" target="_blank" rel="noopener noreferrer" class="font-weight-bold">
-                                {{ obj.certnumber|default:" " }}
+                            <a href="{{ obj.img.url }}" target="_blank" rel="noopener noreferrer" class="font-weight-bold">
+                                {{ obj.certnumber|default:"скан" }}
                             </a>
                         {% else %}
                             {{ obj.certnumber|default:" " }}
@@ -287,10 +297,12 @@
         </form>
 
         <div class="border-top pt-3">
-            <h6 class="font-weight-bold text-center mb-2">
-                Примечание о метрологическом обеспечении прибора (телефоны поверителей и так далее)
-            </h6>
-            <div class="ver-metro-note">
-                {{ title.notemetrology|default_if_none:'Примечание не заполнено' }}
-            </div>
-        </div>
+Примечание о метрологическом обеспечении прибора (телефоны поверителей и так далее)
+
+
+{{ title.notemetrology|default_if_none:'Примечание не заполнено' }}
+
+
+
+
+{% endblock %}
