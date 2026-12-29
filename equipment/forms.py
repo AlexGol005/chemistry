@@ -1607,20 +1607,47 @@ class RoomsUpdateForm(forms.ModelForm):
     """форма для создания обновления названия комнаты и оборудования"""
     def __init__(self, ruser, *args, **kwargs):
         super(RoomsUpdateForm, self).__init__(*args, **kwargs)
-        self.fields['equipment1'].queryset = MeasurEquipment.objects.filter(equipment__pointer = ruser).filter(charakters__name__contains='Барометр')
-        self.fields['equipment2'].queryset = MeasurEquipment.objects.filter(equipment__pointer = ruser).filter(charakters__name__contains='Гигрометр')
-        self.fields['person'].queryset = User.objects.filter(profile__userid = ruser)
-                                 
+        self.fields['equipment1'].queryset = MeasurEquipment.objects.filter(
+            equipment__pointer=ruser
+        ).filter(charakters__name__contains='Барометр')
+        self.fields['equipment2'].queryset = MeasurEquipment.objects.filter(
+            equipment__pointer=ruser
+        ).filter(charakters__name__contains='Гигрометр')
+        
+        self.fields['person'].queryset = User.objects.filter(profile__userid=ruser).select_related('profile')
+        self.fields['person'].label_from_instance = self.get_person_label
+
+    @staticmethod
+    def get_person_label(user):
+        profile = getattr(user, 'profile', None)
+        if profile:
+            if profile.name and str(profile.name).strip() not in ('', '1'):
+                return profile.name
+            if profile.short_name and str(profile.short_name).strip() not in ('', '1'):
+                return profile.short_name
+        return user.username
+
     class Meta:
         model = Rooms
         fields = [
-                 'roomnumber', 
-                 'equipment1', 
-                 'equipment2', 
-                'person'
-                  ]
-        widgets = {'equipment1':forms.Select(attrs={'class': 'form-control'}), 'equipment2':forms.Select(attrs={'class': 'form-control'}), 'roomnumber':forms.TextInput(attrs={'class': 'form-control'}),'person':forms.Select(attrs={'class': 'form-control'}),}
-        labels = {'equipment1': 'Барометр', 'equipment2': 'Гигрометр', 'roomnumber': 'Название комнаты','person': 'Ответственный за комнату'}
+            'roomnumber',
+            'equipment1',
+            'equipment2',
+            'person'
+        ]
+        widgets = {
+            'equipment1': forms.Select(attrs={'class': 'form-control'}),
+            'equipment2': forms.Select(attrs={'class': 'form-control'}),
+            'roomnumber': forms.TextInput(attrs={'class': 'form-control'}),
+            'person': forms.Select(attrs={'class': 'form-control'}),
+        }
+        labels = {
+            'equipment1': 'Барометр',
+            'equipment2': 'Гигрометр',
+            'roomnumber': 'Название комнаты',
+            'person': 'Ответственный за комнату'
+        }
+
 
 
 # блок 7 - формы для микроклимата
