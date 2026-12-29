@@ -173,3 +173,59 @@
 </div>
 {{ form.media }}
 {% endblock %}
+
+<!-- Подключаем jQuery, если он не был подключен в base.html выше -->
+<script>
+    if (!window.jQuery) {
+        document.write('<script src="https://jquery.com"><\/script>');
+    }
+</script>
+
+<!-- Стили и скрипты Select2 + DAL -->
+<link href="https://jsdelivr.net" rel="stylesheet" />
+<script src="https://jsdelivr.net"></script>
+{{ form.media }}
+
+<script>
+$(document).ready(function() {
+    var $select = $('#id_manufacturer');
+
+    // Если стандартный DAL не сработал, инициализируем Select2 вручную
+    if (!$select.hasClass('select2-hidden-accessible')) {
+        $select.select2({
+            width: '100%',
+            placeholder: 'Начните вводить название производителя...',
+            allowClear: true,
+            tags: true, // Позволяет вводить нового производителя, если его нет в списке
+            ajax: {
+                url: "{% url 'manufacturer-autocomplete' %}",
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return {
+                        q: params.term // поисковый запрос, который ждет DAL
+                    };
+                },
+                processResults: function (data) {
+                    return {
+                        results: data.results
+                    };
+                }
+            },
+            createTag: function (params) {
+                var term = $.trim(params.term);
+                if (term === '') {
+                    return null;
+                }
+                return {
+                    id: term,
+                    text: term + ' (Создать нового)',
+                    newTag: true
+                };
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+
