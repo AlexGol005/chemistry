@@ -91,75 +91,119 @@
     
     <div class="collapse navbar-collapse" id="navbarNavDropdown">
         <style>
+
             .modern-navbar {
                 background-color: rgba(255, 255, 255, 0.96) !important;
                 backdrop-filter: blur(8px);
                 border-bottom: 1px solid rgba(0, 0, 0, 0.06);
                 box-shadow: 0 2px 14px rgba(0, 0, 0, 0.03);
-                padding: 8px 16px !important;
+                padding: 8px 20px !important;
                 width: 100% !important;
+                min-width: 100% !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+            }
+
+            .modern-navbar .navbar-brand {
+                display: inline-flex !important;
+                align-items: center !important;
+                flex-shrink: 0 !important;
+                margin-right: 16px !important;
             }
 
             .modern-navbar .navbar-logo {
                 height: 38px !important;
-                width: auto !important;
-                max-width: none !important;
+                width: 38px !important;
+                object-fit: contain !important;
                 margin: 0 !important;
                 border-radius: 0 !important;
                 box-shadow: none !important;
-                display: inline-block !important;
+                display: block !important;
+            }
+
+            #navbarNavDropdown {
+                flex-grow: 1 !important;
+            }
+
+            #navbarNavDropdown .navbar-nav {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                justify-content: center !important;
+                align-items: center !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
 
             #navbarNavDropdown .nav-item {
-                display: flex;
-                align-items: center;
-                justify-content: center;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                margin: 0 !important;
             }
 
             #navbarNavDropdown .nav-link, 
             #navbarNavDropdown .btn {
-                height: 38px; 
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                box-sizing: border-box;
-                padding: 0 13px !important;
+                height: 38px !important; 
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                box-sizing: border-box !important;
+                padding: 0 12px !important;
                 margin: 3px 4px !important;
                 border-radius: 10px !important;
-                font-size: 14.5px;
-                font-weight: 500;
+                font-size: 14px !important;
+                font-weight: 500 !important;
+                line-height: 1 !important;
                 transition: all 0.15s ease;
                 white-space: nowrap !important;
             }
 
             #navbarNavDropdown .nav-link {
                 color: #343a40 !important;
-                border: 1px solid transparent;
+                border: 1px solid transparent !important;
             }
 
             #navbarNavDropdown .nav-link:hover {
-                background-color: #f1f5f9;
+                background-color: #f1f5f9 !important;
                 color: #0d6efd !important;
             }
 
             #navbarNavDropdown .nav-link.active {
-                font-weight: 700;
+                font-weight: 700 !important;
                 color: #0d6efd !important;
-                background-color: #eef4ff;
+                background-color: #eef4ff !important;
             }
 
             #navbarNavDropdown .btn {
-                font-weight: 600;
+                font-weight: 600 !important;
             }
 
-            .btn-fixed-lg { min-width: 175px; }
-            .btn-fixed-sm { min-width: 88px; }
+            #navbarNavDropdown form {
+                display: inline-flex !important;
+                align-items: center !important;
+                margin: 0 !important;
+            }
 
-            /* АДАПТИВНОСТЬ МЕНЮ ДЛЯ СМАРТФОНОВ */
+            .btn-fixed-lg { min-width: 165px !important; }
+            .btn-fixed-sm { min-width: 84px !important; }
+
+            /* АДАПТИВНОСТЬ МЕНЮ ДЛЯ ПЛАНШЕТОВ И СМАРТФОНОВ */
             @media screen and (max-width: 991.98px) {
+                .modern-navbar {
+                    flex-wrap: wrap !important;
+                    padding: 10px 14px !important;
+                }
+                #navbarNavDropdown {
+                    width: 100% !important;
+                    flex-basis: 100% !important;
+                }
                 #navbarNavDropdown .navbar-nav {
-                    padding-top: 10px;
-                    padding-bottom: 6px;
+                    flex-direction: column !important;
+                    padding-top: 10px !important;
+                    padding-bottom: 6px !important;
                 }
                 #navbarNavDropdown .nav-item {
                     width: 100% !important;
@@ -172,14 +216,16 @@
                     display: flex !important;
                     width: 100% !important;
                     max-width: 100% !important;
-                    margin: 5px 0 !important;
+                    margin: 4px 0 !important;
                     white-space: normal !important;
                     height: auto !important;
-                    min-height: 42px;
+                    min-height: 42px !important;
                     padding: 8px 14px !important;
                 }
             }
         </style>
+
+
 
         <ul class="navbar-nav justify-content-center align-items-center w-100 text-center flex-wrap">
             <li class="nav-item">
