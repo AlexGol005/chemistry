@@ -3,6 +3,7 @@
 Приложение equipment это обширное приложение, включает все про лабораторное оборудование и лабораторные помещения
 Данный модуль models.py выводит классы, создающие таблицы в базе данных - далее: модели.
 Список блоков:
+блок 0 - вспомогательный
 блок 1 - константы
 блок 2 -  производители и поверители, комнаты лаборатории
 блок 3 - оборудование в целом, характеристики СИ ИО ВО, сами СИ ИО ВО
@@ -25,6 +26,36 @@ from django_currentuser.db.models import CurrentUserField
 
 from users.models import  Company
 from functstandart import get_dateformat
+
+# блок 0 - вспомогательный
+import xlrd
+from datetime import datetime, date
+
+class CleanDatesMixin(models.Model):
+    """Автоматически приводит любые датовые поля (включая старые строки ДД.ММ.ГГГГ из БД) к формату date"""
+    class Meta:
+        abstract = True
+
+    def clean_all_date_fields(self):
+        for field in self._meta.fields:
+            if isinstance(field, models.DateField) and not isinstance(field, models.DateTimeField):
+                val = getattr(self, field.name)
+                if isinstance(val, (int, float)):
+                    setattr(self, field.name, xlrd.xldate_as_datetime(val, 0).date())
+                elif isinstance(val, datetime):
+                    setattr(self, field.name, val.date())
+                elif isinstance(val, str):
+                    val = val.strip()
+                    if not val or val == '-':
+                        setattr(self, field.name, None)
+                    else:
+                        for fmt in ('%Y-%m-%d', '%d.%m.%Y', '%d.%m.%y', '%d/%m/%Y'):
+                            try:
+                                setattr(self, field.name, datetime.strptime(val, fmt).date())
+                                break
+                            except ValueError:
+                                continue
+
 
 # блок 1 - константы неизменяемые непользовательские константы для полей с выбором значений в моделях
 
@@ -141,7 +172,7 @@ class Verificators(models.Model):
 
 # блок 3 - оборудование в целом, характеристики СИ ИО ВО, сами СИ ИО ВО
 
-class Equipment(models.Model):
+class Equipment(CleanDatesMixin, models.Model):
     """Лабораторное оборудование - базовая индивидуальная сущность"""
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True, editable=True)
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True, editable=True)
@@ -196,6 +227,7 @@ class Equipment(models.Model):
                 
 
     def save(self, *args, **kwargs):
+        self.clean_all_date_fields()
         if not self.pointer:
                 self.pointer = self.created_by.profile.userid
 
@@ -209,8 +241,6 @@ class Equipment(models.Model):
         unique_together = ('pointer', 'lot', 'manufacturer', 'yearmanuf')
         verbose_name = 'ЛО список'
         verbose_name_plural = 'ЛО список'
-
-
 class MeasurEquipmentCharakters(models.Model):
     """Характеристики средств измерений (госреестры в связке с модификациями/типами/диапазонами)"""
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True, editable=True)
@@ -296,7 +326,6 @@ class TestingEquipmentCharakters(models.Model):
         unique_together = ('typename', 'name', 'pointer')
 
 
-
 class HelpingEquipmentCharakters(models.Model):
     """Характеристики ВО"""
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True, editable=True)
@@ -333,9 +362,7 @@ class HelpingEquipmentCharakters(models.Model):
         verbose_name_plural = 'ВО характеристики'
         unique_together = ('typename', 'name', 'pointer')
 
-
-
-class MeasurEquipment(models.Model):
+class MeasurEquipment(CleanDatesMixin, models.Model):
     """СИ: составлено из ЛО и характеристик СИ"""
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True, editable=True)
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True, editable=True)
@@ -397,6 +424,7 @@ class MeasurEquipment(models.Model):
             return ''
 
     def save(self, *args, **kwargs):
+        self.clean_all_date_fields()
         if not self.pointer:
             self.pointer = self.created_by.profile.userid
         super(MeasurEquipment, self).save(*args, **kwargs)
@@ -408,7 +436,7 @@ class MeasurEquipment(models.Model):
         ordering = ['charakters__name']
 
 
-class TestingEquipment(models.Model):
+class TestingEquipment(CleanDatesMixin, models.Model):
     """ИО: составлено из ЛО и характеристик ИО"""
     aim = models.CharField('Наименование видов испытаний и/или определяемых характеристик (параметров) продукции',
                            max_length=500, blank=True, null=True)
@@ -445,12 +473,12 @@ class TestingEquipment(models.Model):
     newcust = models.BooleanField(verbose_name='Аттестацию организует Поставщик', default=False, blank=True)                            
     newextra = models.TextField('Дополнительная информация', blank=True, null=True)
 
-
     def __str__(self):
         return f'Вн № {self.equipment.exnumber[:5]}  {self.charakters.name}  Зав № {self.equipment.lot} ' \
                f' - pk {self.pk}'
 
     def save(self, *args, **kwargs):
+        self.clean_all_date_fields()
         if not self.pointer:
             self.pointer = self.created_by.profile.userid
         super(TestingEquipment, self).save(*args, **kwargs)
@@ -601,10 +629,9 @@ class DocsCons(models.Model):
         verbose_name_plural = 'ЛО комплекты к приборам'
 
 
-# блок 5 - проверка СИ, аттестация ИО, проверка характеристик ВО
+# блок 5 - поверка СИ, аттестация ИО, проверка характеристик ВО
 
-
-class Verificationequipment(models.Model):
+class Verificationequipment(CleanDatesMixin, models.Model):
     """Поверка СИ"""
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True, editable=True)
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True, editable=True)
@@ -649,6 +676,7 @@ class Verificationequipment(models.Model):
         return reverse('measureequipmentver', kwargs={'str': self.equipmentSM.equipment.exnumber})
             
     def save(self, *args, **kwargs):
+        self.clean_all_date_fields()
         if not self.pointer:
             self.pointer = self.created_by.profile.userid
         super().save()
@@ -692,9 +720,7 @@ class Verificationequipment(models.Model):
     class Meta:
         verbose_name = 'СИ метрология поверка'
         verbose_name_plural = 'СИ метрология поверка'
-
-
-class Calibrationequipment(models.Model):
+class Calibrationequipment(CleanDatesMixin, models.Model):
     """Калибровка СИ"""
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True, editable=True)
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True, editable=True)
@@ -739,6 +765,7 @@ class Calibrationequipment(models.Model):
 
 
     def save(self, *args, **kwargs):
+        self.clean_all_date_fields()
         if not self.pointer:
             self.pointer = self.created_by.profile.userid
         super().save()
@@ -779,9 +806,7 @@ class Calibrationequipment(models.Model):
     class Meta:
         verbose_name = 'СИ метрология калибровка'
         verbose_name_plural = 'СИ метрология калибровка'
-
-
-class Attestationequipment(models.Model):
+class Attestationequipment(CleanDatesMixin, models.Model):
     """Аттестация ИО"""
     created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True, editable=True)
     updated_at = models.DateTimeField(auto_now=True, null=True, blank=True, editable=True)
@@ -826,6 +851,7 @@ class Attestationequipment(models.Model):
         return reverse('testingequipmentatt', kwargs={'str': self.equipmentSM.equipment.exnumber})
 
     def save(self, *args, **kwargs):
+        self.clean_all_date_fields()
         if not self.pointer:
             self.pointer = self.created_by.profile.userid
         super().save()
@@ -869,6 +895,9 @@ class Attestationequipment(models.Model):
     class Meta:
         verbose_name = 'ИО метрология аттестация'
         verbose_name_plural = 'ИО метрология аттестация'
+
+
+
 
 
 
