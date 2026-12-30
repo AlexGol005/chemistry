@@ -117,11 +117,11 @@ class OrderVerificationView(LoginRequiredMixin, View):
         if i=='4':
             list = Equipment.objects.filter(pointer=self.request.user.profile.userid).filter(measurequipment__newhaveorder=True)| Equipment.objects.filter(pointer=self.request.user.profile.userid).filter(testingequipment__newhaveorder=True) 
         if i=='1':
-            list = Equipment.objects.filter(pointer=self.request.user.profile.userid).filter(measurequipment__newdatedead_date__lte=serdate) | Equipment.objects.filter(pointer=self.request.user.profile.userid).filter(testingequipment__newdatedead_date__lte=serdate)
+            list = Equipment.objects.filter(pointer=self.request.user.profile.userid).filter(measurequipment__newdatedead_date__lte=get_dateformat_django(serdate)) | Equipment.objects.filter(pointer=self.request.user.profile.userid).filter(testingequipment__newdatedead_date__lte=get_dateformat_django(serdate))
         if i=='2':
-            list = Equipment.objects.filter(pointer=self.request.user.profile.userid).filter(measurequipment__newdateorder_date__lte=serdate) | Equipment.objects.filter(pointer=self.request.user.profile.userid).filter(testingequipment__newdateorder_date__lte=serdate)
+            list = Equipment.objects.filter(pointer=self.request.user.profile.userid).filter(measurequipment__newdateorder_date__lte=get_dateformat_django(serdate)) | Equipment.objects.filter(pointer=self.request.user.profile.userid).filter(testingequipment__newdateorder_date__lte=get_dateformat_django(serdate))
         if i=='3':
-            list = Equipment.objects.filter(pointer=self.request.user.profile.userid).filter(measurequipment__newdateordernew_date__lte=serdate) | Equipment.objects.filter(pointer=self.request.user.profile.userid).filter(testingequipment__newdateordernew_date__lte=serdate)
+            list = Equipment.objects.filter(pointer=self.request.user.profile.userid).filter(measurequipment__newdateordernew_date__lte=get_dateformat_django(serdate)) | Equipment.objects.filter(pointer=self.request.user.profile.userid).filter(testingequipment__newdateordernew_date__lte=get_dateformat_django(serdate))
   
         context = {
             'form': form,
@@ -2181,8 +2181,9 @@ class SearchMustVerView(LoginRequiredMixin, ListView):
         for i in b:
             a = i.get('id_actual')
             set.append(a)
-        queryset_get1 = Verificationequipment.objects.filter(id__in=set).\
-            filter(dateorder__lte=serdate).values('equipmentSM__id')
+            queryset_get1 = Verificationequipment.objects.filter(id__in=set).\
+                filter(dateorder__lte=get_dateformat_django(serdate)).values('equipmentSM__id')
+
         b = list(queryset_get1)
         set1 = []
         for i in b:
@@ -2215,8 +2216,9 @@ class SearchMustAttView(LoginRequiredMixin, ListView):
         for i in b:
             a = i.get('id_actual')
             set.append(a)
-        queryset_get1 = Attestationequipment.objects.filter(id__in=set).\
-            filter(dateorder__lte=serdate).values('equipmentSM__id')
+            queryset_get1 = Attestationequipment.objects.filter(id__in=set).\
+                filter(dateorder__lte=get_dateformat_django(serdate)).values('equipmentSM__id')
+
         b = list(queryset_get1)
         set1 = []
         for i in b:
@@ -2250,7 +2252,7 @@ class SearchNotVerView(LoginRequiredMixin, ListView):
             a = i.get('id_actual')
             set.append(a)
         queryset_get1 = Verificationequipment.objects.filter(id__in=set).\
-            filter(datedead__lte=serdate).values('equipmentSM__id')
+            filter(datedead__lte=get_dateformat_django(serdate)).values('equipmentSM__id')
         b = list(queryset_get1)
         set1 = []
         for i in b:
@@ -2284,7 +2286,7 @@ class SearchNotAttView(LoginRequiredMixin, ListView):
             a = i.get('id_actual')
             set.append(a)
         queryset_get1 = Attestationequipment.objects.filter(id__in=set).\
-            filter(datedead__lte=serdate).values('equipmentSM__id')
+            filter(datedead__lte=get_dateformat_django(serdate)).values('equipmentSM__id')
         b = list(queryset_get1)
         set1 = []
         for i in b:
@@ -2319,7 +2321,7 @@ class SearchMustOrderView(LoginRequiredMixin, ListView):
             a = i.get('id_actual')
             set.append(a)
         queryset_get1 = Verificationequipment.objects.filter(id__in=set).\
-            filter(dateordernew__lte=serdate).values('equipmentSM__id')
+            filter(dateordernew__lte=get_dateformat_django(serdate)).values('equipmentSM__id')
         b = list(queryset_get1)
         set1 = []
         for i in b:
