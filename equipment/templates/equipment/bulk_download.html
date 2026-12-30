@@ -321,6 +321,15 @@
             <h5>Шаг третий: загружаем поверку, калибровку и аттестацию</h5>
         </div>
 
+               <!-- Синяя кнопка: выгрузка списка -->
+            <a href="{% url 'export_listE_xls' %}" 
+               class="btn btn-primary shadow-sm" 
+               style="width: 75%; max-width: 100%; white-space: normal; border-radius: 12px; padding: 10px 20px;">
+                Нажмите кнопку и информацию для первых 7 столбцов скопируйте из выгруженного файла
+            </a>
+        </div>
+        {% endif %}
+
         <!-- Строка 3.1: Поверка СИ -->
         <div class="excel-row-box">
             <div class="row align-items-center">
