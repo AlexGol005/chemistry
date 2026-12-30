@@ -1,137 +1,232 @@
 {% extends 'main/base.html' %}
 
 {% block title %}
-    Вход в тестовую лабораторию
+    Тестовая лаборатория — Демо-доступ
 {% endblock %}
 
 {% block content %}
 <style>
-    .demo-welcome-card {
+    .demo-hero-card {
         background-color: #ffffff;
-        border-radius: 20px;
+        border-radius: 22px;
         border: 1px solid rgba(0, 0, 0, 0.06);
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
-        padding: 32px;
-        margin: 12px auto 44px auto;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.06);
+        padding: 34px 30px;
+        margin: 12px auto 48px auto;
     }
 
-    .demo-pill {
+    .demo-badge {
         display: inline-block;
         background-color: #eef4ff;
         color: #0d6efd;
         font-weight: 600;
         font-size: 13px;
-        padding: 6px 14px;
+        padding: 6px 15px;
         border-radius: 20px;
         margin-bottom: 14px;
     }
 
-    .demo-role-card {
+    /* Блок "Что попробовать внутри" */
+    .demo-steps-box {
         background-color: #f8f9fa;
+        border-radius: 16px;
+        padding: 18px 20px;
+        margin: 22px 0;
+        text-align: left;
         border: 1px solid #e9ecef;
-        border-radius: 14px;
-        padding: 16px 20px;
-        margin-bottom: 14px;
+    }
+
+    .demo-step-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 10px;
+        font-size: 14px;
+        color: #343a40;
+        line-height: 1.45;
+    }
+
+    .demo-step-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .demo-step-num {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background-color: #0d6efd;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 1px;
+    }
+
+    /* Сравнение ролей в 2 колонки */
+    .demo-roles-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 22px;
         text-align: left;
     }
 
-    .demo-role-card.pro {
+    .demo-role-box {
+        border-radius: 14px;
+        padding: 16px;
+        border: 1px solid #e9ecef;
+        background-color: #ffffff;
+    }
+
+    .demo-role-box.pro {
         background-color: #f4f8ff;
-        border-color: #d0e2ff;
+        border-color: #cfe2ff;
+    }
+
+    .demo-role-tag {
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 3px 8px;
+        border-radius: 6px;
+        margin-bottom: 8px;
+    }
+
+    .tag-basic {
+        background-color: #e9ecef;
+        color: #495057;
+    }
+
+    .tag-pro {
+        background-color: #dbeafe;
+        color: #024bbf;
     }
 
     .demo-role-title {
         font-weight: 700;
         font-size: 14.5px;
         color: #212529;
-        margin-bottom: 4px;
+        margin-bottom: 6px;
     }
 
-    .demo-role-desc {
-        font-size: 13.5px;
+    .demo-role-text {
+        font-size: 13px;
         color: #495057;
-        line-height: 1.5;
+        line-height: 1.45;
         margin: 0;
     }
 
+    /* Главная кнопка входа */
     .demo-btn-go {
         display: flex;
         align-items: center;
         justify-content: center;
         width: 100%;
-        padding: 15px 24px;
-        margin-top: 22px;
+        padding: 16px 24px;
         background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%);
         color: #ffffff !important;
         font-weight: 600;
-        font-size: 16px;
+        font-size: 16.5px;
         border: none;
         border-radius: 14px;
-        box-shadow: 0 6px 18px rgba(13, 110, 253, 0.28);
+        box-shadow: 0 6px 20px rgba(13, 110, 253, 0.3);
         transition: transform 0.15s ease, box-shadow 0.15s ease;
         cursor: pointer;
     }
 
     .demo-btn-go:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(13, 110, 253, 0.38);
+        box-shadow: 0 8px 25px rgba(13, 110, 253, 0.4);
     }
 
     .demo-btn-go:active {
         transform: translateY(1px);
     }
 
-    .demo-wish-box {
-        margin-top: 20px;
-        padding-top: 16px;
-        border-top: 1px solid #f1f3f5;
+    /* Плашка пожеланий и доработки */
+    .demo-wish-banner {
+        margin-top: 22px;
+        background-color: #fff9db;
+        border: 1px solid #ffe066;
+        border-radius: 14px;
+        padding: 14px 18px;
         font-size: 13.5px;
-        color: #6c757d;
+        color: #495057;
         line-height: 1.45;
+        text-align: left;
     }
 
     @media screen and (max-width: 767px) {
-        .demo-welcome-card {
+        .demo-roles-grid {
+            grid-template-columns: 1fr;
+        }
+        .demo-hero-card {
             padding: 22px 16px;
         }
     }
 </style>
 
 <div class="col-8">
-    <div class="demo-welcome-card text-center">
-        <span class="demo-pill">Ознакомительный доступ без регистрации</span>
-        <h4 class="font-weight-bold mb-2">Добро пожаловать в тестовую лабораторию</h4>
-        <p class="text-muted mb-4" style="font-size: 14.5px; line-height: 1.5;">
-            Посмотрите, как устроен электронный журнал оборудования на примере действующей испытательной лаборатории.
+    <div class="demo-hero-card text-center">
+        <span class="demo-badge">Демо-доступ без регистрации и паролей</span>
+        <h4 class="font-weight-bold mb-2">Тестовая испытательная лаборатория</h4>
+        <p class="text-muted mb-0" style="font-size: 14.5px; line-height: 1.5;">
+            Посмотрите вживую, как автоматизировать учёт оборудования и подготовку документов по требованиям Росаккредитации.
         </p>
 
-        <!-- Блок 1: Базовый пользователь -->
-        <div class="demo-role-card">
-            <div class="demo-role-title">Ваш уровень доступа: Базовый пользователь</div>
-            <p class="demo-role-desc">
-                Доступен просмотр карточек СИ, ИО и ВО, графиков поверки, аттестации и ТОиР, журналов условий окружающей среды и выгрузка отчётов в Excel.
-            </p>
+        <!-- 3 быстрых сценария -->
+        <div class="demo-steps-box">
+            <div class="font-weight-bold mb-2" style="font-size: 14px; color: #212529;">
+                Что стоит посмотреть внутри в первую очередь:
+            </div>
+            <div class="demo-step-item">
+                <span class="demo-step-num">1</span>
+                <span><b>Реестры СИ, ИО и ВО</b> — карточки приборов с паспортами, ответственными и историей перемещений по комнатам.</span>
+            </div>
+            <div class="demo-step-item">
+                <span class="demo-step-num">2</span>
+                <span><b>Контроль сроков и ТОиР</b> — автоматические списки приборов на поверку/аттестацию и годовой график техобслуживания.</span>
+            </div>
+            <div class="demo-step-item">
+                <span class="demo-step-num">3</span>
+                <span><b>Журналы и Excel-формы</b> — учёт микроклимата помещений и выгрузка готовых форм в один клик.</span>
+            </div>
         </div>
 
-        <!-- Блок 2: Продвинутый пользователь -->
-        <div class="demo-role-card pro">
-            <div class="demo-role-title" style="color: #024bbf;">Возможности Продвинутого пользователя (заведующий лабораторией)</div>
-            <p class="demo-role-desc">
-                Полное управление базой: редактирование любых сведений, добавление новых приборов, загрузка данных из Excel и формирование списков для заказа поверки и аттестации.
-            </p>
+        <!-- Сравнение ролей в 2 колонки -->
+        <div class="demo-roles-grid">
+            <div class="demo-role-box">
+                <span class="demo-role-tag tag-basic">Сейчас (Демо)</span>
+                <div class="demo-role-title">Базовый пользователь</div>
+                <p class="demo-role-text">
+                    Просмотр всех разделов, графиков, журналов микроклимата и выгрузка отчётов в Excel.
+                </p>
+            </div>
+            <div class="demo-role-box pro">
+                <span class="demo-role-tag tag-pro">После регистрации</span>
+                <div class="demo-role-title">Продвинутый пользователь</div>
+                <p class="demo-role-text">
+                    Права заведующего: редактирование любых данных, импорт из Excel и формирование заявок на поверку.
+                </p>
+            </div>
         </div>
 
-        <!-- Кнопка мгновенного перехода в личный кабинет -->
+        <!-- Главная кнопка -->
         <form method="post" action="{% url 'demo_access' %}" class="mb-0">
             {% csrf_token %}
             <button type="submit" class="demo-btn-go">
-                Перейти в личный кабинет
+                Перейти в личный кабинет →
             </button>
         </form>
 
-        <!-- Пожелания -->
-        <div class="demo-wish-box">
-            Мы приветствуем ваши пожелания и с радостью разработаем новый функционал под задачи вашей лаборатории — <a href="{% url 'contacts' %}" style="font-weight: 600;">напишите нам</a>.
+        <!-- Блок про пожелания -->
+        <div class="demo-wish-banner">
+            <strong>Не нашли нужную форму или отчёт?</strong> Мы приветствуем ваши пожелания и с радостью доработаем систему под задачи вашей лаборатории — <a href="{% url 'contacts' %}" style="font-weight: 700; color: #024bbf;">напишите нам</a>.
         </div>
     </div>
 </div>
