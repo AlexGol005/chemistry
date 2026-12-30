@@ -86,6 +86,7 @@
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
+        text-align: center !important;
         padding: 11px 22px !important;
         background: linear-gradient(135deg, #0d6efd 0%, #024bbf 100%) !important;
         color: #ffffff !important;
@@ -158,7 +159,7 @@
     }
 
     .order-bottom-actions .order-btn-primary {
-        flex: 1 1 240px;
+        flex: 1 1 260px;
     }
 
     @media screen and (max-width: 576px) {
@@ -168,12 +169,12 @@
     }
 </style>
 
-<div class="col-8">
+<div class="col-12">
     <!-- Карточка 1: Параметры заявки и фильтр списка приборов -->
     <div class="order-ver-card">
         <div class="text-center border-bottom pb-3 mb-4">
             <h5 class="font-weight-bold mb-0" style="line-height: 1.4;">
-                Сформировать заявку на поверку / аттестацию и отметить в базе данных, что прибор в поверке / аттестации
+                Сформировать заявку на поверку/аттестацию и отметить в базе данных, что прибор в поверке/аттестации
             </h5>
         </div>
 
@@ -193,21 +194,21 @@
                     {% if str == '0' %}
                         Все приборы
                     {% elif str == '1' %}
-                        Приборы, не поверенные / не аттестованные на дату:
+                        Приборы, не поверенные/не аттестованные на дату:
                     {% elif str == '2' %}
-                        Приборы, требующие поверки / аттестации на дату:
+                        Приборы, требующие поверки/аттестации на дату:
                     {% elif str == '3' %}
-                        Приборы, требующие заказа замены (вместо поверки / аттестации) на дату:
+                        Приборы, требующие заказа замены (вместо поверки/аттестации) на дату:
                     {% elif str == '4' %}
-                        Приборы, для которых заказана поверка / аттестация, но результаты еще не указаны в системе
+                        Приборы, для которых заказана поверка/аттестация, но результаты еще не указаны в системе
                     {% endif %}
                 </button>
                 <ul class="dropdown-menu">
                     <li><a class="dropdown-item" href="{% url 'orderverification' str=0 %}">Все приборы</a></li>
-                    <li><a class="dropdown-item" href="{% url 'orderverification' str=1 %}">Приборы, не поверенные / не аттестованные на дату:</a></li>
-                    <li><a class="dropdown-item" href="{% url 'orderverification' str=2 %}">Приборы, требующие поверки / аттестации на дату:</a></li>
-                    <li><a class="dropdown-item" href="{% url 'orderverification' str=3 %}">Приборы, требующие заказа замены (вместо поверки / аттестации) на дату:</a></li>
-                    <li><a class="dropdown-item" href="{% url 'orderverification' str=4 %}">Приборы, для которых заказана поверка / аттестация, но результаты еще не указаны в системе</a></li>
+                    <li><a class="dropdown-item" href="{% url 'orderverification' str=1 %}">Приборы, не поверенные/не аттестованные на дату:</a></li>
+                    <li><a class="dropdown-item" href="{% url 'orderverification' str=2 %}">Приборы, требующие поверки/аттестации на дату:</a></li>
+                    <li><a class="dropdown-item" href="{% url 'orderverification' str=3 %}">Приборы, требующие заказа замены (вместо поверки/аттестации) на дату:</a></li>
+                    <li><a class="dropdown-item" href="{% url 'orderverification' str=4 %}">Приборы, для которых заказана поверка/аттестация, но результаты еще не указаны в системе</a></li>
                 </ul>
             </div>
 
@@ -221,77 +222,83 @@
             {% endif %}
         </div>
     </div>
-
     <!-- Карточка 2: Таблица выбора приборов и кнопки формирования Excel -->
     <div class="order-ver-card mb-5">
         <form action="{% url 'orderverificationchange' str=0 %}" method="post" class="mb-0">
             {% csrf_token %}
-            <table class="table table-bordered flex order-table">
-                <thead>
-                    <tr>
-                        <th>Выберите</th>
-                        <th>Внутренний номер</th>
-                        <th>Название</th>
-                        <th>Категория</th>
-                        <th>Последняя организация-поверитель</th>
-                        <th>Место последней поверки</th>
-                        <th>Поверка / Аттестация</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for obj in list %}
-                    <tr>
-                        <td>
-                            <input type="checkbox" value="{{ obj.id }}" name="my_object">
-                        </td>
-
-                        {% if obj.measurequipment %}
+            <div class="table-responsive">
+                <table class="table table-bordered flex order-table">
+                    <thead>
+                        <tr>
+                            <th>Выберите</th>
+                            <th>Внутренний номер</th>
+                            <th>Название</th>
+                            <th>Категория</th>
+                            <th>Последняя организация-поверитель</th>
+                            <th>Место последней поверки</th>
+                            <th>Поверка/Аттестация</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for obj in list %}
+                        <tr>
                             <td>
-                                <a href="{% url 'measureequipment' obj.exnumber %}" class="btn btn-outline-primary order-mini-btn">
-                                    {{ obj.exnumber|slice:":5" }}
-                                </a>
+                                <input type="checkbox" value="{{ obj.id }}" name="my_object">
                             </td>
-                            <td class="text-left">{{ obj.measurequipment.charakters.name }}</td>
-                        {% elif obj.testingequipment %}
-                            <td>
-                                <a href="{% url 'testequipment' obj.exnumber %}" class="btn btn-outline-primary order-mini-btn">
-                                    {{ obj.exnumber|slice:":5" }}
-                                </a>
-                            </td>
-                            <td class="text-left">{{ obj.testingequipment.charakters.name }}</td>
-                        {% else %}
-                            <td>{{ obj.exnumber|slice:":5" }}</td>
-                            <td></td>
-                        {% endif %}
 
-                        <td>{{ obj.kategory }}</td>
+                            {% if obj.measurequipment %}
+                                <td>
+                                    <a href="{% url 'measureequipment' obj.exnumber %}" class="btn btn-outline-primary order-mini-btn">
+                                        {{ obj.exnumber|slice:":5" }}
+                                    </a>
+                                </td>
+                                <td class="text-left">{{ obj.measurequipment.charakters.name }}</td>
+                            {% elif obj.testingequipment %}
+                                <td>
+                                    <a href="{% url 'testequipment' obj.exnumber %}" class="btn btn-outline-primary order-mini-btn">
+                                        {{ obj.exnumber|slice:":5" }}
+                                    </a>
+                                </td>
+                                <td class="text-left">{{ obj.testingequipment.charakters.name }}</td>
+                            {% else %}
+                                <td>{{ obj.exnumber|slice:":5" }}</td>
+                                <td></td>
+                            {% endif %}
 
-                        {% if obj.measurequipment %}
-                            <td>{{ obj.measurequipment.newverificator|default_if_none:" " }}</td>
-{{ obj.measurequipment.newplace|default_if_none:" " }}
-{% if obj.measurequipment.newhaveorder %}
-{% else %}
-{% endif %}
-{% elif obj.testingequipment %}
-{{ obj.testingequipment.newverificator|default_if_none:" " }}
-{{ obj.testingequipment.newplace|default_if_none:" " }}
-{% if obj.testingequipment.newhaveorder %}
-{% else %}
-{% endif %}
-{% else %}
-{% endif %}
+                            <td>{{ obj.kategory }}</td>
 
-{% empty %}
-Приборы по выбранному фильтру не найдены
-{% endfor %}
+                            {% if obj.measurequipment %}
+                                <td>{{ obj.measurequipment.newverificator|default_if_none:" " }}</td>
+                                <td>{{ obj.measurequipment.newplace|default_if_none:" " }}</td>
+                                <td>{{ obj.measurequipment.newhaveorder|yesno:"Заказана,Не заказана" }}</td>
+                            {% elif obj.testingequipment %}
+                                <td>{{ obj.testingequipment.newverificator|default_if_none:" " }}</td>
+                                <td>{{ obj.testingequipment.newplace|default_if_none:" " }}</td>
+                                <td>{{ obj.testingequipment.newhaveorder|yesno:"Заказана,Не заказана" }}</td>
+                            {% else %}
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            {% endif %}
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-muted py-4">Приборы по выбранному фильтру не найдены</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
 
-Добавить в список «поверка/аттестация заказана» и сформировать Excel заявку
-
-
-Добавить в список «поверка/аттестация не заказана»
-
-
-
-
-
+            <div class="order-bottom-actions">
+                <button type="submit" name="true" class="order-btn-primary">
+                    Добавить в список «поверка/аттестация заказана» <br> и сформировать Excel заявку
+                </button>
+                <button type="submit" name="false" class="order-btn-primary" style="background: linear-gradient(135deg, #6c757d 0%, #495057 100%) !important;">
+                    Добавить в список «поверка/аттестация не заказана»
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 {% endblock %}
