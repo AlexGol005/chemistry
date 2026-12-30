@@ -31,7 +31,9 @@ from xlwt import Alignment, Borders
 from equipment.constants import servicedesc0
 from equipment.forms import*
 from equipment.models import*
-from formstandart import YearForm, get_dateformat, get_dateformat_django
+from formstandart import YearForm
+from functstandart import get_dateformat, get_dateformat_django
+from functstandart import *
 from users.models import Profile, Company
 
 URL = 'equipment'
