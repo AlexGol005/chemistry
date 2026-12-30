@@ -1694,15 +1694,34 @@ class MeteorologicalParametersRegForm(ModelForm):
 
 class ServiceEquipmentregForm(forms.ModelForm):
     """форма для  внесения постоянного описания ТОИР к госреестрам"""
-    descriptiont0 = forms.CharField(label='Объем технического обслуживания ТО 0', max_length=10000,
-                           widget=forms.Textarea(attrs={'class': 'form-control',
-                                                        'placeholder': 'введите текст записи о приборе'}))
-    descriptiont1 = forms.CharField(label='Объем технического обслуживания ТО 1', max_length=10000,
-                           widget=forms.Textarea(attrs={'class': 'form-control',
-                                                        'placeholder': 'введите текст записи о приборе'}))
-    descriptiont2 = forms.CharField(label='Объем технического обслуживания ТО 2', max_length=10000,
-                           widget=forms.Textarea(attrs={'class': 'form-control',
-                                                        'placeholder': 'введите текст записи о приборе'}))
+    descriptiont0 = forms.CharField(
+        label='Объем технического обслуживания ТО 0',
+        max_length=10000,
+        required=False,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'placeholder': 'введите текст записи о приборе'
+        })
+    )
+    descriptiont1 = forms.CharField(
+        label='Объем технического обслуживания ТО 1',
+        max_length=10000,
+        required=False,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'placeholder': 'введите текст записи о приборе'
+        })
+    )
+    descriptiont2 = forms.CharField(
+        label='Объем технического обслуживания ТО 2',
+        max_length=10000,
+        required=False,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'placeholder': 'введите текст записи о приборе'
+        })
+    )
+
 
 
     class Meta:
@@ -1712,15 +1731,34 @@ class ServiceEquipmentregForm(forms.ModelForm):
 
 class ServiceEquipmentregTEForm(forms.ModelForm):
     """форма для  внесения постоянного описания ТОИР к ИО"""
-    descriptiont0 = forms.CharField(label='Объем технического обслуживания ТО 0', max_length=10000,
-                           widget=forms.Textarea(attrs={'class': 'form-control',
-                                                        'placeholder': 'введите текст записи о приборе'}))
-    descriptiont1 = forms.CharField(label='Объем технического обслуживания ТО 1', max_length=10000,
-                           widget=forms.Textarea(attrs={'class': 'form-control',
-                                                        'placeholder': 'введите текст записи о приборе'}))
-    descriptiont2 = forms.CharField(label='Объем технического обслуживания ТО 2', max_length=10000,
-                           widget=forms.Textarea(attrs={'class': 'form-control',
-                                                        'placeholder': 'введите текст записи о приборе'}))
+    descriptiont0 = forms.CharField(
+        label='Объем технического обслуживания ТО 0',
+        max_length=10000,
+        required=False,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'placeholder': 'введите текст записи о приборе'
+        })
+    )
+    descriptiont1 = forms.CharField(
+        label='Объем технического обслуживания ТО 1',
+        max_length=10000,
+        required=False,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'placeholder': 'введите текст записи о приборе'
+        })
+    )
+    descriptiont2 = forms.CharField(
+        label='Объем технического обслуживания ТО 2',
+        max_length=10000,
+        required=False,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'placeholder': 'введите текст записи о приборе'
+        })
+    )
+
 
 
     class Meta:
@@ -1730,15 +1768,34 @@ class ServiceEquipmentregTEForm(forms.ModelForm):
 
 class ServiceEquipmentregHEForm(forms.ModelForm):
     """форма для  внесения постоянного описания ТОИР к ВО"""
-    descriptiont0 = forms.CharField(label='Объем технического обслуживания ТО 0', max_length=10000,
-                           widget=forms.Textarea(attrs={'class': 'form-control',
-                                                        'placeholder': 'введите текст записи о приборе'}))
-    descriptiont1 = forms.CharField(label='Объем технического обслуживания ТО 1', max_length=10000,
-                           widget=forms.Textarea(attrs={'class': 'form-control',
-                                                        'placeholder': 'введите текст записи о приборе'}))
-    descriptiont2 = forms.CharField(label='Объем технического обслуживания ТО 2', max_length=10000,
-                           widget=forms.Textarea(attrs={'class': 'form-control',
-                                                        'placeholder': 'введите текст записи о приборе'}))
+    descriptiont0 = forms.CharField(
+        label='Объем технического обслуживания ТО 0',
+        max_length=10000,
+        required=False,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'placeholder': 'введите текст записи о приборе'
+        })
+    )
+    descriptiont1 = forms.CharField(
+        label='Объем технического обслуживания ТО 1',
+        max_length=10000,
+        required=False,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'placeholder': 'введите текст записи о приборе'
+        })
+    )
+    descriptiont2 = forms.CharField(
+        label='Объем технического обслуживания ТО 2',
+        max_length=10000,
+        required=False,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'placeholder': 'введите текст записи о приборе'
+        })
+    )
+
 
 
     class Meta:
