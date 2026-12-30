@@ -1265,9 +1265,11 @@ def export_plan_purchaesing_xls(request):
 def export_mustver_xls(request):
     """представление для выгрузки СИ требующих поверки и ИО требующих аттестации"""
     # выборка из ексель по поиску по дате
-    serdate = request.GET['date']
+    raw_date = request.GET['date']
+    serdate = get_dateformat_django(raw_date)
     company = Company.objects.get(userid=request.user.profile.userid)
-    exel_file_name = f'mustveratt_{serdate}'
+    exel_file_name = f'mustveratt_{raw_date}'
+
     str1 = 'СИ'
     str2 = 'ИО'
     str3 = 3
