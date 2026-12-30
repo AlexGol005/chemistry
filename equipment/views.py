@@ -3603,10 +3603,12 @@ class UploadingMetrologyForEquipment(object):
                     if field_name in ["date", "datedead", "dateorder", "dateordernew"] and value:
                         value = (value)
                     if field_name in ["price"] and value:
-                        ind = value.find(",")
-                        if ind != -1:
-                            value = value.replace(",", ".")
-                        value = Decimal(value)
+                        val_str = str(value).replace(",", ".").strip()
+                        try:
+                            value = Decimal(val_str)
+                        except:
+                            value = Decimal(0)
+
                     
                     if value or value == 0:
                         row_dict_metrology[field_name] = value
@@ -3729,10 +3731,13 @@ class DeleteMetrologyForEquipment(UploadingMetrologyForEquipment):
                     if field_name in ["date", "datedead", "dateorder", "dateordernew"] and value:
                         value = (value)
                     if field_name in ["price"] and value:
-                        ind = value.find(",")
-                        if ind != -1:
-                            value = value.replace(",", ".")
-                        value = Decimal(value)
+                        val_str = str(value).replace(",", ".").strip()
+                        try:
+                            value = Decimal(val_str)
+                        except:
+                            value = Decimal(0)
+
+                        
                     
                     if value or value == 0:
                         row_dict_metrology[field_name] = value
