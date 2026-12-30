@@ -3,6 +3,8 @@
 Приложение equipment это обширное приложение, включает все про лабораторное оборудование и лабораторные помещения
 Данный модуль views.py выводит представления для вывода форм и информации.
 Список блоков:
+
+блок -1 - демо
 блок 0 - заказ поверки
 блок 1 - заглавные страницы с кнопками, структурирующие разделы. (Самая верхняя страница - записана в приложении main)
 блок 2 - списки и обновление: комнаты, поверители, производители
@@ -51,50 +53,34 @@ from users.models import Profile, Company
 URL = 'equipment'
 now = date.today()
 
-def TEST(request):
-    """ для тестов """
-# path('test/', views.TEST, name='test'),
-    
-    # l = []
-    # for f in MeasurEquipmentCharakters._meta.get_fields():
-    #     try:
-    #         l.append(f.verbose_name)
-    #     except:
-    #         pass
-            
-    # headers = dict()
-    # for column in range(len(l)):
-    #     value = l[column]
-    #     headers[column] = value
-    # object = headers
-    # object = f'{len(l)} = {len(m)}'
-    # l = []
-    # m = []
-    # for f in MeasurEquipmentCharakters._meta.get_fields():
-    #     try:
-    #         l.append(f.verbose_name)
-    #         m.append(f.name)
-    #     except:
-    #         pass
-    ruser=request.user.profile.userid
-    company = Company.objects.get(userid=request.user.profile.userid)
-    # note = Activeveraqq.objects.get(pointer=ruser)
-    # exelnumber = note.aqq.verificator.companyName
-    # exelnumber = pytils.translit.translify(exelnumber)
-    # object = str(exelnumber).replace('"', '_').replace(' ', '_').replace('«', '_').replace('»', '_').replace('\'', '_').replace('.', '_').replace('-', '_')
-    n = 'К0001'
-    n = n + '_' + str(company.pk)
-    a=TestingEquipment.objects.filter(pointer=ruser).get(equipment__exnumber=n)
-    object = f'{n} and {a}'
-    return render(
-        request,
-        'equipment/e.html',
-        {
-            'object': object
-        })
+from django.shortcuts import render, redirect
+from django.contrib.auth import authenticate, login
+from django.contrib import messages
+
+# блок -1 - демо
+
+def demo_access_view(request):
+    """Страница и автоматический вход в тестовую лабораторию под учёткой demo"""
+    DEMO_USERNAME = 'demo'
+    DEMO_PASSWORD = 'ВашРеальныйПарольОтУчеткиDemo'  # <-- впишите пароль от demo
+
+    if request.method == 'POST':
+        user = authenticate(request, username=DEMO_USERNAME, password=DEMO_PASSWORD)
+        if user is not None:
+            login(request, user)
+            messages.success(request, 'Вы вошли в тестовую лабораторию (демо-режим без изменения прав).')
+            return redirect('home')  # <-- замените 'home' на имя вашего главного URL после входа (например, 'measureequipmentall')
+        else:
+            messages.error(request, 'Не удалось выполнить демо-вход. Проверьте логин и пароль тестовой учётной записи.')
+
+    context = {
+        'demo_login': DEMO_USERNAME,
+        'demo_password': DEMO_PASSWORD,
+    }
+    return render(request, 'main/demo_login.html', context)
 
 
-
+# блок 0 - заказ поверки
 
 class OrderVerificationView(LoginRequiredMixin, View):
     """ выводит страницу для заказа и/аттестации """
