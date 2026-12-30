@@ -221,7 +221,7 @@
                     <td class="text-center">{{ obj.equipment.lot }}</td>
                     <td class="text-center">{{ obj.equipment.yearmanuf }}</td>
                     <td class="text-center">{{ obj.equipment.roomschange_set.all.last.roomnumber.roomnumber }}</td>
-                    <td class="ind">{{ obj.equipment.personchange_set.all.last.person.name }}</td>
+                    <td class="ind">{{ obj.equipment.personchange_set.all.last.person.profile.short_name }}</td>
                     <td class="text-center">{{ obj.equipment.get_status_display }}</td>
                     <td class="text-center">{{ obj.equipmentSM_ver.all.last.datedead|date:"d.m.Y" }}</td>
                     <td class="text-center">{{ obj.equipmentSM_ver.all.last.dateorder|date:"m.Y" }}</td>
