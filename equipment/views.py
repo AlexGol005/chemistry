@@ -4,7 +4,7 @@
 Данный модуль views.py выводит представления для вывода форм и информации.
 Список блоков:
 
-блок -1 - демо
+
 блок 0 - заказ поверки
 блок 1 - заглавные страницы с кнопками, структурирующие разделы. (Самая верхняя страница - записана в приложении main)
 блок 2 - списки и обновление: комнаты, поверители, производители
@@ -57,27 +57,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login
 from django.contrib import messages
 
-# блок -1 - демо
 
-def demo_access_view(request):
-    """Страница и автоматический вход в тестовую лабораторию под учёткой demo"""
-    DEMO_USERNAME = 'demo'
-    DEMO_PASSWORD = 'ВашРеальныйПарольОтУчеткиDemo'  # <-- впишите пароль от demo
-
-    if request.method == 'POST':
-        user = authenticate(request, username=DEMO_USERNAME, password=DEMO_PASSWORD)
-        if user is not None:
-            login(request, user)
-            messages.success(request, 'Вы вошли в тестовую лабораторию (демо-режим без изменения прав).')
-            return redirect('home')  # <-- замените 'home' на имя вашего главного URL после входа (например, 'measureequipmentall')
-        else:
-            messages.error(request, 'Не удалось выполнить демо-вход. Проверьте логин и пароль тестовой учётной записи.')
-
-    context = {
-        'demo_login': DEMO_USERNAME,
-        'demo_password': DEMO_PASSWORD,
-    }
-    return render(request, 'main/demo_login.html', context)
 
 
 # блок 0 - заказ поверки
