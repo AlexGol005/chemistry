@@ -27,7 +27,6 @@ urlpatterns = [
     path(r'export_pat_mee/xls/', exel.export_MeasurEquipment_Equipment_pattern_xls, name='export_MeasurEquipment_Equipment_pattern_xls'),
     path(r'export_pat_tec/xls/', exel.export_TestingEquipmentCharakters_pattern_xls, name='export_TestingEquipmentCharakters_pattern_xls'),
     path(r'export_pat_hec/xls/', exel.export_HelpingEquipmentCharakters_pattern_xls, name='export_HelpingEquipmentCharakters_pattern_xls'),
-    path('test/', views.TEST, name='test'),
     path(r'export_pat_mec/xls/', exel.export_MeasurEquipmentCharakters_pattern_xls, name='export_MeasurEquipmentCharakters_pattern_xls'),
     path('bulkdownload/', views.BulkDownload, name='bulkdownload'),
     path('documentsdelete/<str:str>/', views.DocumentsDeleteView, name='documentsdelete'),
