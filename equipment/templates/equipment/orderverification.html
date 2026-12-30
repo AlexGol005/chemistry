@@ -189,8 +189,8 @@
 
         <!-- Фильтр приборов -->
         <div class="order-filter-box">
-            <div class="btn-group">
-                <button type="button" class="btn btn-primary dropdown-toggle order-dropdown-btn" data-bs-toggle="dropdown" aria-expanded="false">
+            <div class="btn-group dropdown">
+                <button type="button" class="btn btn-primary dropdown-toggle order-dropdown-btn" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     {% if str == '0' %}
                         Все приборы
                     {% elif str == '1' %}
@@ -203,14 +203,15 @@
                         Приборы, для которых заказана поверка/аттестация, но результаты еще не указаны в системе
                     {% endif %}
                 </button>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="{% url 'orderverification' str=0 %}">Все приборы</a></li>
-                    <li><a class="dropdown-item" href="{% url 'orderverification' str=1 %}">Приборы, не поверенные/не аттестованные на дату:</a></li>
-                    <li><a class="dropdown-item" href="{% url 'orderverification' str=2 %}">Приборы, требующие поверки/аттестации на дату:</a></li>
-                    <li><a class="dropdown-item" href="{% url 'orderverification' str=3 %}">Приборы, требующие заказа замены (вместо поверки/аттестации) на дату:</a></li>
-                    <li><a class="dropdown-item" href="{% url 'orderverification' str=4 %}">Приборы, для которых заказана поверка/аттестация, но результаты еще не указаны в системе</a></li>
-                </ul>
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="{% url 'orderverification' str=0 %}">Все приборы</a>
+                    <a class="dropdown-item" href="{% url 'orderverification' str=1 %}">Приборы, не поверенные/не аттестованные на дату:</a>
+                    <a class="dropdown-item" href="{% url 'orderverification' str=2 %}">Приборы, требующие поверки/аттестации на дату:</a>
+                    <a class="dropdown-item" href="{% url 'orderverification' str=3 %}">Приборы, требующие заказа замены (вместо поверки/аттестации) на дату:</a>
+                    <a class="dropdown-item" href="{% url 'orderverification' str=4 %}">Приборы, для которых заказана поверка/аттестация, но результаты еще не указаны в системе</a>
+                </div>
             </div>
+
 
             {% if str == '1' or str == '2' or str == '3' %}
             <div class="mt-3 pt-3 border-top">
