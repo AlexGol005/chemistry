@@ -3069,11 +3069,15 @@ def RoomDeleteView(request, str):
             messages.success(request, 'Комната удалена!')
             return redirect('rooms')            
         except Exception:
-            equipments = Equipment.objects.filter(
-                pointer=ruser,
-                roomnumberchange__roomnumber_id=str
-            ).distinct()
-            exnumbers = ", ".join([eq.exnumber or f"без вн.№ (зав.№ {eq.lot})" for eq in equipments])
+            try:
+                equipments = Equipment.objects.filter(
+                    pointer=ruser,
+                    roomschange__roomnumber_id=str
+                ).distinct()
+                exnumbers = ", ".join([eq.exnumber or f"без вн.№ (зав.№ {eq.lot})" for eq in equipments])
+            except Exception:
+                exnumbers = ""
+
             if exnumbers:
                 messages.success(request, f'Невозможно удалить, к этой комнате привязаны приборы (вн. №): {exnumbers}')
             else:
