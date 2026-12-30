@@ -9,28 +9,54 @@ import re
 from decimal import *
 now = date.today()
 
+
+import xlrd
+from datetime import datetime, date
+
+def get_dateformat_django(val):
+    """переводит дату из формата дд.мм.гггг, дд.мм.гг или числа Excel в гггг-мм-дд"""
+    if not val or not str(val).strip():
+        return None
+    if isinstance(val, (int, float)):
+        return xlrd.xldate_as_datetime(val, 0).strftime('%Y-%m-%d')
+    if isinstance(val, (datetime, date)):
+        return val.strftime('%Y-%m-%d')
+    
+    val_str = str(val).strip()
+    for fmt in ('%Y-%m-%d', '%d.%m.%Y', '%d.%m.%y', '%d/%m/%Y'):
+        try:
+            return datetime.strptime(val_str, fmt).strftime('%Y-%m-%d')
+        except ValueError:
+            continue
+    return None
+
+
+
+
+
+
 K = 2  #(двойка из правила округления двойки)
 
-def get_dateformat_django(date):
-    """переводит дату из формата дд.мм.гггг в гггг-мм-дд"""
-    pattern = re.compile(r'\d\d\d\d-\d\d-\d\d')
-    if date:
-        date=str(date)
+# def get_dateformat_django(date):
+#     """переводит дату из формата дд.мм.гггг в гггг-мм-дд"""
+#     pattern = re.compile(r'\d\d\d\d-\d\d-\d\d')
+#     if date:
+#         date=str(date)
 
-        if not pattern.match(date):
-            dateformat = str(date)
-            day = dateformat[:2]
-            month = dateformat[3:5]
-            year = dateformat[6:]
-            a = int(str(now.year)[:2]) + 10
-            if len(year) == 2 and int(year) <= a:
-                year = f'20{year}'
-            elif len(year) == 2 and int(year) >= a:
-                year = f'19{year}'            
-            date = f'{year}-{month}-{day}'
+#         if not pattern.match(date):
+#             dateformat = str(date)
+#             day = dateformat[:2]
+#             month = dateformat[3:5]
+#             year = dateformat[6:]
+#             a = int(str(now.year)[:2]) + 10
+#             if len(year) == 2 and int(year) <= a:
+#                 year = f'20{year}'
+#             elif len(year) == 2 and int(year) >= a:
+#                 year = f'19{year}'            
+#             date = f'{year}-{month}-{day}'
 
 
-    return date
+#     return date
 
 
 
