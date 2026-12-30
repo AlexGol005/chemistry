@@ -3564,7 +3564,11 @@ class UploadingMetrologyForEquipment(object):
                     model = Equipment
                     related_model = self.getting_related_model(field_name, model)                 
                     instance = related_model.objects.get(companyName=value)
-                    value = instance                          
+                    value = instance 
+                if field_name == "date" and value:
+                    value = get_dateformat_django(value)
+                row_dict_equipment[field_name] = value
+
                 row_dict_equipment[field_name] = value
             try:
                 if not row_dict_equipment['yearmanuf']:
@@ -3597,7 +3601,7 @@ class UploadingMetrologyForEquipment(object):
                         instance_verificator, created = related_model.objects.get_or_create(companyName=value)
                         value = instance_verificator
                     if field_name in ["date", "datedead", "dateorder", "dateordernew"] and value:
-                        value = get_dateformat_django(value)
+                        value = (value)
                     if field_name in ["price"] and value:
                         ind = value.find(",")
                         if ind != -1:
@@ -3723,7 +3727,7 @@ class DeleteMetrologyForEquipment(UploadingMetrologyForEquipment):
                         instance_verificator, created = related_model.objects.get_or_create(companyName=value)
                         value = instance_verificator
                     if field_name in ["date", "datedead", "dateorder", "dateordernew"] and value:
-                        value = get_dateformat_django(value)
+                        value = (value)
                     if field_name in ["price"] and value:
                         ind = value.find(",")
                         if ind != -1:
