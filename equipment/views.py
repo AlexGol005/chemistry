@@ -903,7 +903,9 @@ class MeteorologicalParametersRoomSearchResultView(ListView):
     def get_queryset(self):
         serdate = self.request.GET['date']
         queryset1 = MeteorologicalParameters.objects.filter(roomnumber_id=self.kwargs['pk'])
-        queryset = queryset1.filter(date=serdate)
+        serdate_django = get_dateformat_django(serdate)
+        if serdate_django:
+            queryset = queryset1.filter(date=serdate_django)
         return queryset
 
     def get_context_data(self, **kwargs):
