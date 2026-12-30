@@ -92,3 +92,12 @@ def demo_access_view(request):
 
     return render(request, 'main/demo_login.html')
 
+from django.contrib.auth import logout
+from django.shortcuts import redirect
+
+def demo_exit_to_register(request):
+    """Выходит из демо-аккаунта и сразу переводит на страницу регистрации"""
+    logout(request)
+    return redirect('heademployeereg')  # <-- укажите имя вашего URL регистрации (например, 'register' или 'signup')
+
+
