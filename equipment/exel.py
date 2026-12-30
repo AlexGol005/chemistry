@@ -3670,7 +3670,7 @@ def export_verificlabel_xls(request):
         if currentnote2.equipment.kategory == 'ИО':
             b = 'аттест-ю'
 
-        responser = f'Ответственный за {a} {"              "} {company.manager_name}'
+        responser = f'Ответственный за {a} {"   "} {company.manager_name}'
             
         row_num = 4 + j
         columns = [
