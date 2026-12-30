@@ -65,22 +65,30 @@ class EquipmentView(LoginRequiredMixin, TemplateView):
 
 # блок - демо
 
+import random
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.models import User
+from django.shortcuts import render, redirect
+
 def demo_access_view(request):
-    """Страница и автоматический вход в тестовую лабораторию под учёткой demo"""
-    DEMO_USERNAME = 'demo'
-    DEMO_PASSWORD = '4321demo4321'  # <-- впишите пароль от demo
-
+    """Промежуточная страница с пояснением и авто-вход в демо-лабораторию без пароля"""
     if request.method == 'POST':
-        user = authenticate(request, username=DEMO_USERNAME, password=DEMO_PASSWORD)
-        if user is not None:
-            login(request, user)
-            messages.success(request, 'Вы вошли в тестовую лабораторию (демо-режим базовый пользователь).')
-            return redirect('profile')  # <-- замените 'home' на имя вашего главного URL после входа (например, 'measureequipmentall')
-        else:
-            messages.error(request, 'Не удалось выполнить демо-вход. Проверьте логин и пароль тестовой учётной записи.')
+        demo_usernames = ['demo', 'demo2', 'demo3', 'demo4', 'demo6']
+        demo_users = list(User.objects.filter(username__in=demo_usernames))
 
-    context = {
-        'demo_login': DEMO_USERNAME,
-        'demo_password': DEMO_PASSWORD,
-    }
-    return render(request, 'main/demo_login.html', context)
+        if demo_users:
+            demo_user = random.choice(demo_users)
+            login(request, demo_user, backend='django.contrib.auth.backends.ModelBackend')
+            messages.success(
+                request,
+                f'Вы вошли в тестовую лабораторию ({demo_user.profile.short_name}, права базового пользователя).'
+            )
+            return redirect(settings.LOGIN_REDIRECT_URL)
+        else:
+            messages.error(request, 'Тестовая учётная запись не найдена в базе данных.')
+            return redirect('login')
+
+    return render(request, 'main/demo_login.html')
+
