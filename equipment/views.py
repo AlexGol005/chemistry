@@ -3601,7 +3601,7 @@ class UploadingMetrologyForEquipment(object):
                         instance_verificator, created = related_model.objects.get_or_create(companyName=value)
                         value = instance_verificator
                     if field_name in ["date", "datedead", "dateorder", "dateordernew"] and value:
-                        value = (value)
+                        value = get_dateformat_django(value)
                     if field_name in ["price"] and value:
                         val_str = str(value).replace(",", ".").strip()
                         try:
@@ -3729,7 +3729,7 @@ class DeleteMetrologyForEquipment(UploadingMetrologyForEquipment):
                         instance_verificator, created = related_model.objects.get_or_create(companyName=value)
                         value = instance_verificator
                     if field_name in ["date", "datedead", "dateorder", "dateordernew"] and value:
-                        value = (value)
+                        value = get_dateformat_django(value)
                     if field_name in ["price"] and value:
                         val_str = str(value).replace(",", ".").strip()
                         try:
@@ -4362,8 +4362,8 @@ def BulkDownload(request):
                 elif number_objects_del and number_rows:
                     messages.success(request, f"Файл успешно загружен, удалено {number_objects_del} записей из бд -  из {number_rows} строк файла EXEL")
                 else:
-                    raise
-                    # messages.success(request, f"Ничего не добавилось (так как файл пустой,  не заполнены или неверно заполнены обязательные столбцы или такие объекты уже есть в базе данных)")      
+                    # raise
+                    messages.success(request, f"Ничего не добавилось (так как файл пустой,  не заполнены или неверно заполнены обязательные столбцы или такие объекты уже есть в базе данных)")      
 
             else:
                 messages.success(request, "Файл не загружен")
