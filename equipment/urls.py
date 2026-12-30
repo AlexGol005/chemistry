@@ -159,7 +159,7 @@ urlpatterns = [
     path('techaraktersstr/<str:str>/', views.TestingEquipmentCharaktersStrView.as_view(), name='techaraktersstr'),
     path('hecharaktersstr/<str:str>/', views.HelpingEquipmentCharaktersStrView.as_view(), name='hecharaktersstr'),
     path('manufupdate/<str:str>/', views.ManufacturerUpdateView, name='manufupdate'),
-    path('demo/', views.demo_access_view, name='demo_access'),
+
 
     
 ]
