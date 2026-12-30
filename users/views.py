@@ -235,6 +235,7 @@ def Employeereg(request):
 class ProfileView(LoginRequiredMixin, TemplateView):
     """выводит персональную страницу """
     template_name = 'users/profile.html'
+    login_url = 'user'
     DEMO_USERNAMES = {'demo', 'demo2', 'demo3', 'demo4', 'demo6'}
 
     def get_context_data(self, **kwargs):
@@ -252,7 +253,11 @@ class ProfileView(LoginRequiredMixin, TemplateView):
             context['company'] = company
             context['user_group'] = user_group
             if self.request.method == 'POST':
-                context['ProfileUdateForm'] = ProfileUdateForm(self.request.POST, self.request.FILES, instance=self.request.user.profile)
+                context['ProfileUdateForm'] = ProfileUdateForm(
+                    self.request.POST,
+                    self.request.FILES,
+                    instance=self.request.user.profile
+                )
             else:
                 context['ProfileUdateForm'] = ProfileUdateForm(instance=self.request.user.profile)
         except:
@@ -263,17 +268,18 @@ class ProfileView(LoginRequiredMixin, TemplateView):
     def post(self, request, *args, **kwargs):
         if request.user.username in self.DEMO_USERNAMES:
             messages.warning(request, "В демо-режиме изменение фото и данных профиля запрещено")
-            return redirect('profile')
+            return redirect(request.path)
 
         context = self.get_context_data()
         if context['ProfileUdateForm'].is_valid() and context['company'] != "ф":
             order = context['ProfileUdateForm'].save(commit=False)
             order.save()
             messages.success(request, "Профиль успешно обновлён")
-            return redirect('profile')
+            return redirect(request.path)
         else:
             messages.warning(request, "Раздел доступен только продвинутому пользователю")
-            return redirect('profile')
+            return redirect(request.path)
+
 
 
 
