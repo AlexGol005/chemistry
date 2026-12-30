@@ -77,6 +77,17 @@
 
 <body class="main-page-body d-flex flex-column min-vh-100">
 
+{% if request.user.is_authenticated and request.user.username in "demo,demo2,demo3,demo4,demo6" %}
+<div style="background-color: #fff3cd; border-bottom: 1px solid #ffe69c; padding: 10px 16px; text-align: center; font-size: 14px; color: #664d03;">
+    Вы находитесь в <b>демо-режиме</b> ({{ request.user.profile.short_name }}, права базового пользователя). 
+    <a href="{% url 'demo_exit_to_register' %}" style="font-weight: 700; color: #024bbf; text-decoration: underline; margin-left: 8px;">
+        Выйти и зарегистрировать свою лабораторию →
+    </a>
+</div>
+{% endif %}
+
+    
+
 {# СОВРЕМЕННАЯ ШАПКА САЙТА #}
 <nav class="navbar navbar-expand-lg navbar-light modern-navbar">
     <!-- Логотип зафиксирован по ширине и высоте, чтобы main.css его не растягивал -->
