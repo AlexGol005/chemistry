@@ -1570,20 +1570,22 @@ class OrderTEUdateForm(forms.ModelForm):
         fields = ['haveorder']
 
 
-# блок 6 - смена ответственного и помещения
+# блок 6 - смена ответственного и помещения, изменение названия комнат
 
 class PersonchangeForm(forms.ModelForm):
     """форма для смены ответственного за ЛО"""
     def __init__(self, ruser, *args, **kwargs):
         super(PersonchangeForm, self).__init__(*args, **kwargs)
-        self.fields['person'].queryset = User.objects.filter(profile__userid = ruser)
-    
+        self.fields['person'].queryset = User.objects.filter(profile__userid=ruser).select_related('profile')
+        self.fields['person'].label_from_instance = lambda obj: obj.profile.short_name or obj.username
+
     class Meta:
         model = Personchange
         fields = [
             'person'
-                  ]
-        widgets = {'person':forms.Select(attrs={'class': 'form-control'}),}
+        ]
+        widgets = {'person': forms.Select(attrs={'class': 'form-control'}),}
+
 
 
 
