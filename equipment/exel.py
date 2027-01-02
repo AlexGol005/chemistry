@@ -3474,8 +3474,8 @@ from PIL import Image
 from django.http import HttpResponse
 
 
-def make_qr_bmp(url: str, temp_dir: str, idx: int, size_px: int = 76) -> str:
-    """Генерирует QR-код, конвертирует в 24-битный BMP для xlwt и возвращает путь к файлу."""
+def make_qr_bmp(url: str, temp_dir: str, idx: int, width_px: int = 88, height_px: int = 62) -> str:
+    """Генерирует QR-код, конвертирует в 24-битный BMP для xlwt с компенсацией высоты строк."""
     qr = qrcode.QRCode(
         version=1,
         error_correction=qrcode.constants.ERROR_CORRECT_M,
@@ -3486,7 +3486,7 @@ def make_qr_bmp(url: str, temp_dir: str, idx: int, size_px: int = 76) -> str:
     qr.make(fit=True)
 
     img = qr.make_image(fill_color="black", back_color="white").convert("RGB")
-    img = img.resize((size_px, size_px), Image.NEAREST)
+    img = img.resize((width_px, height_px), Image.NEAREST)
 
     bmp_path = os.path.join(temp_dir, f"qr_{idx}.bmp")
     img.save(bmp_path, format="BMP")
@@ -3591,8 +3591,8 @@ def export_qrlabel_xls(request):
         ws.merge(start_row, start_row + 4, col_start, col_start, style_qr_box)
 
         item_url = get_equipment_url(request, item)
-        bmp_path = make_qr_bmp(item_url, temp_dir, qr_idx, size_px=76)
-        ws.insert_bitmap(bmp_path, start_row, col_start, x=14, y=8)
+        bmp_path = make_qr_bmp(item_url, temp_dir, qr_idx, width_px=88, height_px=62)
+        ws.insert_bitmap(bmp_path, start_row, col_start, x=10, y=6)
 
         # 2. Строки 0–2 справа от QR — Название и тип прибора (без повторов и "нет модификации")
         name = (item.charakters.name or '').strip()
@@ -3654,6 +3654,7 @@ def export_qrlabel_xls(request):
         wb.save(response)
 
     return response
+
 
 
 # флаг этикетки СИ
