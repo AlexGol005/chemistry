@@ -1,7 +1,7 @@
 {% extends 'main/base.html' %}
 
 {% block title %}
-    Тестовая лаборатория — Демо-доступ
+    Тестовая лаборатория JournalLab — Демо-доступ к ЛИМС и учету оборудования
 {% endblock %}
 
 {% block content %}
@@ -26,11 +26,11 @@
         margin-bottom: 14px;
     }
 
-    /* Блок "Что попробовать внутри" */
+    /* Блок "Что посмотреть внутри" */
     .demo-steps-box {
         background-color: #f8f9fa;
         border-radius: 16px;
-        padding: 18px 20px;
+        padding: 20px 22px;
         margin: 22px 0;
         text-align: left;
         border: 1px solid #e9ecef;
@@ -39,11 +39,11 @@
     .demo-step-item {
         display: flex;
         align-items: flex-start;
-        gap: 10px;
-        margin-bottom: 10px;
+        gap: 11px;
+        margin-bottom: 12px;
         font-size: 14px;
         color: #343a40;
-        line-height: 1.45;
+        line-height: 1.48;
     }
 
     .demo-step-item:last-child {
@@ -62,7 +62,7 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        margin-top: 1px;
+        margin-top: 2px;
     }
 
     /* Сравнение ролей в 2 колонки */
@@ -76,7 +76,7 @@
 
     .demo-role-box {
         border-radius: 14px;
-        padding: 16px;
+        padding: 16px 18px;
         border: 1px solid #e9ecef;
         background-color: #ffffff;
     }
@@ -117,8 +117,21 @@
     .demo-role-text {
         font-size: 13px;
         color: #495057;
-        line-height: 1.45;
+        line-height: 1.48;
         margin: 0;
+    }
+
+    /* Плашка про режим демо */
+    .demo-mode-note {
+        background-color: #f8f9fa;
+        border-left: 3px solid #0d6efd;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 20px;
+        font-size: 13px;
+        color: #495057;
+        text-align: left;
+        line-height: 1.45;
     }
 
     /* Главная кнопка входа */
@@ -174,68 +187,81 @@
 <div class="col-8">
     <div class="demo-hero-card text-center">
         <span class="demo-badge">Демо-доступ без регистрации и паролей</span>
-        <h4 class="font-weight-bold mb-2">Тестовая испытательная лаборатория</h4>
+        <h1 class="h4 font-weight-bold mb-2">Тестовая испытательная лаборатория</h1>
         <p class="text-muted mb-0" style="font-size: 14.5px; line-height: 1.5;">
-            Посмотрите вживую, как автоматизировать учёт оборудования и подготовку документов по требованиям Росаккредитации.
+            Оцените вживую облачную ЛИМС JournalLab: единый реестр оборудования, контроль сроков поверки и выгрузку документов по <strong>ГОСТ ISO/IEC 17025</strong>.
         </p>
 
-        <!-- 3 быстрых сценария -->
+        <!-- Перечень важных разделов из мануала -->
         <div class="demo-steps-box">
-            <div class="font-weight-bold mb-2" style="font-size: 14px; color: #212529;">
+            <div class="font-weight-bold mb-2" style="font-size: 14.5px; color: #212529;">
                 Что стоит посмотреть внутри в первую очередь:
             </div>
             <div class="demo-step-item">
                 <span class="demo-step-num">1</span>
-                <span><b>СИ, ИО и ВО</b> — карточки приборов с поверкой/аттестацией, ответственными и историей перемещений по комнатам.</span>
+                <span><b>Единый реестр СИ, ИО и ВО</b> — карточки приборов с заводскими и внутренними номерами, статусами (в эксплуатации, ремонт, резерв, списано), ответственными и привязкой к помещениям.</span>
             </div>
             <div class="demo-step-item">
                 <span class="demo-step-num">2</span>
-                <span><b>Контроль сроков и ТОиР</b> — автоматические списки приборов на поверку/аттестацию и годовой график техобслуживания.</span>
+                <span><b>Управление поверкой и аттестацией</b> — списки приборов, которым скоро требуется поверка, формирование заявок по форме поверителя и контроль оборудования в работе.</span>
             </div>
             <div class="demo-step-item">
                 <span class="demo-step-num">3</span>
-                <span><b>Журналы и Excel-формы</b> — учёт микроклимата помещений и выгрузка готовых форм в один клик.</span>
+                <span><b>Пакетная выгрузка в Excel по ГОСТ 17025</b> — графики поверки, приложения к паспорту лаборатории (Росаккредитация, ААЦ «Аналитика»), карточки приборов, протоколы верификации и этикетки (по 8 шт. на лист А4).</span>
+            </div>
+            <div class="demo-step-item">
+                <span class="demo-step-num">4</span>
+                <span><b>График технического обслуживания (ТОиР)</b> — годовой план-график регламентных работ с автоматическим подтягиванием сведений о поверках и аттестациях.</span>
+            </div>
+            <div class="demo-step-item">
+                <span class="demo-step-num">5</span>
+                <span><b>Электронный журнал микроклимата</b> — фиксация температуры и влажности по комнатам с привязкой измерительных приборов и выгрузкой отчётов в Excel.</span>
             </div>
         </div>
 
-        <!-- Сравнение ролей в 2 колонки -->
+        <!-- Разграничение прав доступа в системе -->
         <div class="demo-roles-grid">
-            <div class="demo-role-box">
-                <span class="demo-role-tag tag-basic">Сейчас (Демо)</span>
-                <div class="demo-role-title">Базовый пользователь</div>
-                <p class="demo-role-text">
-                    Просмотр всех разделов, графиков, журналов микроклимата и выгрузка отчётов в Excel.
-                </p>
-            </div>
             <div class="demo-role-box pro">
-                <span class="demo-role-tag tag-pro">После регистрации</span>
-                <div class="demo-role-title">Продвинутый пользователь</div>
+                <span class="demo-role-tag tag-pro">Сейчас в демо • Полный обзор</span>
+                <div class="demo-role-title">1 Главный и Продвинутые пользователи</div>
                 <p class="demo-role-text">
-                    Права заведующего: редактирование любых данных, импорт из Excel и формирование заявок на поверку.
+                    В демо-режиме открыт интерфейс <b>Продвинутого пользователя</b>: вам видны все разделы, формы заявок, импорт и настройки. В вашей лаборатории будет <b>1 Главный пользователь</b> (управляет подпиской и доступами) и нужные вам Продвинутые сотрудники с правом редактирования.
                 </p>
             </div>
+            <div class="demo-role-box">
+                <span class="demo-role-tag tag-basic">Для рядового персонала</span>
+                <div class="demo-role-title">Базовые пользователи</div>
+                <p class="demo-role-text">
+                    Просмотр реестра, графиков, карточек приборов и выгрузка отчётов в Excel. <b>Редактирование основных данных закрыто</b>, чтобы рядовые сотрудники случайно не изменили или не удалили важные сведения о приборах и поверках.
+                </p>
+            </div>
+        </div>
+
+        <!-- Пояснение про защиту от записи в демо -->
+        <div class="demo-mode-note">
+            <strong>Обратите внимание:</strong> в тестовой лаборатории доступны все разделы и выгрузка документов в Excel, но <b>сохранение изменений отключено</b>, чтобы демо-данные оставались в порядке. Для полноценной работы со своей базой зарегистрируйтесь — первые <b>30 дней бесплатно</b>.
         </div>
 
         <!-- Главная кнопка входа -->
         <form method="post" action="{% url 'demo_access' %}" class="mb-0">
             {% csrf_token %}
             <button type="submit" class="demo-btn-go">
-                Перейти в личный кабинет →
+                Перейти в тестовый личный кабинет →
             </button>
         </form>
 
         <!-- Ссылка на регистрацию и подсказка про выход -->
         <div class="mt-3" style="font-size: 13.5px; color: #6c757d;">
-            Уже готовы создать свой журнал? 
-            <a href="{% url 'demo_exit_to_register' %}" style="font-weight: 600; color: #0d6efd;">Зарегистрировать лабораторию</a>
+            Готовы перенести сюда свою лабораторию? 
+            <a href="{% url 'demo_exit_to_register' %}" style="font-weight: 600; color: #0d6efd;">Зарегистрироваться и попробовать 30 дней бесплатно</a>
             <div class="mt-1" style="font-size: 12.5px;">
-                (Чтобы выйти из тестового кабинета в любой момент, нажмите «Выйти» в меню сайта)
+                (Чтобы выйти из демо-кабинета в любой момент, нажмите «Выйти» в верхнем меню)
             </div>
         </div>
 
         <!-- Блок про пожелания -->
         <div class="demo-wish-banner">
-            <strong>Не нашли нужную форму или отчёт?</strong> Мы приветствуем ваши пожелания и с радостью доработаем систему под задачи вашей лаборатории — <a href="{% url 'contacts' %}" style="font-weight: 700; color: #024bbf;">напишите нам</a>.
+            <strong>Не нашли нужную форму журнала или отчёт?</strong> Мы открыты к вашим пожеланиям и бесплатно доработаем полезные функции под задачи вашей лаборатории — <a href="{% url 'contacts' %}" style="font-weight: 700; color: #024bbf;">напишите нам</a>.
         </div>
     </div>
 </div>
