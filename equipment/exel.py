@@ -3473,6 +3473,7 @@ import xlwt
 from PIL import Image
 from django.http import HttpResponse
 
+
 def make_qr_bmp(url: str, temp_dir: str, idx: int, size_px: int = 76) -> str:
     """Генерирует QR-код, конвертирует в 24-битный BMP для xlwt и возвращает путь к файлу."""
     qr = qrcode.QRCode(
@@ -3491,6 +3492,7 @@ def make_qr_bmp(url: str, temp_dir: str, idx: int, size_px: int = 76) -> str:
     img.save(bmp_path, format="BMP")
     return bmp_path
 
+
 def get_equipment_url(request, item) -> str:
     """Формирует точную ссылку на страницу прибора (СИ, ИО или ВО)."""
     kategory = item.equipment.kategory
@@ -3504,6 +3506,7 @@ def get_equipment_url(request, item) -> str:
         path = f"/equipment/helpequipment/{encoded_exnumber}/"
 
     return request.build_absolute_uri(path)
+
 
 def export_qrlabel_xls(request):
     """Выгрузка QR-этикеток на приборы (СИ, ИО, ВО) по 8 шт. на лист А4."""
@@ -3545,7 +3548,13 @@ def export_qrlabel_xls(request):
     ws.col(9).width = 2000   # Правая наклейка: текст
     ws.col(10).width = 300
 
-    # Стили для QR-этикеток
+    # Стили и границы для QR-этикеток
+    brd_qr = xlwt.Borders()
+    brd_qr.left = 1
+    brd_qr.right = 1
+    brd_qr.top = 1
+    brd_qr.bottom = 1
+
     al_cc = xlwt.Alignment()
     al_cc.horz = xlwt.Alignment.HORZ_CENTER
     al_cc.vert = xlwt.Alignment.VERT_CENTER
@@ -3555,24 +3564,24 @@ def export_qrlabel_xls(request):
     style_qr_title.font.bold = True
     style_qr_title.font.name = 'Calibri'
     style_qr_title.font.height = 180  # 9 pt (чтобы длинные названия не обрезались)
-    style_qr_title.borders = brd1
+    style_qr_title.borders = brd_qr
     style_qr_title.alignment = al_cc
 
     style_qr_label = xlwt.XFStyle()
     style_qr_label.font.bold = True
     style_qr_label.font.name = 'Calibri'
     style_qr_label.font.height = 190  # 9.5 pt
-    style_qr_label.borders = brd1
+    style_qr_label.borders = brd_qr
     style_qr_label.alignment = al_cc
 
     style_qr_val = xlwt.XFStyle()
     style_qr_val.font.name = 'Calibri'
     style_qr_val.font.height = 190  # 9.5 pt
-    style_qr_val.borders = brd1
+    style_qr_val.borders = brd_qr
     style_qr_val.alignment = al_cc
 
     style_qr_box = xlwt.XFStyle()
-    style_qr_box.borders = brd1
+    style_qr_box.borders = brd_qr
 
     def draw_single_qr_label(item, start_row, col_start, temp_dir, qr_idx):
         """Отрисовывает одну QR-этикетку (4 колонки в ширину и 5 строк в высоту)."""
@@ -3645,6 +3654,7 @@ def export_qrlabel_xls(request):
         wb.save(response)
 
     return response
+
 
 # флаг этикетки СИ
 def export_verificlabel_xls(request):
