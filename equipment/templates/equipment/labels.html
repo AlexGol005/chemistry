@@ -48,14 +48,48 @@
                 Распечатка этикеток на приборы
             </h5>
             <small class="text-muted">
-                Введите внутренний номер или несколько номеров для формирования этикеток
+                Введите внутренний номер или несколько номеров для формирования этикеток (будут скачаны 2 файла: этикетки о поверке/аттестации и QR-этикетки)
             </small>
         </div>
 
-        <form action="{% url 'export_verificlabel_xls' %}" method="GET" class="mb-0">
-            {% csrf_token %}
+        <form id="labels-export-form" action="{% url 'export_verificlabel_xls' %}" method="GET" class="mb-0">
             {% crispy form %}
         </form>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('labels-export-form');
+    if (!form) return;
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const formData = new FormData(form);
+        // Убираем csrfmiddlewaretoken, если crispy_forms добавил его внутрь GET-формы
+        formData.delete('csrfmiddlewaretoken');
+        const params = new URLSearchParams(formData).toString();
+
+        const urlVerifLabels = "{% url 'export_verificlabel_xls' %}?" + params;
+        const urlQrLabels = "{% url 'export_qrlabel_xls' %}?" + params;
+
+        function downloadFile(url) {
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = url;
+            document.body.appendChild(iframe);
+            setTimeout(function() {
+                iframe.remove();
+            }, 15000);
+        }
+
+        // Скачиваем оба файла по очереди с небольшой паузой
+        downloadFile(urlVerifLabels);
+        setTimeout(function() {
+            downloadFile(urlQrLabels);
+        }, 600);
+    });
+});
+</script>
 {% endblock %}
