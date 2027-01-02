@@ -5,6 +5,8 @@ from . import exel
 from . import exel_agreements
 
 urlpatterns = [
+    path(r'export_qrlabel/xls/', exel.export_qrlabel_xls, name='export_qrlabel_xls'),
+
     path('roomdelete/<str:str>/', views.RoomDeleteView, name='roomdelete'),
     path('heupdate/<str:str>/', views.HEUpdateView, name='heupdate'),
     path('teupdate/<str:str>/', views.TEUpdateView, name='teupdate'),
