@@ -103,6 +103,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 
     'django_currentuser.middleware.ThreadLocalUserMiddleware',
+    'main.middleware.DemoModeMiddleware',
 ]
 
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
