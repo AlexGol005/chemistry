@@ -7,7 +7,7 @@
 блок 2 блок стили  для стилей полей документа exel
 блок 3 - выгрузка данных в формате ексель (вначале блока идет общий класс base_planreport_xls, который наследуется частными классами)
 блок 4 - шаблоны для массовой загрузки приборов
-блок 5 - нестандартные exel выгрузки (протоколы верификации, карточка, этикетки) 
+блок 5 - нестандартные exel выгрузки (куары, протоколы верификации, карточка, этикетки) 
 блок 6 - ТОИР 
 блок 7 - график поверки и формы для паспорта лаборатории
 """
@@ -3463,7 +3463,7 @@ def export_ServiceHE_pattern_xls(request):
     return response
 
 
-# блок 5 - нестандартные exel выгрузки (этикетки, протоколы верификации, карточка) 
+# блок 5 - нестандартные exel выгрузки (куары, протоколы верификации, карточка, этикетки)  
 
 import os
 import tempfile
@@ -3474,7 +3474,15 @@ from PIL import Image
 from django.http import HttpResponse
 
 
-def make_qr_bmp(url: str, temp_dir: str, idx: int, size_px: int = 115) -> str:
+import os
+import tempfile
+from urllib.parse import quote
+import qrcode
+import xlwt
+from PIL import Image
+from django.http import HttpResponse
+
+def make_qr_bmp(url: str, temp_dir: str, idx: int, size_px: int = 88) -> str:
     """Генерирует QR-код, конвертирует в 24-битный BMP для xlwt и возвращает путь к файлу."""
     qr = qrcode.QRCode(
         version=1,
@@ -3492,7 +3500,6 @@ def make_qr_bmp(url: str, temp_dir: str, idx: int, size_px: int = 115) -> str:
     img.save(bmp_path, format="BMP")
     return bmp_path
 
-
 def get_equipment_url(request, item) -> str:
     """Формирует точную ссылку на страницу прибора (СИ, ИО или ВО)."""
     kategory = item.equipment.kategory
@@ -3506,7 +3513,6 @@ def get_equipment_url(request, item) -> str:
         path = f"/equipment/helpequipment/{encoded_exnumber}/"
 
     return request.build_absolute_uri(path)
-
 
 def export_qrlabel_xls(request):
     """Выгрузка QR-этикеток на приборы (СИ, ИО, ВО) по 8 шт. на лист А4."""
@@ -3535,7 +3541,7 @@ def export_qrlabel_xls(request):
     ws.header_str = b' '
     ws.footer_str = b' '
 
-    # Точная ширина столбцов под лист А4 (8 наклеек на лист)
+    # Ширина столбцов под лист А4 (8 наклеек на лист)
     ws.col(0).width = 300
     ws.col(1).width = 3400   # Левая наклейка: блок под QR-код
     ws.col(2).width = 3600   # Левая наклейка: текст
@@ -3576,12 +3582,17 @@ def export_qrlabel_xls(request):
         ws.merge(start_row, start_row + 4, col_start, col_start, style_qr_box)
 
         item_url = get_equipment_url(request, item)
-        bmp_path = make_qr_bmp(item_url, temp_dir, qr_idx, size_px=115)
-        ws.insert_bitmap(bmp_path, start_row, col_start, x=12, y=10)
+        bmp_path = make_qr_bmp(item_url, temp_dir, qr_idx, size_px=88)
+        ws.insert_bitmap(bmp_path, start_row, col_start, x=14, y=8)
 
-        # 2. Строки 0–2 справа от QR — Название и тип прибора
-        typename = item.charakters.typename or ''
-        full_name = f'{item.charakters.name} {typename}'.strip()
+        # 2. Строки 0–2 справа от QR — Название и тип прибора (без дублирования)
+        name = (item.charakters.name or '').strip()
+        typename = (item.charakters.typename or '').strip()
+        if typename and typename not in name:
+            full_name = f'{name} {typename}'
+        else:
+            full_name = name
+
         for r in range(start_row, start_row + 3):
             for c in range(col_start + 1, col_start + 4):
                 ws.write(r, c, full_name, style_qr_title)
