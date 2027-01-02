@@ -3465,6 +3465,177 @@ def export_ServiceHE_pattern_xls(request):
 
 # блок 5 - нестандартные exel выгрузки (этикетки, протоколы верификации, карточка) 
 
+import os
+import tempfile
+from urllib.parse import quote
+import qrcode
+import xlwt
+from PIL import Image
+from django.http import HttpResponse
+
+
+def make_qr_bmp(url: str, temp_dir: str, idx: int, size_px: int = 115) -> str:
+    """Генерирует QR-код, конвертирует в 24-битный BMP для xlwt и возвращает путь к файлу."""
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=4,
+        border=1,
+    )
+    qr.add_data(url)
+    qr.make(fit=True)
+
+    img = qr.make_image(fill_color="black", back_color="white").convert("RGB")
+    img = img.resize((size_px, size_px), Image.NEAREST)
+
+    bmp_path = os.path.join(temp_dir, f"qr_{idx}.bmp")
+    img.save(bmp_path, format="BMP")
+    return bmp_path
+
+
+def get_equipment_url(request, item) -> str:
+    """Формирует точную ссылку на страницу прибора (СИ, ИО или ВО)."""
+    kategory = item.equipment.kategory
+    encoded_exnumber = quote(str(item.equipment.exnumber))
+
+    if kategory == 'СИ':
+        path = f"/equipment/measureequipment/{encoded_exnumber}/"
+    elif kategory == 'ИО':
+        path = f"/equipment/testequipment/{encoded_exnumber}/"
+    else:
+        path = f"/equipment/helpequipment/{encoded_exnumber}/"
+
+    return request.build_absolute_uri(path)
+
+
+def export_qrlabel_xls(request):
+    """Выгрузка QR-этикеток на приборы (СИ, ИО, ВО) по 8 шт. на лист А4."""
+    note = []
+    company = Company.objects.get(userid=request.user.profile.userid)
+    ruser = request.user.profile.userid
+
+    for key in ('n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7',
+                'n8', 'n9', 'n10', 'n11', 'n12', 'n13', 'n14'):
+        val = request.GET.get(key)
+        if not val:
+            continue
+        n = val + '_' + str(company.pk)
+
+        obj = MeasurEquipment.objects.filter(pointer=ruser, equipment__exnumber=n).first()
+        if not obj:
+            obj = TestingEquipment.objects.filter(pointer=ruser, equipment__exnumber=n).first()
+        if not obj:
+            obj = HelpingEquipment.objects.filter(pointer=ruser, equipment__exnumber=n).first()
+
+        if obj:
+            note.append(obj)
+
+    wb = xlwt.Workbook(encoding='utf-8')
+    ws = wb.add_sheet('1', cell_overwrite_ok=True)
+    ws.header_str = b' '
+    ws.footer_str = b' '
+
+    # Точная ширина столбцов под лист А4 (8 наклеек на лист)
+    ws.col(0).width = 300
+    ws.col(1).width = 3400   # Левая наклейка: блок под QR-код
+    ws.col(2).width = 3600   # Левая наклейка: текст
+    ws.col(3).width = 2000   # Левая наклейка: текст
+    ws.col(4).width = 2000   # Левая наклейка: текст
+    ws.col(5).width = 800    # Разделитель между колонками наклеек
+    ws.col(6).width = 3400   # Правая наклейка: блок под QR-код
+    ws.col(7).width = 3600   # Правая наклейка: текст
+    ws.col(8).width = 2000   # Правая наклейка: текст
+    ws.col(9).width = 2000   # Правая наклейка: текст
+    ws.col(10).width = 300
+
+    # Стили для QR-этикеток
+    al_cc = xlwt.Alignment()
+    al_cc.horz = xlwt.Alignment.HORZ_CENTER
+    al_cc.vert = xlwt.Alignment.VERT_CENTER
+    al_cc.wrap = 1
+
+    style_qr_title = xlwt.XFStyle()
+    style_qr_title.font.bold = True
+    style_qr_title.font.name = 'Calibri'
+    style_qr_title.borders = brd1
+    style_qr_title.alignment = al_cc
+
+    style_qr_val = xlwt.XFStyle()
+    style_qr_val.font.name = 'Calibri'
+    style_qr_val.borders = brd1
+    style_qr_val.alignment = al_cc
+
+    style_qr_box = xlwt.XFStyle()
+    style_qr_box.borders = brd1
+
+    def draw_single_qr_label(item, start_row, col_start, temp_dir, qr_idx):
+        """Отрисовывает одну QR-этикетку (4 колонки в ширину и 5 строк в высоту)."""
+        # 1. Левая колонка этикетки (col_start) — объединяем 5 строк под QR-код
+        for r in range(start_row, start_row + 5):
+            ws.write(r, col_start, '', style_qr_box)
+        ws.merge(start_row, start_row + 4, col_start, col_start, style_qr_box)
+
+        item_url = get_equipment_url(request, item)
+        bmp_path = make_qr_bmp(item_url, temp_dir, qr_idx, size_px=115)
+        ws.insert_bitmap(bmp_path, start_row, col_start, x=12, y=10)
+
+        # 2. Строки 0–2 справа от QR — Название и тип прибора
+        typename = item.charakters.typename or ''
+        full_name = f'{item.charakters.name} {typename}'.strip()
+        for r in range(start_row, start_row + 3):
+            for c in range(col_start + 1, col_start + 4):
+                ws.write(r, c, full_name, style_qr_title)
+        ws.merge(start_row, start_row + 2, col_start + 1, col_start + 3, style_qr_title)
+
+        # 3. Строка 3 справа от QR — Заводской №
+        ws.write(start_row + 3, col_start + 1, 'Заводской №:', style_qr_title)
+        ws.write(start_row + 3, col_start + 2, f'{item.equipment.lot}', style_qr_val)
+        ws.write(start_row + 3, col_start + 3, f'{item.equipment.lot}', style_qr_val)
+        ws.merge(start_row + 3, start_row + 3, col_start + 2, col_start + 3, style_qr_val)
+
+        # 4. Строка 4 справа от QR — Внутренний №
+        ex_short = str(item.equipment.exnumber)[:5] if item.equipment.exnumber else ''
+        ws.write(start_row + 4, col_start + 1, 'Внутр. №:', style_qr_title)
+        ws.write(start_row + 4, col_start + 2, ex_short, style_qr_val)
+        ws.write(start_row + 4, col_start + 3, ex_short, style_qr_val)
+        ws.merge(start_row + 4, start_row + 4, col_start + 2, col_start + 3, style_qr_val)
+
+    with tempfile.TemporaryDirectory() as temp_dir:
+        i = 0
+        j = 0
+        while i < len(note):
+            ws.row(0 + j).height_mismatch = True
+            ws.row(0 + j).height = 450
+            ws.row(1 + j).height_mismatch = True
+            ws.row(1 + j).height = 300
+            ws.row(2 + j).height_mismatch = True
+            ws.row(2 + j).height = 300
+            ws.row(3 + j).height_mismatch = True
+            ws.row(3 + j).height = 320
+            ws.row(4 + j).height_mismatch = True
+            ws.row(4 + j).height = 320
+            ws.row(5 + j).height_mismatch = True
+            ws.row(5 + j).height = 370  # отступ между рядами наклеек
+
+            # Левая наклейка (колонки 1..4)
+            draw_single_qr_label(note[i], j, col_start=1, temp_dir=temp_dir, qr_idx=i)
+
+            # Правая наклейка (колонки 6..9), если прибор есть
+            if i + 1 < len(note):
+                draw_single_qr_label(note[i + 1], j, col_start=6, temp_dir=temp_dir, qr_idx=i + 1)
+
+            i += 2
+            j += 6
+
+        response = HttpResponse(content_type='application/ms-excel')
+        response['Content-Disposition'] = 'attachment; filename="qr_labels.xls"'
+        wb.save(response)
+
+    return response
+
+
+
+
 # стили для exel (для этикеток)
 brd1 = Borders()
 brd1.left = 1
