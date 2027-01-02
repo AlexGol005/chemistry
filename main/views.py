@@ -75,7 +75,7 @@ from django.shortcuts import render, redirect
 def demo_access_view(request):
     """Промежуточная страница с пояснением и авто-вход в демо-лабораторию без пароля"""
     if request.method == 'POST':
-        demo_usernames = ['demo', ]
+        demo_usernames = ['Test', ]
         demo_users = list(User.objects.filter(username__in=demo_usernames))
 
         if demo_users:
