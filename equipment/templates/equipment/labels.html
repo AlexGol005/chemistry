@@ -48,23 +48,25 @@
                 Распечатка этикеток на приборы
             </h5>
             <small class="text-muted">
-                Введите внутренний номер или несколько номеров для формирования этикеток (будут скачаны 2 файла: этикетки о поверке/аттестации и QR-этикетки)
+                Введите внутренний номер или несколько номеров для формирования этикеток (будут скачаны 2 файла: QR-этикетки и этикетки о поверке/аттестации)
             </small>
         </div>
 
-        <form id="labels-export-form" action="{% url 'export_verificlabel_xls' %}" method="GET" class="mb-0">
-            {% crispy form %}
-        </form>
+        {% crispy form %}
     </div>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('labels-export-form');
-    if (!form) return;
+    const card = document.querySelector('.labels-card');
+    if (!card) return;
 
-    form.addEventListener('submit', function(e) {
+    card.addEventListener('submit', async function(e) {
         e.preventDefault();
+
+        const form = e.target;
+        const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+        const originalText = submitBtn ? (submitBtn.innerText || submitBtn.value) : '';
 
         const formData = new FormData(form);
         formData.delete('csrfmiddlewaretoken');
@@ -73,23 +75,48 @@ document.addEventListener('DOMContentLoaded', function() {
         const urlQrLabels = "{% url 'export_qrlabel_xls' %}?" + params;
         const urlVerifLabels = "{% url 'export_verificlabel_xls' %}?" + params;
 
-        function downloadFile(url) {
-            const iframe = document.createElement('iframe');
-            iframe.style.display = 'none';
-            iframe.src = url;
-            document.body.appendChild(iframe);
+        async function downloadExcel(url, filename) {
+            const response = await fetch(url, { credentials: 'same-origin' });
+            if (!response.ok) {
+                throw new Error('Ошибка при формировании ' + filename + ' (' + response.status + ')');
+            }
+            const blob = await response.blob();
+            const blobUrl = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = blobUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
             setTimeout(function() {
-                iframe.remove();
-            }, 15000);
+                window.URL.revokeObjectURL(blobUrl);
+            }, 5000);
         }
 
-        // Сначала скачивается файл с QR-кодами, затем — этикетки о поверке
-        downloadFile(urlQrLabels);
-        setTimeout(function() {
-            downloadFile(urlVerifLabels);
-        }, 600);
+        try {
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                if (submitBtn.tagName === 'BUTTON') submitBtn.innerText = 'Формируем файлы...';
+                else submitBtn.value = 'Формируем файлы...';
+            }
+
+            // 1. Сначала скачиваем файл с QR-этикетками
+            await downloadExcel(urlQrLabels, 'qr_labels.xls');
+
+            // 2. Затем скачиваем этикетки о поверке
+            await new Promise(resolve => setTimeout(resolve, 400));
+            await downloadExcel(urlVerifLabels, 'verification_labels.xls');
+        } catch (err) {
+            alert(err.message);
+        } finally {
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                if (submitBtn.tagName === 'BUTTON') submitBtn.innerText = originalText;
+                else submitBtn.value = originalText;
+            }
+        }
     });
 });
 </script>
-
 {% endblock %}
