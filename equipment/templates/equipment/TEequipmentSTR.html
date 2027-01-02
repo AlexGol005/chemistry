@@ -194,13 +194,18 @@
                 <span class="status-badge status-other">Статус: другое</span>
             {% endif %}
 
-            <!-- Кнопки распечатки карточки и протокола верификации -->
+
+
+                    <!-- Кнопки распечатки карточки и протокола верификации -->
             <div class="eq-btn-row mt-4">
                 <a href="{% url 'export_tecard_xls' obj.pk %}" class="eq-action-btn">
                     Распечатать карточку на прибор
                 </a>
-                <a href="{% url 'export_exvercardteste_xls' obj.pk %}" class="eq-action-btn">
+                <a href="{% url 'export_tecard_xls' obj.pk %}" class="eq-action-btn">
                     Выгрузить протокол верификации лабораторного оборудования
+                </a>
+                <a href="{% url 'export_qrlabel_xls' %}?n1={{ obj.equipment.exnumber|slice:':5' }}" class="eq-action-btn">
+                    Выгрузить QR-этикетку на прибор
                 </a>
             </div>
         </div>
