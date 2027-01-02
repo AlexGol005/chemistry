@@ -196,6 +196,14 @@ html
             {% endif %}
         </div>
 
+                            <!-- Кнопки распечатки карточки и протокола верификации -->
+
+                <a href="{% url 'export_qrlabel_xls' %}?n1={{ obj.equipment.exnumber|slice:':5' }}" class="eq-action-btn">
+                    Выгрузить QR-этикетку на прибор
+                </a>
+            </div>
+        </div>
+
         <!-- Таблица: неизменные сведения о приборе -->
         <table class="table table-bordered eq-detail-table">
             <thead>
