@@ -13,6 +13,7 @@ class DemoModeMiddleware:
             allowed_exact_names = [
                 'logout',
                 'exit',
+                'chemexit',
                 'demo_exit_to_register',
                 'demo_access',
             ]
