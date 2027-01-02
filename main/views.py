@@ -83,7 +83,7 @@ def demo_access_view(request):
             login(request, demo_user, backend='django.contrib.auth.backends.ModelBackend')
             messages.success(
                 request,
-                f'Вы вошли в тестовую лабораторию ({demo_user.profile.short_name}, права базового пользователя).'
+                f'Вы вошли в тестовую лабораторию ({demo_user.profile.short_name}, права главного пользователя).'
             )
             return redirect(settings.LOGIN_REDIRECT_URL)
         else:
