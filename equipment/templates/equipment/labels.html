@@ -61,13 +61,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const card = document.querySelector('.labels-card');
     if (!card) return;
 
-    card.addEventListener('submit', async function(e) {
+    const form = card.querySelector('form');
+    if (!form) return;
+
+    // Находим любую кнопку внутри формы (независимо от type="submit" или type="button")
+    const submitBtn = form.querySelector('button, input[type="submit"], input[type="button"]');
+    if (!submitBtn) return;
+
+    submitBtn.addEventListener('click', async function(e) {
         e.preventDefault();
+        e.stopPropagation();
 
-        const form = e.target;
-        const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
-        const originalText = submitBtn ? (submitBtn.innerText || submitBtn.value) : '';
-
+        const originalText = submitBtn.innerText || submitBtn.value;
         const formData = new FormData(form);
         formData.delete('csrfmiddlewaretoken');
         const params = new URLSearchParams(formData).toString();
@@ -95,11 +100,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         try {
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                if (submitBtn.tagName === 'BUTTON') submitBtn.innerText = 'Формируем файлы...';
-                else submitBtn.value = 'Формируем файлы...';
-            }
+            submitBtn.disabled = true;
+            if (submitBtn.tagName === 'BUTTON') submitBtn.innerText = 'Формируем файлы...';
+            else submitBtn.value = 'Формируем файлы...';
 
             // 1. Сначала скачиваем файл с QR-этикетками
             await downloadExcel(urlQrLabels, 'qr_labels.xls');
@@ -110,13 +113,12 @@ document.addEventListener('DOMContentLoaded', function() {
         } catch (err) {
             alert(err.message);
         } finally {
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                if (submitBtn.tagName === 'BUTTON') submitBtn.innerText = originalText;
-                else submitBtn.value = originalText;
-            }
+            submitBtn.disabled = false;
+            if (submitBtn.tagName === 'BUTTON') submitBtn.innerText = originalText;
+            else submitBtn.value = originalText;
         }
     });
 });
 </script>
+
 {% endblock %}
