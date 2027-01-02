@@ -3464,7 +3464,7 @@ def export_ServiceHE_pattern_xls(request):
 
 
 # блок 5 - нестандартные exel выгрузки (куары, протоколы верификации, карточка, этикетки)  
-
+# флаг этикетки куары
 import os
 import tempfile
 from urllib.parse import quote
@@ -3473,16 +3473,7 @@ import xlwt
 from PIL import Image
 from django.http import HttpResponse
 
-
-import os
-import tempfile
-from urllib.parse import quote
-import qrcode
-import xlwt
-from PIL import Image
-from django.http import HttpResponse
-
-def make_qr_bmp(url: str, temp_dir: str, idx: int, size_px: int = 88) -> str:
+def make_qr_bmp(url: str, temp_dir: str, idx: int, size_px: int = 76) -> str:
     """Генерирует QR-код, конвертирует в 24-битный BMP для xlwt и возвращает путь к файлу."""
     qr = qrcode.QRCode(
         version=1,
@@ -3563,11 +3554,20 @@ def export_qrlabel_xls(request):
     style_qr_title = xlwt.XFStyle()
     style_qr_title.font.bold = True
     style_qr_title.font.name = 'Calibri'
+    style_qr_title.font.height = 180  # 9 pt (чтобы длинные названия не обрезались)
     style_qr_title.borders = brd1
     style_qr_title.alignment = al_cc
 
+    style_qr_label = xlwt.XFStyle()
+    style_qr_label.font.bold = True
+    style_qr_label.font.name = 'Calibri'
+    style_qr_label.font.height = 190  # 9.5 pt
+    style_qr_label.borders = brd1
+    style_qr_label.alignment = al_cc
+
     style_qr_val = xlwt.XFStyle()
     style_qr_val.font.name = 'Calibri'
+    style_qr_val.font.height = 190  # 9.5 pt
     style_qr_val.borders = brd1
     style_qr_val.alignment = al_cc
 
@@ -3582,13 +3582,14 @@ def export_qrlabel_xls(request):
         ws.merge(start_row, start_row + 4, col_start, col_start, style_qr_box)
 
         item_url = get_equipment_url(request, item)
-        bmp_path = make_qr_bmp(item_url, temp_dir, qr_idx, size_px=88)
+        bmp_path = make_qr_bmp(item_url, temp_dir, qr_idx, size_px=76)
         ws.insert_bitmap(bmp_path, start_row, col_start, x=14, y=8)
 
-        # 2. Строки 0–2 справа от QR — Название и тип прибора (без дублирования)
+        # 2. Строки 0–2 справа от QR — Название и тип прибора (без повторов и "нет модификации")
         name = (item.charakters.name or '').strip()
         typename = (item.charakters.typename or '').strip()
-        if typename and typename not in name:
+        skip_types = {'нет модификации', 'без модификации', 'нет', '-', '—'}
+        if typename and typename.lower() not in skip_types and typename.lower() not in name.lower():
             full_name = f'{name} {typename}'
         else:
             full_name = name
@@ -3599,14 +3600,14 @@ def export_qrlabel_xls(request):
         ws.merge(start_row, start_row + 2, col_start + 1, col_start + 3, style_qr_title)
 
         # 3. Строка 3 справа от QR — Заводской №
-        ws.write(start_row + 3, col_start + 1, 'Заводской №:', style_qr_title)
+        ws.write(start_row + 3, col_start + 1, 'Заводской №:', style_qr_label)
         ws.write(start_row + 3, col_start + 2, f'{item.equipment.lot}', style_qr_val)
         ws.write(start_row + 3, col_start + 3, f'{item.equipment.lot}', style_qr_val)
         ws.merge(start_row + 3, start_row + 3, col_start + 2, col_start + 3, style_qr_val)
 
         # 4. Строка 4 справа от QR — Внутренний №
         ex_short = str(item.equipment.exnumber)[:5] if item.equipment.exnumber else ''
-        ws.write(start_row + 4, col_start + 1, 'Внутр. №:', style_qr_title)
+        ws.write(start_row + 4, col_start + 1, 'Внутр. №:', style_qr_label)
         ws.write(start_row + 4, col_start + 2, ex_short, style_qr_val)
         ws.write(start_row + 4, col_start + 3, ex_short, style_qr_val)
         ws.merge(start_row + 4, start_row + 4, col_start + 2, col_start + 3, style_qr_val)
@@ -3615,18 +3616,19 @@ def export_qrlabel_xls(request):
         i = 0
         j = 0
         while i < len(note):
+            # Увеличенная высота под длинные названия + сохранение сетки 8 наклеек на А4
             ws.row(0 + j).height_mismatch = True
-            ws.row(0 + j).height = 450
+            ws.row(0 + j).height = 520
             ws.row(1 + j).height_mismatch = True
-            ws.row(1 + j).height = 300
+            ws.row(1 + j).height = 360
             ws.row(2 + j).height_mismatch = True
-            ws.row(2 + j).height = 300
+            ws.row(2 + j).height = 360
             ws.row(3 + j).height_mismatch = True
             ws.row(3 + j).height = 320
             ws.row(4 + j).height_mismatch = True
             ws.row(4 + j).height = 320
             ws.row(5 + j).height_mismatch = True
-            ws.row(5 + j).height = 370  # отступ между рядами наклеек
+            ws.row(5 + j).height = 340  # отступ между рядами наклеек
 
             # Левая наклейка (колонки 1..4)
             draw_single_qr_label(note[i], j, col_start=1, temp_dir=temp_dir, qr_idx=i)
@@ -3643,41 +3645,6 @@ def export_qrlabel_xls(request):
         wb.save(response)
 
     return response
-
-
-
-
-# стили для exel (для этикеток)
-brd1 = Borders()
-brd1.left = 1
-brd1.right = 1
-brd1.top = 1
-brd1.bottom = 1
-
-al_cb = Alignment()
-al_cb.horz = Alignment.HORZ_CENTER
-al_cb.vert = Alignment.VERT_BOTTOM
-
-style1 = xlwt.XFStyle()
-style1.font.bold = True
-style1.font.name = 'Calibri'
-style1.borders = brd1
-style1.alignment = al_cb
-style1.alignment.wrap = 1
-
-style2 = xlwt.XFStyle()
-style2.font.name = 'Calibri'
-style2.borders = brd1
-style2.alignment = al_cb
-
-style3 = xlwt.XFStyle()
-style3.font.name = 'Calibri'
-style3.alignment = al_cb
-
-style4 = xlwt.XFStyle()
-style4.font.bold = True
-style4.font.name = 'Calibri'
-style4.alignment = al_cb
 
 # флаг этикетки СИ
 def export_verificlabel_xls(request):
